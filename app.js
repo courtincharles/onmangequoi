@@ -91,6 +91,133 @@ function normalize(str) {
   return (str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 }
 
+// --- CALCUL AUTOMATIQUE DES PROTÉINES (g pour 100 g) ---
+const PROTEIN_PER_100G = {
+  // Légumineuses & protéines végétales
+  "edamame": 11, "feves seches": 26, "haricots blancs": 9, "haricots noirs": 9,
+  "haricots rouges": 9, "houmous": 8, "lentilles": 9, "lentilles blondes": 9,
+  "lentilles corail": 9, "lentilles vertes": 9, "pois casses": 8, "pois chiches": 9,
+  "proteines de soja": 50, "seitan": 25, "tempeh": 19, "tofu": 12,
+  "tofu fume": 15, "tofu soyeux": 5, "falafel": 13, "lupin": 16,
+  // Produits laitiers, oeufs & alternatives
+  "beurre": 0.9, "beurre demi-sel": 0.9, "brie": 21, "burrata": 15,
+  "camembert": 20, "cheddar": 25, "chevre": 21, "fromage de chevre": 21,
+  "comte": 27, "creme": 2, "creme fraiche": 2, "creme liquide": 2,
+  "creme vegetale": 1, "emmental": 27, "feta": 14, "fromage blanc": 8,
+  "fromage rape": 26, "gorgonzola": 19, "gouda": 25, "gruyere": 29,
+  "halloumi": 22, "lait": 3.3, "lait d'amande": 0.5, "lait d'avoine": 1,
+  "lait de coco": 2, "lait de riz": 0.3, "lait de soja": 3.3, "margarine": 0.2,
+  "mascarpone": 5, "mozzarella": 18, "oeufs": 13, "oeuf": 13, "parmesan": 35,
+  "pecorino": 28, "reblochon": 21, "ricotta": 11, "roquefort": 21,
+  "saint-nectaire": 21, "yaourt": 4, "yaourt grec": 9, "yaourt vegetal": 4,
+  // Féculents, céréales & pâtes (cuit/sec selon usage courant)
+  "avoine": 13, "flocons d'avoine": 13, "ble": 12, "boulgour": 12,
+  "chapelure": 13, "couscous": 12, "semoule": 12, "farine": 10,
+  "farine de ble": 10, "farine de mais": 8, "farine de pois chiches": 22,
+  "farine de riz": 7, "farine de sarrasin": 12, "gnocchis": 3.5, "lasagnes": 12,
+  "macaroni": 12, "millet": 11, "nouilles": 10, "nouilles de riz": 3.5,
+  "nouilles soba": 12, "nouilles udon": 9, "orge": 10, "pain": 9,
+  "pain de mie": 8, "pain pita": 9, "pain complet": 10, "baguette": 9,
+  "pate brisee": 5, "pate feuilletee": 6, "pate a pizza": 8, "pates": 12,
+  "penne": 12, "spaghetti": 12, "tagliatelle": 12, "fusilli": 12,
+  "polenta": 8, "quinoa": 14, "riz": 7, "riz arborio": 7, "riz basmati": 7,
+  "riz complet": 8, "riz jasmin": 7, "riz rond": 7, "sarrasin": 13,
+  "tortillas": 8, "vermicelles": 10,
+  // Noix, graines & fruits secs
+  "amande": 21, "cacahuete": 26, "beurre de cacahuete": 25, "chataignes": 3,
+  "graines de chia": 17, "graines de courge": 30, "graines de lin": 18,
+  "graines de pavot": 18, "graines de sesame": 18, "graines de tournesol": 21,
+  "noisettes": 15, "noix": 15, "noix de cajou": 18, "noix de macadamia": 8,
+  "noix de pecan": 9, "pignons de pin": 14, "pistache": 20, "sesame": 18,
+  "tahini": 17,
+  // Légumes courants
+  "ail": 6, "artichaut": 3, "asperge": 2.4, "aubergine": 1, "avocat": 2,
+  "betterave": 1.6, "blette": 1.8, "blettes": 1.8, "brocoli": 3, "carotte": 0.9,
+  "celeri": 1, "champignons": 3, "champignons de paris": 3, "chou": 1.5,
+  "chou-fleur": 2, "concombre": 0.7, "courge": 1, "courge butternut": 1,
+  "courgette": 1.2, "echalote": 2.5, "epinards": 2.9, "fenouil": 1.2,
+  "feve": 7, "haricot vert": 1.8, "laitue": 1.3, "mache": 2, "mais": 3.4,
+  "navet": 0.9, "oignon": 1.1, "olive": 0.8, "patate douce": 1.6,
+  "petit pois": 5.4, "petits pois": 5.4, "poireau": 1.5, "poivron": 1,
+  "pommes de terre": 2, "potimarron": 1.5, "potiron": 1, "radis": 0.7,
+  "roquette": 2.6, "tomate": 0.9, "tomate cerise": 0.9, "tomate sechee": 14,
+  // Condiments / autres
+  "levure de biere": 45, "miso": 12, "pesto": 5, "sauce soja": 8,
+  "cacao": 20, "chocolat noir": 8, "moutarde": 4
+};
+
+function getProteinPer100g(ingredientName) {
+  const n = normalize(ingredientName);
+  if (PROTEIN_PER_100G[n] !== undefined) return PROTEIN_PER_100G[n];
+  let bestMatch = null;
+  let bestLen = 0;
+  for (const key of Object.keys(PROTEIN_PER_100G)) {
+    if (n.includes(key) && key.length > bestLen) {
+      bestMatch = PROTEIN_PER_100G[key];
+      bestLen = key.length;
+    }
+  }
+  return bestMatch !== null ? bestMatch : 0;
+}
+
+function estimateGrams(qty, unit, name) {
+  const q = parseFloat(String(qty || "0").replace(",", "."));
+  if (isNaN(q) || q <= 0) return 0;
+  const u = normalize(unit);
+  const n = normalize(name);
+
+  if (u === "g" || u === "gr" || u === "gramme" || u === "grammes") return q;
+  if (u === "kg" || u === "kilo" || u === "kilos") return q * 1000;
+  if (u === "ml") return q;
+  if (u === "cl") return q * 10;
+  if (u === "l" || u === "litre" || u === "litres") return q * 1000;
+  if (u.includes("c. a soupe") || u.includes("cas") || u.includes("cuillere a soupe")) return q * 15;
+  if (u.includes("c. a cafe") || u.includes("cac") || u.includes("cuillere a cafe")) return q * 5;
+  if (u.includes("tasse") || u.includes("verre")) return q * 200;
+  if (u.includes("pincee")) return q * 1;
+  if (u.includes("tranche")) return q * 30;
+  if (u.includes("gousse")) return q * 5;
+  if (u.includes("bouquet") || u.includes("botte")) return q * 30;
+  if (u.includes("boite")) return q * 240;
+  if (u.includes("portion")) return q * 100;
+
+  // Unité vide ou "pièce" / "unité" : estimations par ingrédient
+  if (n.includes("oeuf")) return q * 60;
+  if (n.includes("avocat")) return q * 150;
+  if (n.includes("oignon") || n.includes("echalote")) return q * 100;
+  if (n.includes("tomate")) return q * 120;
+  if (n.includes("courgette")) return q * 200;
+  if (n.includes("aubergine")) return q * 250;
+  if (n.includes("poivron")) return q * 150;
+  if (n.includes("carotte")) return q * 80;
+  if (n.includes("pomme de terre") || n.includes("patate")) return q * 150;
+  if (n.includes("citron")) return q * 80;
+  if (n.includes("gousse")) return q * 5;
+  if (n.includes("tortilla") || n.includes("wrap")) return q * 45;
+  if (n.includes("pate feuilletee") || n.includes("pate brisee") || n.includes("pate a pizza")) return q * 230;
+  return q * 100;
+}
+
+function getServingsCount(servingsStr) {
+  const m = String(servingsStr || "2").match(/(\d+)/);
+  const n = m ? Number(m[1]) : 2;
+  return n > 0 ? n : 2;
+}
+
+function calculateRecipeProtein(recipe) {
+  let total = 0;
+  for (const ing of (recipe.ingredients || [])) {
+    const grams = estimateGrams(ing.qty, ing.unit, ing.name);
+    const per100 = getProteinPer100g(ing.name);
+    total += (grams * per100) / 100;
+  }
+  const servings = getServingsCount(recipe.servings);
+  const totalRounded = Math.round(total);
+  const perServing = Math.round(total / servings);
+  return { total: totalRounded, perServing, servings };
+}
+
+
 function parseMinutes(str) {
   if (typeof str === "number" && !isNaN(str)) return str;
   const s = String(str || "").toLowerCase();
@@ -304,13 +431,14 @@ function renderWeek() {
       const recipe = state.recipes.find(r => r.id === id) || getAvailableRecipes()[0];
       const warn = recipe && recipeHasExcluded(recipe) ? ` <span style="color:#9c4221">⚠ exclu</span>` : "";
       const totalLabel = recipe ? formatTimeString(recipe.totalTime) : "";
+      const prot = recipe ? calculateRecipeProtein(recipe) : null;
       const slot = document.createElement("div");
       slot.className = "slot-card";
       slot.innerHTML = `
         <div>
           <div class="slot-meta">${meal === "midi" ? "Midi" : "Soir"}${warn}</div>
           <div class="slot-title" data-id="${recipe?.id || ""}">${recipe ? recipe.title : "Aucune recette"}</div>
-          ${totalLabel ? `<div class="slot-time">⏱ ${totalLabel}</div>` : ""}
+          ${totalLabel ? `<div class="slot-time">⏱ ${totalLabel}${prot && prot.perServing > 0 ? ` · <span class="protein-pill">💪 ${prot.perServing} g prot./pers.</span>` : ""}</div>` : ""}
         </div>
         <button class="refresh-btn" title="Changer (sans doublon)" data-day="${day}" data-meal="${meal}">↻</button>
       `;
@@ -333,6 +461,8 @@ function renderCatalog() {
   for (const r of list) {
     const excludedFlag = recipeHasExcluded(r);
     const totalLabel = formatTimeString(r.totalTime || "30 min");
+  const prot = calculateRecipeProtein(r);
+    const prot = calculateRecipeProtein(r);
     const card = document.createElement("div");
     card.className = "recipe-card";
     card.innerHTML = `
@@ -344,6 +474,7 @@ function renderCatalog() {
       <div class="recipe-card-body">
         <h3>${r.title}</h3>
         <p>${totalLabel} · ${r.servings || "2 pers."}${excludedFlag ? " · ⚠ Exclu" : ""}</p>
+        <div class="protein-row"><span class="protein-pill">💪 ${prot.perServing} g prot./pers.</span></div>
       </div>
     `;
     card.querySelector(".recipe-edit-btn").addEventListener("click", (e) => {
@@ -469,6 +600,7 @@ function openRecipeSheet(id) {
       <div><strong>Préparation</strong>${prepLabel}</div>
       <div><strong>Repos</strong>${restLabel}</div>
       <div><strong>Cuisson / Total</strong>${cookLabel} (${totalLabel})</div>
+      <div><strong>Protéines (est.)</strong>${prot.perServing} g / pers. (${prot.total} g total)</div>
     </div>
     <div class="sheet-section">
       <h4>Ingrédients</h4>
