@@ -63,6 +63,34 @@ body {
   gap: 12px;
   margin-bottom: 16px;
 }
+.panel-header h2, .panel-header h3 { margin: 0; }
+.muted-label { margin: 4px 0 0; font-size: 0.88rem; color: var(--muted); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.welcome-card {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--accent);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 18px;
+}
+.welcome-card h2 { margin: 0 0 6px; font-size: 1.3rem; }
+.welcome-card p { margin: 0; color: var(--muted); line-height: 1.5; }
+
+.home-cta {
+  margin-top: 22px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.home-cta .diet-bar { margin-bottom: 0; }
 
 .diet-bar {
   display: flex;
@@ -96,11 +124,14 @@ body {
   cursor: pointer;
   font-weight: 600;
 }
+.btn:hover { background: var(--accent-soft); }
 .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(0.95); }
+.btn-lg { padding: 12px 20px; font-size: 1rem; }
 
 .week-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
   gap: 14px;
 }
 .day-card {
@@ -127,6 +158,7 @@ body {
 .slot-meta { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .slot-title { font-weight: 700; cursor: pointer; margin-top: 2px; }
 .slot-title:hover { text-decoration: underline; }
+.slot-time { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
 .refresh-btn {
   border: 1px solid var(--border);
   background: #fff;
@@ -162,16 +194,39 @@ body {
   background: var(--paper);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 16px;
+  padding: 12px 16px;
 }
 .shopping-item {
   display: flex;
   justify-content: space-between;
-  padding: 8px 4px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px;
   border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  border-radius: 8px;
+  transition: background 0.15s ease, opacity 0.15s ease;
+  user-select: none;
 }
+.shopping-item:hover { background: #f4f1ea; }
 .shopping-item:last-child { border-bottom: none; }
-.shopping-sources { font-size: 0.8rem; color: var(--muted); }
+.shopping-left { display: flex; align-items: center; gap: 10px; }
+.shopping-check {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.shopping-dose { font-weight: 600; color: var(--accent); }
+.shopping-sources { font-size: 0.8rem; color: var(--muted); text-align: right; }
+.shopping-item.checked {
+  opacity: 0.52;
+  background: #faf8f4;
+}
+.shopping-item.checked .shopping-label {
+  text-decoration: line-through;
+}
 
 .exclusion-box {
   background: var(--paper);
@@ -186,9 +241,10 @@ body {
 .autocomplete-wrap { position: relative; flex: 1 1 280px; }
 .autocomplete-wrap input {
   width: 100%;
-  padding: 9px 12px;
+  padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
+  font-size: 0.95rem;
 }
 .autocomplete-list {
   position: absolute;
@@ -199,20 +255,23 @@ body {
   border: 1px solid var(--border);
   border-radius: 8px;
   margin-top: 4px;
-  max-height: 220px;
+  max-height: 260px;
   overflow-y: auto;
   z-index: 20;
   box-shadow: 0 8px 24px rgba(0,0,0,0.08);
 }
+.autocomplete-list.hidden { display: none; }
 .autocomplete-item {
-  padding: 8px 12px;
+  padding: 9px 12px;
   cursor: pointer;
   display: flex;
   justify-content: space-between;
+  align-items: center;
 }
 .autocomplete-item:hover { background: var(--accent-soft); }
+.autocomplete-item small { color: var(--muted); }
 
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; min-height: 28px; }
 .chip {
   background: var(--warn-bg);
   color: var(--warn);
@@ -288,5 +347,15 @@ body {
 .form-grid { display: flex; flex-direction: column; gap: 12px; }
 .form-grid label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 0.9rem; }
 .form-grid input, .form-grid textarea { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; }
-.row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.row-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.time-group {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin: 0;
+}
+.time-group legend { font-size: 0.85rem; font-weight: 600; padding: 0 4px; }
+.time-pair { display: flex; align-items: center; gap: 4px; }
+.time-pair input { width: 58px; padding: 6px; text-align: center; }
+.time-pair span { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
 .form-actions { display: flex; justify-content: flex-end; margin-top: 6px; }

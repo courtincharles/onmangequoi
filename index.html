@@ -3,25 +3,59 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>On Mange Quoi ? — V7</title>
+  <title>On Mange Quoi ? — V8</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <h1>On Mange Quoi ? <span class="badge">V7</span></h1>
+      <h1>On Mange Quoi ? <span class="badge">V8</span></h1>
     </div>
     <nav class="tabs" role="tablist">
-      <button class="tab active" data-tab="week" role="tab">Semaine</button>
+      <button class="tab active" data-tab="exclusions" role="tab">Accueil &amp; Exclusions</button>
+      <button class="tab" data-tab="week" role="tab">Mes repas (3 jours)</button>
       <button class="tab" data-tab="catalog" role="tab">Catalogue</button>
       <button class="tab" data-tab="shopping" role="tab">Courses</button>
-      <button class="tab" data-tab="exclusions" role="tab">Exclusions</button>
     </nav>
   </header>
 
   <main class="container">
-    <!-- ONGLET SEMAINE (ÉPURÉ + BOUTONS RÉGIMES) -->
-    <section id="tab-week" class="panel active">
+    <!-- PAGE D'ACCUEIL & EXCLUSIONS (EN PREMIER À LA CONNEXION) -->
+    <section id="tab-exclusions" class="panel active">
+      <div class="welcome-card">
+        <h2>Bienvenue ! Préparons vos 3 prochains jours</h2>
+        <p>Avant de générer vos repas (midi et soir sur 3 jours), sélectionnez ci-dessous les aliments que vous ne voulez <strong>pas</strong> dans vos recettes. Ils seront automatiquement exclus lors de la génération.</p>
+      </div>
+
+      <div class="panel-header">
+        <h3>Aliments à exclure</h3>
+        <span id="exclusion-count" class="muted-label">0 aliment exclu</span>
+      </div>
+
+      <div class="exclusion-box">
+        <div class="autocomplete-wrap">
+          <input id="exclude-input" type="text" placeholder="Rechercher un aliment à exclure (ex. coriandre, champignons, chèvre, poivron...)" autocomplete="off" />
+          <div id="autocomplete-list" class="autocomplete-list hidden"></div>
+        </div>
+        <button id="btn-add-exclusion" class="btn">Exclure</button>
+      </div>
+
+      <div id="excluded-chips" class="chips"></div>
+
+      <div class="home-cta">
+        <div class="diet-bar" id="home-diet-bar" aria-label="Régimes alimentaires">
+          <button class="diet-btn active" data-diet="tous">Tous</button>
+          <button class="diet-btn" data-diet="vegetarien">Végétarien</button>
+          <button class="diet-btn" data-diet="vegetalien">Végétalien</button>
+          <button class="diet-btn" data-diet="sans-gluten">Sans gluten</button>
+          <button class="diet-btn" data-diet="rapide">Rapide</button>
+        </div>
+        <button id="btn-validate-home" class="btn primary btn-lg">Valider et générer mes repas (3 jours) →</button>
+      </div>
+    </section>
+
+    <!-- ONGLET MES REPAS (3 JOURS : MIDI & SOIR) -->
+    <section id="tab-week" class="panel">
       <div class="diet-bar" id="week-diet-bar" aria-label="Régimes alimentaires">
         <button class="diet-btn active" data-diet="tous">Tous</button>
         <button class="diet-btn" data-diet="vegetarien">Végétarien</button>
@@ -30,15 +64,15 @@
         <button class="diet-btn" data-diet="rapide">Rapide</button>
       </div>
       <div class="panel-header">
-        <h2>Semaine</h2>
+        <h2>Mes repas (3 jours — midi &amp; soir)</h2>
         <div class="actions">
-          <button id="btn-generate-week" class="btn primary">Générer</button>
+          <button id="btn-generate-week" class="btn primary">Régénérer 3 jours</button>
         </div>
       </div>
       <div id="week-grid" class="week-grid"></div>
     </section>
 
-    <!-- ONGLET CATALOGUE (MÊMES BOUTONS RÉGIMES) -->
+    <!-- ONGLET CATALOGUE -->
     <section id="tab-catalog" class="panel">
       <div class="diet-bar" id="catalog-diet-bar" aria-label="Régimes alimentaires">
         <button class="diet-btn active" data-diet="tous">Tous</button>
@@ -59,28 +93,16 @@
     <!-- ONGLET COURSES -->
     <section id="tab-shopping" class="panel">
       <div class="panel-header">
-        <h2>Courses</h2>
+        <div>
+          <h2>Liste de courses (3 jours)</h2>
+          <p id="shopping-summary" class="muted-label">Cliquez sur un ingrédient déjà à la maison pour le barrer (recliquez pour le remettre).</p>
+        </div>
         <div class="actions">
-          <button id="btn-copy-shopping" class="btn">Copier la liste</button>
+          <button id="btn-reset-shopping" class="btn">Tout décocher</button>
+          <button id="btn-copy-shopping" class="btn primary">Copier ce qu'il reste à acheter</button>
         </div>
       </div>
       <div id="shopping-list" class="shopping-list"></div>
-    </section>
-
-    <!-- ONGLET EXCLUSIONS -->
-    <section id="tab-exclusions" class="panel">
-      <div class="panel-header">
-        <h2>Exclusions</h2>
-      </div>
-      <div class="exclusion-box">
-        <label for="exclude-input">Rechercher ou saisir un aliment à exclure :</label>
-        <div class="autocomplete-wrap">
-          <input id="exclude-input" type="text" placeholder="Ex. coriandre, salsifis, yuzu, fenouil..." autocomplete="off" />
-          <div id="autocomplete-list" class="autocomplete-list hidden"></div>
-        </div>
-        <button id="btn-add-exclusion" class="btn primary">Exclure</button>
-      </div>
-      <div id="excluded-chips" class="chips"></div>
     </section>
   </main>
 
@@ -103,17 +125,31 @@
         <label>Titre de la recette
           <input type="text" id="new-title" required placeholder="Ex. Gratin de blettes au chèvre" />
         </label>
+
         <div class="row-3">
-          <label>Préparation (min)
-            <input type="number" id="new-prep" value="15" min="0" />
-          </label>
-          <label>Repos (min)
-            <input type="number" id="new-rest" value="0" min="0" />
-          </label>
-          <label>Cuisson (min)
-            <input type="number" id="new-cook" value="20" min="0" />
-          </label>
+          <fieldset class="time-group">
+            <legend>Préparation</legend>
+            <div class="time-pair">
+              <input type="number" id="new-prep-h" value="0" min="0" max="24" aria-label="Heures préparation" /><span>H</span>
+              <input type="number" id="new-prep-m" value="15" min="0" max="59" aria-label="Minutes préparation" /><span>min</span>
+            </div>
+          </fieldset>
+          <fieldset class="time-group">
+            <legend>Repos</legend>
+            <div class="time-pair">
+              <input type="number" id="new-rest-h" value="0" min="0" max="48" aria-label="Heures repos" /><span>H</span>
+              <input type="number" id="new-rest-m" value="0" min="0" max="59" aria-label="Minutes repos" /><span>min</span>
+            </div>
+          </fieldset>
+          <fieldset class="time-group">
+            <legend>Cuisson</legend>
+            <div class="time-pair">
+              <input type="number" id="new-cook-h" value="0" min="0" max="24" aria-label="Heures cuisson" /><span>H</span>
+              <input type="number" id="new-cook-m" value="20" min="0" max="59" aria-label="Minutes cuisson" /><span>min</span>
+            </div>
+          </fieldset>
         </div>
+
         <label>Image de la recette (fichier local)
           <input type="file" id="new-image-file" accept="image/*" />
         </label>
