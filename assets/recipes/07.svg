@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
-  <rect width="600" height="360" fill="#e0f2fe"/>
-  <circle cx="300" cy="145" r="72" fill="#075985" opacity="0.14"/>
-  <text x="300" y="160" text-anchor="middle" font-size="48">🍽️</text>
-  <text x="300" y="255" text-anchor="middle" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#075985">Salade tiède lentilles & noix</text>
+  <rect width="600" height="360" fill="#e8efe9"/>
+  <circle cx="300" cy="155" r="78" fill="#fffdf9" stroke="#2f5241" stroke-width="4" opacity="0.9"/>
+  <path d="M262 155 Q300 118 338 155 Q300 192 262 155 Z" fill="#2f5241" opacity="0.22"/>
+  <circle cx="300" cy="155" r="24" fill="#2f5241" opacity="0.85"/>
+  <text x="300" y="278" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#2f5241" font-weight="bold">Salade & wrap</text>
+  <text x="300" y="310" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#6c655e">On Mange Quoi ?</text>
 </svg>

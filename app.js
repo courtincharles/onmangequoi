@@ -674,6 +674,51 @@ function renderAssignCheckboxes() {
   }
 }
 
+function compactRecipeForShare(r) {
+  const img = (r.image || "").startsWith("data:") ? "01" : (r.image || "01");
+  const imgCode = img.match(/(\d{2})\.svg$/) ? img.match(/(\d{2})\.svg$/)[1] : img;
+  return {
+    t: r.title || "Recette",
+    l: r.level && r.level !== "Facile" ? r.level : undefined,
+    s: r.servings && r.servings !== "2 personnes" ? r.servings : undefined,
+    p: r.prepTime || "15 min",
+    r: r.restTime && r.restTime !== "0 min" ? r.restTime : undefined,
+    c: r.cookTime || "15 min",
+    tt: r.totalTime || "30 min",
+    im: imgCode !== "01" ? imgCode : undefined,
+    i: (r.ingredients || []).map(ing => [ing.qty || "", ing.unit || "", ing.name || ""]),
+    st: r.steps || []
+  };
+}
+
+function expandRecipeFromShare(raw) {
+  if (raw && raw.title && Array.isArray(raw.ingredients)) {
+    return sanitizeRecipeForShare(raw);
+  }
+  const imRaw = raw.im || "01";
+  const image = /^\d{2}$/.test(imRaw) ? `assets/recipes/${imRaw}.svg` : imRaw;
+  const prepTime = raw.p || "15 min";
+  const restTime = raw.r || "0 min";
+  const cookTime = raw.c || "15 min";
+  const totalTime = raw.tt || formatDuration(parseMinutes(prepTime) + parseMinutes(restTime) + parseMinutes(cookTime));
+  return {
+    title: raw.t || "Recette",
+    level: raw.l || "Facile",
+    servings: raw.s || "2 personnes",
+    prepTime,
+    restTime,
+    cookTime,
+    totalTime,
+    image,
+    ingredients: (raw.i || []).map(arr => ({
+      qty: Array.isArray(arr) ? (arr[0] || "") : (arr.qty || ""),
+      unit: Array.isArray(arr) ? (arr[1] || "") : (arr.unit || ""),
+      name: Array.isArray(arr) ? (arr[2] || "") : (arr.name || "")
+    })),
+    steps: raw.st || []
+  };
+}
+
 function sanitizeRecipeForShare(r) {
   const img = (r.image || "").startsWith("data:") ? "assets/recipes/01.svg" : (r.image || "assets/recipes/01.svg");
   return {
@@ -691,21 +736,35 @@ function sanitizeRecipeForShare(r) {
 }
 
 function encodeSharePayload(payload) {
-  const json = JSON.stringify(payload);
+  const compact = {
+    v: 2,
+    n: payload.col || "",
+    d: (payload.recipes || []).map(compactRecipeForShare)
+  };
+  const json = JSON.stringify(compact);
   const bytes = new TextEncoder().encode(json);
   let bin = "";
   for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return "c2." + btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
 function decodeSharePayload(encoded) {
-  const b64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+  const rawToken = encoded.startsWith("c2.") ? encoded.slice(3) : encoded;
+  const b64 = rawToken.replace(/-/g, "+").replace(/_/g, "/");
   const pad = b64.length % 4 ? "=".repeat(4 - (b64.length % 4)) : "";
   const bin = atob(b64 + pad);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   const json = new TextDecoder().decode(bytes);
-  return JSON.parse(json);
+  const parsed = JSON.parse(json);
+  if (parsed && Array.isArray(parsed.d)) {
+    return {
+      v: 2,
+      col: parsed.n || "",
+      recipes: parsed.d.map(expandRecipeFromShare)
+    };
+  }
+  return parsed;
 }
 
 function openShareModal(recipeIds, suggestedCollectionName = "") {
@@ -724,8 +783,22 @@ function openShareModal(recipeIds, suggestedCollectionName = "") {
   const baseUrl = window.location.href.split("#")[0];
   const shareUrl = `${baseUrl}#import=${encoded}`;
 
+  const warnEl = document.getElementById("share-size-warning");
+  if (warnEl) {
+    if (shareUrl.length > 4000) {
+      warnEl.textContent = `Lien long (${shareUrl.length} caractères) : WhatsApp/SMS peuvent le couper. Utilisez plutôt « Télécharger .json » pour plusieurs recettes.`;
+      warnEl.classList.remove("hidden");
+    } else if (shareUrl.length > 1800) {
+      warnEl.textContent = `Lien un peu long (${shareUrl.length} caractères) : privilégiez le .json si vous envoyez plus de 3–4 recettes.`;
+      warnEl.classList.remove("hidden");
+    } else {
+      warnEl.textContent = "";
+      warnEl.classList.add("hidden");
+    }
+  }
+
   document.getElementById("share-summary").textContent =
-    `${recipes.length} recette${recipes.length > 1 ? "s" : ""} prête${recipes.length > 1 ? "s" : ""} à envoyer.`;
+    `${recipes.length} recette${recipes.length > 1 ? "s" : ""} prête${recipes.length > 1 ? "s" : ""} à envoyer (${shareUrl.length} car.).`;
   document.getElementById("share-col-name").value = suggestedCollectionName;
   document.getElementById("share-link-box").value = shareUrl;
   document.getElementById("share-modal").classList.remove("hidden");
@@ -1592,3 +1665,11 @@ function setupEditRecipe() {
 document.addEventListener("DOMContentLoaded", () => {
   setupEditRecipe();
 });
+
+document.addEventListener("error", (e) => {
+  const el = e.target;
+  if (el && el.tagName === "IMG" && !el.dataset.fallbackApplied) {
+    el.dataset.fallbackApplied = "1";
+    el.src = "assets/recipes/01.svg";
+  }
+}, true);

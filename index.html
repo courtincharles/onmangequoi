@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>On Mange Quoi ? — V9</title>
+  <title>On Mange Quoi ? — V9.4</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <h1>On Mange Quoi ? <span class="badge">V9</span></h1>
+      <h1>On Mange Quoi ? <span class="badge">V9.4</span></h1>
     </div>
     <nav class="tabs" role="tablist">
       <button class="tab active" data-tab="exclusions" role="tab">Accueil &amp; Exclusions</button>
@@ -306,16 +306,17 @@
         <label>Nom de collection proposé à l'import
           <input type="text" id="share-col-name" placeholder="Ex. Océane" />
         </label>
+        <div id="share-size-warning" class="share-warning hidden"></div>
         <label>Lien d'import direct (sans serveur)
           <textarea id="share-link-box" rows="3" readonly></textarea>
         </label>
-        <div class="actions">
-          <button type="button" id="btn-share-copy-link" class="btn primary">Copier le lien</button>
-          <button type="button" id="btn-share-native" class="btn">Envoyer (téléphone)</button>
+        <div class="actions share-actions">
+          <button type="button" id="btn-share-json" class="btn primary">Envoyer / Télécharger .json</button>
+          <button type="button" id="btn-share-native" class="btn">Partager (téléphone)</button>
+          <button type="button" id="btn-share-copy-link" class="btn">Copier le lien</button>
           <button type="button" id="btn-share-wa" class="btn">WhatsApp</button>
           <button type="button" id="btn-share-sms" class="btn">SMS</button>
           <button type="button" id="btn-share-mail" class="btn">Mail</button>
-          <button type="button" id="btn-share-json" class="btn">Télécharger .json</button>
         </div>
         <p class="muted-label" style="margin-top:6px;">Astuce : les photos recadrées locales ne sont pas glissées dans le lien pour éviter de le casser ; la personne pourra ajouter/recadrer la sienne en éditant la recette.</p>
       </div>
