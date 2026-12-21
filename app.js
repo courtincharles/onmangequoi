@@ -84,7 +84,9 @@ let state = {
   checkedShopping: {},
   deletedRecipeIds: [],
   customIngredients: [],
-  editedRecipes: {}
+  editedRecipes: {},
+  collections: [],
+  activeCollectionId: "all"
 };
 
 function normalize(str) {
@@ -309,6 +311,8 @@ function saveState() {
     deletedRecipeIds: state.deletedRecipeIds,
     customIngredients: state.customIngredients,
     editedRecipes: state.editedRecipes,
+    collections: state.collections,
+    activeCollectionId: state.activeCollectionId,
     activeDiet,
     customRecipes: state.recipes.filter(r => r.isCustom)
   }));
@@ -329,6 +333,8 @@ async function loadRecipes() {
   state.customIngredients = Array.isArray(saved.customIngredients) ? saved.customIngredients : [];
   state.editedRecipes = saved.editedRecipes && typeof saved.editedRecipes === "object" ? saved.editedRecipes : {};
   state.deletedRecipeIds = Array.isArray(saved.deletedRecipeIds) ? saved.deletedRecipeIds : [];
+  state.collections = Array.isArray(saved.collections) ? saved.collections : [];
+  state.activeCollectionId = saved.activeCollectionId || "all";
   const mergedLoaded = loaded.map(r => state.editedRecipes[r.id] ? { ...r, ...state.editedRecipes[r.id] } : r);
   state.recipes = mergedLoaded.filter(r => isVegetarianRecipe(r) && !state.deletedRecipeIds.includes(r.id));
   state.excluded = Array.isArray(saved.excluded) ? saved.excluded : [];
@@ -456,25 +462,149 @@ function renderWeek() {
   }
 }
 
+let selectMode = false;
+let selectedRecipeIds = new Set();
+let pendingAssignRecipeIds = [];
+let pendingSharePayload = null;
+let pendingImportPayload = null;
+
+function getActiveCollection() {
+  if (state.activeCollectionId === "all") return null;
+  return state.collections.find(c => c.id === state.activeCollectionId) || null;
+}
+
+function renderCollectionsBar() {
+  const bar = document.getElementById("collections-bar");
+  const titleEl = document.getElementById("catalog-collection-title");
+  const metaEl = document.getElementById("catalog-collection-meta");
+  const shareColBtn = document.getElementById("btn-share-collection");
+  if (!bar) return;
+
+  bar.innerHTML = "";
+  const allBtn = document.createElement("button");
+  allBtn.type = "button";
+  allBtn.className = `col-pill${state.activeCollectionId === "all" ? " active" : ""}`;
+  allBtn.textContent = `Toutes (${state.recipes.length})`;
+  allBtn.addEventListener("click", () => {
+    state.activeCollectionId = "all";
+    saveState();
+    renderCatalog();
+  });
+  bar.appendChild(allBtn);
+
+  for (const col of state.collections) {
+    const pill = document.createElement("div");
+    pill.className = `col-pill${state.activeCollectionId === col.id ? " active" : ""}`;
+    const count = (col.recipeIds || []).filter(id => state.recipes.some(r => r.id === id)).length;
+    const label = document.createElement("span");
+    label.textContent = `${col.name} (${count})`;
+    label.addEventListener("click", () => {
+      state.activeCollectionId = col.id;
+      saveState();
+      renderCatalog();
+    });
+    pill.appendChild(label);
+
+    const actions = document.createElement("span");
+    actions.className = "col-pill-actions";
+    const renameBtn = document.createElement("button");
+    renameBtn.type = "button";
+    renameBtn.className = "col-mini-btn";
+    renameBtn.title = "Renommer";
+    renameBtn.textContent = "✎";
+    renameBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const nextName = prompt("Nouveau nom de la collection :", col.name);
+      if (nextName && nextName.trim()) {
+        col.name = nextName.trim();
+        saveState();
+        renderCatalog();
+      }
+    });
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "col-mini-btn";
+    delBtn.title = "Supprimer la collection";
+    delBtn.textContent = "×";
+    delBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!confirm(`Supprimer la collection « ${col.name} » ? (Les recettes restent dans le catalogue)`)) return;
+      state.collections = state.collections.filter(c => c.id !== col.id);
+      if (state.activeCollectionId === col.id) state.activeCollectionId = "all";
+      saveState();
+      renderCatalog();
+    });
+    actions.appendChild(renameBtn);
+    actions.appendChild(delBtn);
+    pill.appendChild(actions);
+    bar.appendChild(pill);
+  }
+
+  const addBtn = document.createElement("button");
+  addBtn.type = "button";
+  addBtn.className = "col-pill";
+  addBtn.textContent = "+ Nouvelle collection";
+  addBtn.addEventListener("click", () => {
+    const name = prompt("Nom de la collection (ex. Océane) :");
+    if (!name || !name.trim()) return;
+    const col = { id: "col-" + Date.now(), name: name.trim(), recipeIds: [] };
+    state.collections.push(col);
+    state.activeCollectionId = col.id;
+    saveState();
+    renderCatalog();
+  });
+  bar.appendChild(addBtn);
+
+  const activeCol = getActiveCollection();
+  if (titleEl) titleEl.textContent = activeCol ? `Collection : ${activeCol.name}` : "Catalogue";
+  if (metaEl) metaEl.textContent = activeCol ? "Cliquez sur Partager pour envoyer cette collection." : "Rangez vos recettes préférées dans des collections perso.";
+  if (shareColBtn) shareColBtn.style.display = activeCol ? "" : "none";
+}
+
+function updateSelectionBar() {
+  const bar = document.getElementById("selection-bar");
+  const countEl = document.getElementById("selection-count");
+  if (!bar) return;
+  bar.classList.toggle("hidden", !selectMode);
+  if (countEl) {
+    const n = selectedRecipeIds.size;
+    countEl.textContent = `${n} recette${n > 1 ? "s" : ""} sélectionnée${n > 1 ? "s" : ""}`;
+  }
+}
+
 function renderCatalog() {
+  renderCollectionsBar();
+  updateSelectionBar();
   const grid = document.getElementById("catalog-grid");
   grid.innerHTML = "";
-  const list = state.recipes.filter(r => matchesDiet(r, activeDiet));
+  const activeCol = getActiveCollection();
+  let list = state.recipes.filter(r => matchesDiet(r, activeDiet));
+  if (activeCol) {
+    const setIds = new Set(activeCol.recipeIds || []);
+    list = list.filter(r => setIds.has(r.id));
+  }
   if (!list.length) {
-    grid.innerHTML = "<p>Aucune recette ne correspond à ce filtre.</p>";
+    grid.innerHTML = activeCol
+      ? `<p>Aucune recette dans « ${activeCol.name} » pour ce filtre. Utilisez le bouton <strong>+ Collection</strong> sur une recette pour l'ajouter.</p>`
+      : "<p>Aucune recette ne correspond à ce filtre.</p>";
     return;
   }
   for (const r of list) {
     const excludedFlag = recipeHasExcluded(r);
     const totalLabel = formatTimeString(r.totalTime || "30 min");
     const prot = calculateRecipeProtein(r);
+    const colNames = state.collections.filter(c => (c.recipeIds || []).includes(r.id)).map(c => c.name);
+    const isSel = selectedRecipeIds.has(r.id);
+
     const card = document.createElement("div");
-    card.className = "recipe-card";
+    card.className = `recipe-card${isSel ? " selected" : ""}`;
     card.innerHTML = `
       <div class="recipe-img-wrap">
         <img src="${r.image || "assets/recipes/01.svg"}" alt="${r.title}" />
         <button type="button" class="recipe-edit-btn" title="Modifier cette recette" aria-label="Modifier ${r.title}">&#9998;</button>
         <button type="button" class="recipe-delete-btn" title="Supprimer cette recette" aria-label="Supprimer ${r.title}">&times;</button>
+        <button type="button" class="recipe-col-btn" title="Ranger dans une collection">+ Collection${colNames.length ? ` (${colNames.length})` : ""}</button>
+        ${selectMode ? `<input type="checkbox" class="recipe-select-check" ${isSel ? "checked" : ""} aria-label="Sélectionner ${r.title}" />` : ""}
       </div>
       <div class="recipe-card-body">
         <h3>${r.title}</h3>
@@ -490,10 +620,291 @@ function renderCatalog() {
       e.stopPropagation();
       openDeleteRecipeModal(r.id);
     });
-    card.addEventListener("click", () => openRecipeSheet(r.id));
+    card.querySelector(".recipe-col-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openAssignModal([r.id]);
+    });
+    const chk = card.querySelector(".recipe-select-check");
+    if (chk) {
+      chk.addEventListener("click", (e) => e.stopPropagation());
+      chk.addEventListener("change", () => {
+        if (chk.checked) selectedRecipeIds.add(r.id);
+        else selectedRecipeIds.delete(r.id);
+        card.classList.toggle("selected", chk.checked);
+        updateSelectionBar();
+      });
+    }
+    card.addEventListener("click", () => {
+      if (selectMode) {
+        if (selectedRecipeIds.has(r.id)) selectedRecipeIds.delete(r.id);
+        else selectedRecipeIds.add(r.id);
+        renderCatalog();
+        return;
+      }
+      openRecipeSheet(r.id);
+    });
     grid.appendChild(card);
   }
 }
+
+function openAssignModal(recipeIds) {
+  pendingAssignRecipeIds = [...recipeIds];
+  const modal = document.getElementById("collection-assign-modal");
+  const sub = document.getElementById("assign-modal-subtitle");
+  if (sub) sub.textContent = `${recipeIds.length} recette${recipeIds.length > 1 ? "s" : ""} concernée${recipeIds.length > 1 ? "s" : ""}`;
+  renderAssignCheckboxes();
+  modal.classList.remove("hidden");
+}
+
+function renderAssignCheckboxes() {
+  const wrap = document.getElementById("assign-checkboxes");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  if (!state.collections.length) {
+    wrap.innerHTML = `<p class="muted-label">Aucune collection pour l'instant. Créez-en une ci-dessous.</p>`;
+    return;
+  }
+  for (const col of state.collections) {
+    const ids = col.recipeIds || [];
+    const allIn = pendingAssignRecipeIds.length > 0 && pendingAssignRecipeIds.every(id => ids.includes(id));
+    const row = document.createElement("label");
+    row.className = "assign-item";
+    row.innerHTML = `<input type="checkbox" data-col-id="${col.id}" ${allIn ? "checked" : ""} /> <span>${col.name}</span>`;
+    wrap.appendChild(row);
+  }
+}
+
+function sanitizeRecipeForShare(r) {
+  const img = (r.image || "").startsWith("data:") ? "assets/recipes/01.svg" : (r.image || "assets/recipes/01.svg");
+  return {
+    title: r.title,
+    level: r.level || "Facile",
+    servings: r.servings || "2 personnes",
+    prepTime: r.prepTime || "15 min",
+    restTime: r.restTime || "0 min",
+    cookTime: r.cookTime || "15 min",
+    totalTime: r.totalTime || "30 min",
+    image: img,
+    ingredients: r.ingredients || [],
+    steps: r.steps || []
+  };
+}
+
+function encodeSharePayload(payload) {
+  const json = JSON.stringify(payload);
+  const bytes = new TextEncoder().encode(json);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function decodeSharePayload(encoded) {
+  const b64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+  const pad = b64.length % 4 ? "=".repeat(4 - (b64.length % 4)) : "";
+  const bin = atob(b64 + pad);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const json = new TextDecoder().decode(bytes);
+  return JSON.parse(json);
+}
+
+function openShareModal(recipeIds, suggestedCollectionName = "") {
+  const recipes = state.recipes.filter(r => recipeIds.includes(r.id));
+  if (!recipes.length) {
+    alert("Aucune recette à partager.");
+    return;
+  }
+  const payload = {
+    v: 1,
+    col: suggestedCollectionName || "",
+    recipes: recipes.map(sanitizeRecipeForShare)
+  };
+  pendingSharePayload = payload;
+  const encoded = encodeSharePayload(payload);
+  const baseUrl = window.location.href.split("#")[0];
+  const shareUrl = `${baseUrl}#import=${encoded}`;
+
+  document.getElementById("share-summary").textContent =
+    `${recipes.length} recette${recipes.length > 1 ? "s" : ""} prête${recipes.length > 1 ? "s" : ""} à envoyer.`;
+  document.getElementById("share-col-name").value = suggestedCollectionName;
+  document.getElementById("share-link-box").value = shareUrl;
+  document.getElementById("share-modal").classList.remove("hidden");
+}
+
+function checkIncomingShareHash() {
+  const hash = window.location.hash || "";
+  const m = hash.match(/#import=(.+)$/);
+  if (!m) return;
+  try {
+    const payload = decodeSharePayload(m[1]);
+    if (!payload || !Array.isArray(payload.recipes) || !payload.recipes.length) return;
+    pendingImportPayload = payload;
+    document.getElementById("import-summary").textContent =
+      `${payload.recipes.length} recette${payload.recipes.length > 1 ? "s" : ""} reçue${payload.recipes.length > 1 ? "s" : ""}.`;
+    const listEl = document.getElementById("import-preview-list");
+    listEl.innerHTML = payload.recipes.map(r => `<div>• <strong>${r.title || "Recette"}</strong> (${r.totalTime || "30 min"})</div>`).join("");
+    document.getElementById("import-col-name").value = payload.col || "Recettes partagées";
+    document.getElementById("import-modal").classList.remove("hidden");
+  } catch (_) {}
+}
+
+function setupCollectionsAndSharing() {
+  document.getElementById("btn-toggle-select")?.addEventListener("click", () => {
+    selectMode = !selectMode;
+    if (!selectMode) selectedRecipeIds.clear();
+    renderCatalog();
+  });
+  document.getElementById("btn-bulk-cancel")?.addEventListener("click", () => {
+    selectMode = false;
+    selectedRecipeIds.clear();
+    renderCatalog();
+  });
+  document.getElementById("btn-bulk-assign")?.addEventListener("click", () => {
+    if (!selectedRecipeIds.size) { alert("Sélectionnez au moins une recette."); return; }
+    openAssignModal([...selectedRecipeIds]);
+  });
+  document.getElementById("btn-bulk-share")?.addEventListener("click", () => {
+    if (!selectedRecipeIds.size) { alert("Sélectionnez au moins une recette."); return; }
+    const activeCol = getActiveCollection();
+    openShareModal([...selectedRecipeIds], activeCol ? activeCol.name : "");
+  });
+  document.getElementById("btn-share-collection")?.addEventListener("click", () => {
+    const activeCol = getActiveCollection();
+    if (!activeCol) return;
+    openShareModal(activeCol.recipeIds || [], activeCol.name);
+  });
+
+  document.getElementById("btn-assign-create-col")?.addEventListener("click", () => {
+    const input = document.getElementById("assign-new-name");
+    const name = (input?.value || "").trim();
+    if (!name) return;
+    const col = { id: "col-" + Date.now(), name, recipeIds: [] };
+    state.collections.push(col);
+    input.value = "";
+    saveState();
+    renderAssignCheckboxes();
+    renderCollectionsBar();
+  });
+
+  document.getElementById("btn-save-assign")?.addEventListener("click", () => {
+    const boxes = document.querySelectorAll("#assign-checkboxes input[type=checkbox]");
+    boxes.forEach(box => {
+      const colId = box.dataset.colId;
+      const col = state.collections.find(c => c.id === colId);
+      if (!col) return;
+      const set = new Set(col.recipeIds || []);
+      for (const rid of pendingAssignRecipeIds) {
+        if (box.checked) set.add(rid);
+        else set.delete(rid);
+      }
+      col.recipeIds = [...set];
+    });
+    saveState();
+    document.getElementById("collection-assign-modal").classList.add("hidden");
+    renderCatalog();
+  });
+
+  const getShareMessage = () => {
+    const url = document.getElementById("share-link-box").value;
+    const colName = document.getElementById("share-col-name").value.trim();
+    return colName ? `Recettes (${colName}) : ${url}` : `Recettes : ${url}`;
+  };
+
+  document.getElementById("btn-share-copy-link")?.addEventListener("click", () => {
+    const url = document.getElementById("share-link-box").value;
+    navigator.clipboard?.writeText(url);
+    alert("Lien copié !");
+  });
+  document.getElementById("btn-share-native")?.addEventListener("click", async () => {
+    const text = getShareMessage();
+    if (navigator.share) {
+      try { await navigator.share({ text }); return; } catch (_) {}
+    }
+    navigator.clipboard?.writeText(text);
+    alert("Message copié.");
+  });
+  document.getElementById("btn-share-wa")?.addEventListener("click", () => {
+    window.open(`https://wa.me/?text=${encodeURIComponent(getShareMessage())}`, "_blank", "noopener");
+  });
+  document.getElementById("btn-share-sms")?.addEventListener("click", () => {
+    window.location.href = `sms:?body=${encodeURIComponent(getShareMessage())}`;
+  });
+  document.getElementById("btn-share-mail")?.addEventListener("click", () => {
+    window.location.href = `mailto:?subject=${encodeURIComponent("Recettes à importer")}&body=${encodeURIComponent(getShareMessage())}`;
+  });
+  document.getElementById("btn-share-json")?.addEventListener("click", () => {
+    if (!pendingSharePayload) return;
+    const blob = new Blob([JSON.stringify(pendingSharePayload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${(pendingSharePayload.col || "recettes").toLowerCase().replace(/[^a-z0-9]+/gi, "-")}.json`;
+    a.click();
+  });
+
+  document.getElementById("btn-import-json-trigger")?.addEventListener("click", () => {
+    document.getElementById("import-json-file")?.click();
+  });
+  document.getElementById("import-json-file")?.addEventListener("change", (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || "{}"));
+        const recipes = Array.isArray(parsed.recipes) ? parsed.recipes : (Array.isArray(parsed) ? parsed : []);
+        if (!recipes.length) { alert("Fichier JSON invalide."); return; }
+        pendingImportPayload = { col: parsed.col || f.name.replace(/\.json$/i, ""), recipes };
+        document.getElementById("import-summary").textContent = `${recipes.length} recette(s) trouvée(s).`;
+        document.getElementById("import-preview-list").innerHTML = recipes.map(r => `<div>• <strong>${r.title || "Recette"}</strong></div>`).join("");
+        document.getElementById("import-col-name").value = pendingImportPayload.col;
+        document.getElementById("import-modal").classList.remove("hidden");
+      } catch (_) { alert("Impossible de lire ce fichier JSON."); }
+    };
+    reader.readAsText(f);
+    e.target.value = "";
+  });
+
+  document.getElementById("btn-import-cancel")?.addEventListener("click", () => {
+    pendingImportPayload = null;
+    document.getElementById("import-modal").classList.add("hidden");
+  });
+  document.getElementById("btn-import-confirm")?.addEventListener("click", () => {
+    if (!pendingImportPayload) return;
+    const colName = (document.getElementById("import-col-name").value || "Recettes partagées").trim();
+    let col = state.collections.find(c => normalize(c.name) === normalize(colName));
+    if (!col) {
+      col = { id: "col-" + Date.now(), name: colName, recipeIds: [] };
+      state.collections.push(col);
+    }
+    const colSet = new Set(col.recipeIds || []);
+    for (const raw of pendingImportPayload.recipes) {
+      if (!raw || !raw.title) continue;
+      const newId = "imp-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+      const imported = {
+        ...sanitizeRecipeForShare(raw),
+        id: newId,
+        isCustom: true
+      };
+      if (!isVegetarianRecipe(imported)) continue;
+      state.recipes.push(imported);
+      colSet.add(newId);
+    }
+    col.recipeIds = [...colSet];
+    state.activeCollectionId = col.id;
+    pendingImportPayload = null;
+    saveState();
+    window.history.replaceState(null, "", window.location.href.split("#")[0]);
+    document.getElementById("import-modal").classList.add("hidden");
+    renderCatalog();
+    alert(`Import terminé dans « ${col.name} » !`);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  setupCollectionsAndSharing();
+  checkIncomingShareHash();
+});
+
 
 function buildShoppingAgg() {
   const agg = new Map();
@@ -840,11 +1251,47 @@ function setupTabsAndModals() {
     renderShopping();
   });
 
-  document.getElementById("btn-copy-shopping").addEventListener("click", () => {
+  const getRawShoppingText = () => {
     const items = buildShoppingAgg().filter(item => !state.checkedShopping[item.key]);
-    const lines = items.map(item => `☐ ${item.name} — ${formatDose(item)}`);
-    navigator.clipboard?.writeText(lines.join("\n"));
-    alert(`${lines.length} ingrédient${lines.length > 1 ? "s" : ""} copié${lines.length > 1 ? "s" : ""} !`);
+    return items.map(item => `${item.name} — ${formatDose(item)}`).join("\n");
+  };
+
+  document.getElementById("btn-copy-shopping").addEventListener("click", () => {
+    const text = getRawShoppingText();
+    const count = text ? text.split("\n").length : 0;
+    navigator.clipboard?.writeText(text);
+    alert(`${count} ingrédient${count > 1 ? "s" : ""} copié${count > 1 ? "s" : ""} !`);
+  });
+
+  document.getElementById("btn-share-shopping").addEventListener("click", async () => {
+    const text = getRawShoppingText();
+    if (!text) { alert("Aucun aliment restant à envoyer."); return; }
+    if (navigator.share) {
+      try {
+        await navigator.share({ text });
+        return;
+      } catch (_) {}
+    }
+    navigator.clipboard?.writeText(text);
+    alert("Liste copiée dans le presse-papiers.");
+  });
+
+  document.getElementById("btn-wa-shopping").addEventListener("click", () => {
+    const text = getRawShoppingText();
+    if (!text) { alert("Aucun aliment restant à envoyer."); return; }
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  });
+
+  document.getElementById("btn-sms-shopping").addEventListener("click", () => {
+    const text = getRawShoppingText();
+    if (!text) { alert("Aucun aliment restant à envoyer."); return; }
+    window.location.href = `sms:?body=${encodeURIComponent(text)}`;
+  });
+
+  document.getElementById("btn-mail-shopping").addEventListener("click", () => {
+    const text = getRawShoppingText();
+    if (!text) { alert("Aucun aliment restant à envoyer."); return; }
+    window.location.href = `mailto:?subject=${encodeURIComponent("Liste de courses")}&body=${encodeURIComponent(text)}`;
   });
 }
 
