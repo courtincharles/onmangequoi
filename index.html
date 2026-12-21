@@ -1,94 +1,134 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>On Mange Quoi ? — v5</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>On Mange Quoi ? — V7</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="app-header">
+  <header class="topbar">
     <div class="brand">
-      <span class="brand-dot"></span>
-      <h1>On Mange Quoi ?</h1>
+      <h1>On Mange Quoi ? <span class="badge">V7</span></h1>
     </div>
-    <nav class="tabs" role="tablist" aria-label="Navigation principale">
-      <button class="tab-btn is-active" data-tab="exclusions" role="tab" aria-selected="true">Exclusions</button>
-      <button class="tab-btn" data-tab="semaine" role="tab" aria-selected="false">Semaine</button>
-      <button class="tab-btn" data-tab="catalogue" role="tab" aria-selected="false">Catalogue</button>
-      <button class="tab-btn" data-tab="courses" role="tab" aria-selected="false">Courses</button>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="week" role="tab">Semaine</button>
+      <button class="tab" data-tab="catalog" role="tab">Catalogue</button>
+      <button class="tab" data-tab="shopping" role="tab">Courses</button>
+      <button class="tab" data-tab="exclusions" role="tab">Exclusions</button>
     </nav>
   </header>
 
   <main class="container">
-    <!-- ONGLET 1 : EXCLUSIONS (Écran d'accueil mobile dédié) -->
-    <section id="tab-exclusions" class="tab-panel is-active" role="tabpanel">
-      <div class="card hero-card">
-        <p class="eyebrow">Semaine en cours</p>
-        <h2>Quels aliments veux-tu exclure cette semaine ?</h2>
-        <p class="muted">Sélectionne des chips rapides ou ajoute tes propres exclusions, puis génère ton planning.</p>
-
-        <div id="preset-chips" class="chips-grid" aria-label="Aliments fréquents"></div>
-
-        <form id="custom-exclusion-form" class="add-row">
-          <input
-            id="custom-exclusion-input"
-            type="text"
-            placeholder="Ajouter un aliment (ex. coriandre, crevettes...)"
-            autocomplete="off"
-          />
-          <button type="submit" class="btn btn-secondary">Ajouter</button>
-        </form>
-
-        <div class="active-exclusions-wrap">
-          <div class="section-head">
-            <h3>Exclusions actives</h3>
-            <button id="clear-exclusions-btn" type="button" class="link-btn">Tout effacer</button>
-          </div>
-          <div id="active-exclusions-list" class="chips-grid"></div>
+    <!-- ONGLET SEMAINE (ÉPURÉ + BOUTONS RÉGIMES) -->
+    <section id="tab-week" class="panel active">
+      <div class="diet-bar" id="week-diet-bar" aria-label="Régimes alimentaires">
+        <button class="diet-btn active" data-diet="tous">Tous</button>
+        <button class="diet-btn" data-diet="vegetarien">Végétarien</button>
+        <button class="diet-btn" data-diet="vegetalien">Végétalien</button>
+        <button class="diet-btn" data-diet="sans-gluten">Sans gluten</button>
+        <button class="diet-btn" data-diet="rapide">Rapide</button>
+      </div>
+      <div class="panel-header">
+        <h2>Semaine</h2>
+        <div class="actions">
+          <button id="btn-generate-week" class="btn primary">Générer</button>
         </div>
-
-        <button id="generate-week-btn" type="button" class="btn btn-primary btn-block">
-          Valider et générer la semaine
-        </button>
       </div>
+      <div id="week-grid" class="week-grid"></div>
     </section>
 
-    <!-- ONGLET 2 : SEMAINE -->
-    <section id="tab-semaine" class="tab-panel" role="tabpanel">
-      <div id="exclusion-banner" class="banner" hidden>
-        <div class="banner-text">
-          <strong>Exclusions actives :</strong>
-          <span id="banner-exclusions-text">aucune</span>
+    <!-- ONGLET CATALOGUE (MÊMES BOUTONS RÉGIMES) -->
+    <section id="tab-catalog" class="panel">
+      <div class="diet-bar" id="catalog-diet-bar" aria-label="Régimes alimentaires">
+        <button class="diet-btn active" data-diet="tous">Tous</button>
+        <button class="diet-btn" data-diet="vegetarien">Végétarien</button>
+        <button class="diet-btn" data-diet="vegetalien">Végétalien</button>
+        <button class="diet-btn" data-diet="sans-gluten">Sans gluten</button>
+        <button class="diet-btn" data-diet="rapide">Rapide</button>
+      </div>
+      <div class="panel-header">
+        <h2>Catalogue</h2>
+        <div class="actions">
+          <button id="btn-open-add-recipe" class="btn primary">+ Ajouter une recette</button>
         </div>
-        <button id="banner-edit-btn" type="button" class="btn btn-ghost">Modifier</button>
       </div>
-
-      <div class="section-head">
-        <h2>Planning de la semaine</h2>
-        <button id="reshuffle-week-btn" type="button" class="btn btn-secondary">Régénérer</button>
-      </div>
-      <div id="week-plan-list" class="week-grid"></div>
+      <div id="catalog-grid" class="catalog-grid"></div>
     </section>
 
-    <!-- ONGLET 3 : CATALOGUE -->
-    <section id="tab-catalogue" class="tab-panel" role="tabpanel">
-      <div class="section-head">
-        <h2>Catalogue des recettes</h2>
-        <span id="catalog-count" class="muted"></span>
+    <!-- ONGLET COURSES -->
+    <section id="tab-shopping" class="panel">
+      <div class="panel-header">
+        <h2>Courses</h2>
+        <div class="actions">
+          <button id="btn-copy-shopping" class="btn">Copier la liste</button>
+        </div>
       </div>
-      <div id="catalog-grid" class="cards-grid"></div>
+      <div id="shopping-list" class="shopping-list"></div>
     </section>
 
-    <!-- ONGLET 4 : COURSES -->
-    <section id="tab-courses" class="tab-panel" role="tabpanel">
-      <div class="section-head">
-        <h2>Liste de courses</h2>
-        <button id="reset-checks-btn" type="button" class="btn btn-ghost">Décocher tout</button>
+    <!-- ONGLET EXCLUSIONS -->
+    <section id="tab-exclusions" class="panel">
+      <div class="panel-header">
+        <h2>Exclusions</h2>
       </div>
-      <ul id="shopping-list" class="shopping-list"></ul>
+      <div class="exclusion-box">
+        <label for="exclude-input">Rechercher ou saisir un aliment à exclure :</label>
+        <div class="autocomplete-wrap">
+          <input id="exclude-input" type="text" placeholder="Ex. coriandre, salsifis, yuzu, fenouil..." autocomplete="off" />
+          <div id="autocomplete-list" class="autocomplete-list hidden"></div>
+        </div>
+        <button id="btn-add-exclusion" class="btn primary">Exclure</button>
+      </div>
+      <div id="excluded-chips" class="chips"></div>
     </section>
   </main>
+
+  <!-- MODALE FICHE RECETTE -->
+  <div id="recipe-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="recipe-modal"></div>
+    <div class="modal-card recipe-sheet">
+      <button class="modal-close" data-close="recipe-modal" aria-label="Fermer">✕</button>
+      <div id="recipe-sheet-content"></div>
+    </div>
+  </div>
+
+  <!-- MODALE AJOUTER UNE RECETTE -->
+  <div id="add-recipe-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="add-recipe-modal"></div>
+    <div class="modal-card">
+      <button class="modal-close" data-close="add-recipe-modal" aria-label="Fermer">✕</button>
+      <h3>Ajouter une recette</h3>
+      <form id="add-recipe-form" class="form-grid">
+        <label>Titre de la recette
+          <input type="text" id="new-title" required placeholder="Ex. Gratin de blettes au chèvre" />
+        </label>
+        <div class="row-3">
+          <label>Préparation (min)
+            <input type="number" id="new-prep" value="15" min="0" />
+          </label>
+          <label>Repos (min)
+            <input type="number" id="new-rest" value="0" min="0" />
+          </label>
+          <label>Cuisson (min)
+            <input type="number" id="new-cook" value="20" min="0" />
+          </label>
+        </div>
+        <label>Image de la recette (fichier local)
+          <input type="file" id="new-image-file" accept="image/*" />
+        </label>
+        <label>Ingrédients (1 ligne = quantité | unité | aliment)
+          <textarea id="new-ingredients" rows="4" required placeholder="200 | g | blettes&#10;120 | g | fromage de chèvre&#10;100 | ml | crème"></textarea>
+        </label>
+        <label>Préparation (1 étape par ligne)
+          <textarea id="new-steps" rows="5" required placeholder="Laver et couper les blettes.&#10;Disposer dans un plat avec le fromage.&#10;Enfourner 20 min à 190 °C."></textarea>
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="btn primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>

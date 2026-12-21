@@ -1,329 +1,491 @@
-const PRESET_EXCLUSIONS = [
-  "porc",
-  "bœuf",
-  "poisson",
-  "fruits de mer",
-  "œufs",
-  "produits laitiers",
-  "gluten",
-  "champignons",
-  "oignon",
-  "ail",
-  "tomate",
-  "épicé"
+const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+const MEALS = ["midi", "soir"];
+const FORBIDDEN_NON_VEG = [
+  "poulet", "boeuf", "bœuf", "porc", "veau", "agneau", "jambon", "lard", "bacon",
+  "saucisse", "canard", "dinde", "viande", "poisson", "saumon", "thon", "cabillaud",
+  "crevette", "moule", "huître", "calamar", "fruits de mer"
 ];
 
-const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+const INGREDIENT_DB = [
+  "ail", "aubergine", "avocat", "basilic", "betterave", "beurre", "bouillon", "brocoli",
+  "carotte", "champignons", "châtaignes", "cheddar", "ciboulette", "citron", "concombre",
+  "coriandre", "courgette", "crème", "crème végétale", "cumin", "curcuma", "épinards",
+  "farine", "fenouil", "feta", "gingembre", "gnocchis", "halloumi", "haricots noirs",
+  "haricots rouges", "houmous", "lait", "lait de coco", "lentilles", "lentilles corail",
+  "maïs", "menthe", "moutarde", "mozzarella", "noix", "noisettes", "nouilles", "œufs",
+  "oignon", "olive", "paprika", "parmesan", "pâte feuilletée", "pâtes", "poireau",
+  "pois chiches", "poivron", "pommes de terre", "potiron", "quinoa", "riz", "riz arborio",
+  "salsifis", "sauce soja", "sésame", "tofu", "tomate", "tortillas", "vinaigre de cidre", "yuzu"
+];
 
-const STORAGE_KEYS = {
-  exclusions: "omq_v5_exclusions",
-  plan: "omq_v5_plan",
-  checked: "omq_v5_checked_items"
-};
+const RECIPE_IDS = ["01","02","03","04","05","06","07","08","09","10","11","12","13","14"];
 
-const state = {
+let activeDiet = "vegetarien";
+let state = {
   recipes: [],
-  exclusions: loadJSON(STORAGE_KEYS.exclusions, []),
-  plan: loadJSON(STORAGE_KEYS.plan, []),
-  checked: loadJSON(STORAGE_KEYS.checked, [])
+  week: {},
+  excluded: []
 };
-
-function loadJSON(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function saveJSON(key, value) {
-  localStorage.setItem(key, JSON.stringify(value));
-}
 
 function normalize(str) {
-  return String(str || "").trim().toLowerCase();
+  return (str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 }
 
-/**
- * Charge automatiquement la photo personnalisée si présente,
- * sinon bascule sur le visuel SVG inclus dans assets/recipes/.
- */
-function resolveImage(recipe) {
-  if (recipe && recipe.image) {
-    return recipe.image;
+function parseMinutes(str) {
+  const m = String(str || "").match(/(\d+)/);
+  return m ? Number(m[1]) : 30;
+}
+
+function isVegetarianRecipe(recipe) {
+  const hay = normalize(
+    recipe.title + " " + (recipe.ingredients || []).map(i => i.name).join(" ")
+  );
+  return !FORBIDDEN_NON_VEG.some(term => hay.includes(normalize(term)));
+}
+
+function matchesDiet(recipe, diet) {
+  const hay = normalize(
+    (recipe.title || "") + " " + (recipe.ingredients || []).map(i => i.name).join(" ")
+  );
+  if (diet === "tous" || diet === "vegetarien") return isVegetarianRecipe(recipe);
+  if (diet === "vegetalien") {
+    const animal = ["oeuf", "œuf", "fromage", "parmesan", "mozzarella", "chevre", "chèvre", "beurre", "creme", "crème", "lait"];
+    return isVegetarianRecipe(recipe) && !animal.some(a => hay.includes(normalize(a)));
   }
-  const id = recipe && recipe.id ? String(recipe.id) : "01";
-  return `assets/recipes/${id}.svg`;
+  if (diet === "sans-gluten") {
+    const gluten = ["pates", "pâtes", "gnocchis", "pate feuilletee", "pâte feuilletée", "nouilles", "tortillas", "farine", "ble", "blé"];
+    return isVegetarianRecipe(recipe) && !gluten.some(g => hay.includes(normalize(g)));
+  }
+  if (diet === "rapide") {
+    return isVegetarianRecipe(recipe) && parseMinutes(recipe.totalTime) <= 25;
+  }
+  return true;
+}
+
+function recipeHasExcluded(recipe) {
+  if (!state.excluded.length) return false;
+  const hay = normalize(
+    recipe.title + " " + (recipe.ingredients || []).map(i => i.name).join(" ")
+  );
+  return state.excluded.some(ex => {
+    const nEx = normalize(ex);
+    return nEx && hay.includes(nEx);
+  });
+}
+
+function getAvailableRecipes(excludeIds = []) {
+  return state.recipes.filter(r =>
+    matchesDiet(r, activeDiet) && !recipeHasExcluded(r) && !excludeIds.includes(r.id)
+  );
+}
+
+function saveState() {
+  localStorage.setItem("onmangequoi_v7_state", JSON.stringify({
+    week: state.week,
+    excluded: state.excluded,
+    activeDiet,
+    customRecipes: state.recipes.filter(r => r.isCustom)
+  }));
 }
 
 async function loadRecipes() {
-  const ids = ["01", "02", "03", "04", "05", "06", "07"];
-  const results = await Promise.all(
-    ids.map(async (id) => {
-      try {
-        const res = await fetch(`data/recipes/${id}.json`);
-        if (!res.ok) return null;
-        return await res.json();
-      } catch {
-        return null;
-      }
-    })
-  );
-  state.recipes = results.filter(Boolean);
-}
+  const loaded = [];
+  for (const id of RECIPE_IDS) {
+    try {
+      const res = await fetch(`data/recipes/${id}.json`);
+      if (res.ok) loaded.push(await res.json());
+    } catch (_) {}
+  }
+  const saved = JSON.parse(localStorage.getItem("onmangequoi_v7_state") || "{}");
+  if (Array.isArray(saved.customRecipes)) {
+    loaded.push(...saved.customRecipes);
+  }
+  state.recipes = loaded.filter(isVegetarianRecipe);
+  state.excluded = Array.isArray(saved.excluded) ? saved.excluded : [];
+  state.week = saved.week && Object.keys(saved.week).length ? saved.week : {};
+  if (saved.activeDiet) activeDiet = saved.activeDiet;
 
-function switchTab(tabName) {
-  document.querySelectorAll(".tab-btn").forEach((btn) => {
-    const active = btn.dataset.tab === tabName;
-    btn.classList.toggle("is-active", active);
-    btn.setAttribute("aria-selected", String(active));
-  });
-  document.querySelectorAll(".tab-panel").forEach((panel) => {
-    panel.classList.toggle("is-active", panel.id === `tab-${tabName}`);
-  });
-  if (tabName === "semaine") renderWeekPlan();
-  if (tabName === "catalogue") renderCatalog();
-  if (tabName === "courses") renderShoppingList();
-}
-
-function toggleExclusion(term) {
-  const clean = normalize(term);
-  if (!clean) return;
-  const idx = state.exclusions.indexOf(clean);
-  if (idx >= 0) {
-    state.exclusions.splice(idx, 1);
+  if (!Object.keys(state.week).length) {
+    generateWeek(false);
   } else {
-    state.exclusions.push(clean);
+    saveState();
   }
-  saveJSON(STORAGE_KEYS.exclusions, state.exclusions);
-  renderExclusions();
-  renderBanner();
 }
 
-function recipeMatchesExclusions(recipe) {
-  if (!state.exclusions.length) return true;
-  const haystack = [
-    recipe.title,
-    ...(recipe.tags || []),
-    ...(recipe.ingredients || []).map((i) => (typeof i === "string" ? i : i.name))
-  ]
-    .join(" ")
-    .toLowerCase();
-
-  return !state.exclusions.some((ex) => haystack.includes(ex));
-}
-
-function generateWeekPlan() {
-  const eligible = state.recipes.filter(recipeMatchesExclusions);
-  const pool = eligible.length ? eligible : state.recipes;
-  if (!pool.length) return;
-
-  state.plan = DAYS.map((day, idx) => ({
-    day,
-    recipe: pool[idx % pool.length]
-  }));
-  saveJSON(STORAGE_KEYS.plan, state.plan);
-}
-
-function renderExclusions() {
-  const presetEl = document.getElementById("preset-chips");
-  const activeEl = document.getElementById("active-exclusions-list");
-
-  presetEl.innerHTML = "";
-  PRESET_EXCLUSIONS.forEach((item) => {
-    const selected = state.exclusions.includes(normalize(item));
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `chip ${selected ? "is-selected" : ""}`;
-    btn.textContent = item;
-    btn.addEventListener("click", () => toggleExclusion(item));
-    presetEl.appendChild(btn);
-  });
-
-  activeEl.innerHTML = "";
-  if (!state.exclusions.length) {
-    activeEl.innerHTML = '<span class="muted">Aucune exclusion sélectionnée.</span>';
-    return;
-  }
-  state.exclusions.forEach((item) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "chip is-selected";
-    btn.title = "Retirer";
-    btn.textContent = `${item} ×`;
-    btn.addEventListener("click", () => toggleExclusion(item));
-    activeEl.appendChild(btn);
+function syncDietButtons() {
+  document.querySelectorAll(".diet-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.diet === activeDiet);
   });
 }
 
-function renderBanner() {
-  const banner = document.getElementById("exclusion-banner");
-  const textEl = document.getElementById("banner-exclusions-text");
-  if (!state.exclusions.length) {
-    banner.hidden = true;
-    return;
-  }
-  banner.hidden = false;
-  textEl.textContent = state.exclusions.join(", ");
+function setupDietButtons() {
+  document.querySelectorAll(".diet-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeDiet = btn.dataset.diet;
+      syncDietButtons();
+      saveState();
+      renderCatalog();
+      renderWeek();
+    });
+  });
+  syncDietButtons();
 }
 
-function renderWeekPlan() {
-  renderBanner();
-  const container = document.getElementById("week-plan-list");
-  if (!state.plan.length) {
-    generateWeekPlan();
+function generateWeek(showAlert = true) {
+  const usedIds = [];
+  const pool = getAvailableRecipes().length ? getAvailableRecipes() : state.recipes.filter(r => !recipeHasExcluded(r));
+  const nextWeek = {};
+  for (const day of DAYS) {
+    nextWeek[day] = {};
+    for (const meal of MEALS) {
+      let candidates = pool.filter(r => !usedIds.includes(r.id));
+      if (!candidates.length) candidates = pool;
+      const pick = candidates[Math.floor(Math.random() * candidates.length)] || state.recipes[0];
+      nextWeek[day][meal] = pick ? pick.id : null;
+      if (pick && usedIds.length < pool.length) usedIds.push(pick.id);
+    }
   }
-  container.innerHTML = state.plan
-    .map(
-      ({ day, recipe }) => `
-      <article class="recipe-card">
-        <img src="${resolveImage(recipe)}" alt="${recipe.title}" onerror="this.onerror=null;this.src='assets/recipes/01.svg';" />
-        <div class="recipe-body">
-          <div class="recipe-day">${day}</div>
-          <h3 class="recipe-title">${recipe.title}</h3>
-          <p class="muted">${recipe.prepTime || "20 min"}</p>
+  state.week = nextWeek;
+  saveState();
+  renderAll();
+  if (showAlert) renderShopping();
+}
+
+function refreshSlot(day, meal) {
+  const currentWeekIds = [];
+  for (const d of DAYS) {
+    for (const m of MEALS) {
+      if (d === day && m === meal) continue;
+      const id = state.week[d]?.[m];
+      if (id) currentWeekIds.push(id);
+    }
+  }
+  const currentId = state.week[day]?.[meal];
+  let candidates = getAvailableRecipes([...currentWeekIds, currentId]);
+  if (!candidates.length) {
+    candidates = getAvailableRecipes(currentWeekIds);
+  }
+  if (!candidates.length) {
+    alert("Aucune autre recette compatible sans doublon pour ce régime.");
+    return;
+  }
+  const pick = candidates[Math.floor(Math.random() * candidates.length)];
+  state.week[day][meal] = pick.id;
+  saveState();
+  renderWeek();
+  renderShopping();
+}
+
+function renderWeek() {
+  const grid = document.getElementById("week-grid");
+  grid.innerHTML = "";
+  for (const day of DAYS) {
+    const card = document.createElement("div");
+    card.className = "day-card";
+    card.innerHTML = `<h3>${day}</h3>`;
+    for (const meal of MEALS) {
+      const id = state.week[day]?.[meal];
+      const recipe = state.recipes.find(r => r.id === id) || getAvailableRecipes()[0];
+      const warn = recipe && recipeHasExcluded(recipe) ? ` <span style="color:#9c4221">⚠ exclu</span>` : "";
+      const slot = document.createElement("div");
+      slot.className = "slot-card";
+      slot.innerHTML = `
+        <div>
+          <div class="slot-meta">${meal === "midi" ? "Midi" : "Soir"}${warn}</div>
+          <div class="slot-title" data-id="${recipe?.id || ""}">${recipe ? recipe.title : "Aucune recette"}</div>
         </div>
-      </article>
-    `
-    )
-    .join("");
+        <button class="refresh-btn" title="Changer (sans doublon)" data-day="${day}" data-meal="${meal}">↻</button>
+      `;
+      slot.querySelector(".slot-title").addEventListener("click", () => recipe && openRecipeSheet(recipe.id));
+      slot.querySelector(".refresh-btn").addEventListener("click", () => refreshSlot(day, meal));
+      card.appendChild(slot);
+    }
+    grid.appendChild(card);
+  }
 }
 
 function renderCatalog() {
   const grid = document.getElementById("catalog-grid");
-  const countEl = document.getElementById("catalog-count");
-  const filtered = state.recipes.filter(recipeMatchesExclusions);
-  countEl.textContent = `${filtered.length} / ${state.recipes.length} compatibles`;
-
-  grid.innerHTML = filtered
-    .map(
-      (recipe) => `
-      <article class="recipe-card">
-        <img src="${resolveImage(recipe)}" alt="${recipe.title}" onerror="this.onerror=null;this.src='assets/recipes/01.svg';" />
-        <div class="recipe-body">
-          <h3 class="recipe-title">${recipe.title}</h3>
-          <p class="muted">${(recipe.tags || []).join(" · ")}</p>
-        </div>
-      </article>
-    `
-    )
-    .join("");
+  grid.innerHTML = "";
+  const list = state.recipes.filter(r => matchesDiet(r, activeDiet));
+  if (!list.length) {
+    grid.innerHTML = "<p>Aucune recette ne correspond à ce filtre.</p>";
+    return;
+  }
+  for (const r of list) {
+    const excludedFlag = recipeHasExcluded(r);
+    const card = document.createElement("div");
+    card.className = "recipe-card";
+    card.innerHTML = `
+      <img src="${r.image || "assets/recipes/01.svg"}" alt="${r.title}" />
+      <div class="recipe-card-body">
+        <h3>${r.title}</h3>
+        <p>${r.totalTime || "30 min"} · ${r.servings || "2 pers."}${excludedFlag ? " · ⚠ Exclu" : ""}</p>
+      </div>
+    `;
+    card.addEventListener("click", () => openRecipeSheet(r.id));
+    grid.appendChild(card);
+  }
 }
 
-function renderShoppingList() {
-  const listEl = document.getElementById("shopping-list");
-  const map = new Map();
+function renderShopping() {
+  const container = document.getElementById("shopping-list");
+  const agg = new Map();
 
-  state.plan.forEach(({ recipe }) => {
-    (recipe.ingredients || []).forEach((ing) => {
-      const name = typeof ing === "string" ? ing : ing.name;
-      const key = normalize(name);
-      if (!key) return;
-      if (!map.has(key)) map.set(key, name);
-    });
-  });
+  for (const day of DAYS) {
+    for (const meal of MEALS) {
+      const id = state.week[day]?.[meal];
+      const recipe = state.recipes.find(r => r.id === id);
+      if (!recipe) continue;
+      for (const ing of recipe.ingredients || []) {
+        const key = `${normalize(ing.name)}|${normalize(ing.unit || "")}`;
+        const qtyNum = parseFloat(String(ing.qty || "0").replace(",", "."));
+        if (!agg.has(key)) {
+          agg.set(key, {
+            name: ing.name,
+            unit: ing.unit || "",
+            qty: isNaN(qtyNum) ? 0 : qtyNum,
+            rawLabels: isNaN(qtyNum) && ing.qty ? [ing.qty] : [],
+            recipes: new Set([recipe.title])
+          });
+        } else {
+          const entry = agg.get(key);
+          if (!isNaN(qtyNum)) entry.qty += qtyNum;
+          else if (ing.qty) entry.rawLabels.push(ing.qty);
+          entry.recipes.add(recipe.title);
+        }
+      }
+    }
+  }
 
-  const items = Array.from(map.values());
-  if (!items.length) {
-    listEl.innerHTML = '<li class="shopping-item"><span class="muted">Génère une semaine pour voir la liste.</span></li>';
+  if (!agg.size) {
+    container.innerHTML = "<p>Aucun ingrédient dans le planning actuel.</p>";
     return;
   }
 
-  listEl.innerHTML = items
-    .map((name) => {
-      const key = normalize(name);
-      const done = state.checked.includes(key);
-      return `
-        <li class="shopping-item ${done ? "is-done" : ""}">
-          <input type="checkbox" data-key="${key}" ${done ? "checked" : ""} />
-          <span>${name}</span>
-        </li>
-      `;
-    })
-    .join("");
+  container.innerHTML = "";
+  const sorted = [...agg.values()].sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  for (const item of sorted) {
+    const dose = item.qty > 0
+      ? `${Number.isInteger(item.qty) ? item.qty : item.qty.toFixed(1)} ${item.unit}`.trim()
+      : (item.rawLabels.join(" + ") || "à doser");
+    const row = document.createElement("div");
+    row.className = "shopping-item";
+    row.innerHTML = `
+      <div><strong>${item.name}</strong> — <span>${dose}</span></div>
+      <div class="shopping-sources">${[...item.recipes].slice(0, 2).join(", ")}</div>
+    `;
+    container.appendChild(row);
+  }
+}
 
-  listEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
-    cb.addEventListener("change", () => {
-      const key = cb.dataset.key;
-      if (cb.checked && !state.checked.includes(key)) state.checked.push(key);
-      if (!cb.checked) state.checked = state.checked.filter((k) => k !== key);
-      saveJSON(STORAGE_KEYS.checked, state.checked);
-      renderShoppingList();
+function openRecipeSheet(id) {
+  const r = state.recipes.find(item => item.id === id);
+  if (!r) return;
+  const ings = (r.ingredients || []).map(i =>
+    `<div>• ${i.qty ? i.qty + " " : ""}${i.unit ? i.unit + " de " : ""}${i.name}</div>`
+  ).join("");
+  const steps = (r.steps || []).map(s => `<li>${s}</li>`).join("");
+
+  document.getElementById("recipe-sheet-content").innerHTML = `
+    <div class="sheet-header">
+      <div>
+        <span class="sheet-level">Niveau : ${r.level || "Facile"}</span>
+        <h2 class="sheet-title">${r.title}</h2>
+      </div>
+      <img class="sheet-img" src="${r.image || "assets/recipes/01.svg"}" alt="${r.title}" />
+    </div>
+    <div class="sheet-times">
+      <div><strong>Quantité</strong>${r.servings || "2 pers."}</div>
+      <div><strong>Préparation</strong>${r.prepTime || "15 min"}</div>
+      <div><strong>Repos</strong>${r.restTime || "0 min"}</div>
+      <div><strong>Cuisson / Total</strong>${r.cookTime || "15 min"} (${r.totalTime || "30 min"})</div>
+    </div>
+    <div class="sheet-section">
+      <h4>Ingrédients</h4>
+      <div class="sheet-ing-grid">${ings}</div>
+    </div>
+    <div class="sheet-section">
+      <h4>Préparation</h4>
+      <ol>${steps}</ol>
+      <div class="sheet-footer">BON APPÉTIT !</div>
+    </div>
+  `;
+  document.getElementById("recipe-modal").classList.remove("hidden");
+}
+
+function setupExclusions() {
+  const input = document.getElementById("exclude-input");
+  const list = document.getElementById("autocomplete-list");
+  const btn = document.getElementById("btn-add-exclusion");
+
+  function updateAutocomplete() {
+    const q = normalize(input.value);
+    if (!q) { list.classList.add("hidden"); return; }
+    const matches = INGREDIENT_DB.filter(x => normalize(x).includes(q)).slice(0, 8);
+    list.innerHTML = "";
+    for (const m of matches) {
+      const div = document.createElement("div");
+      div.className = "autocomplete-item";
+      div.innerHTML = `<span>${m}</span><small>base</small>`;
+      div.addEventListener("click", () => {
+        input.value = m;
+        list.classList.add("hidden");
+      });
+      list.appendChild(div);
+    }
+    const exactInDb = INGREDIENT_DB.some(x => normalize(x) === q);
+    if (!exactInDb) {
+      const customDiv = document.createElement("div");
+      customDiv.className = "autocomplete-item";
+      customDiv.innerHTML = `<span>Exclure "${input.value.trim()}" (hors base)</span><small>personnalisé</small>`;
+      customDiv.addEventListener("click", () => {
+        list.classList.add("hidden");
+        addExclusion(input.value.trim());
+        input.value = "";
+      });
+      list.appendChild(customDiv);
+    }
+    list.classList.remove("hidden");
+  }
+
+  function addExclusion(val) {
+    const clean = (val || "").trim();
+    if (!clean) return;
+    if (!state.excluded.some(x => normalize(x) === normalize(clean))) {
+      state.excluded.push(clean);
+      saveState();
+      renderExclusions();
+      renderWeek();
+      renderCatalog();
+    }
+  }
+
+  input.addEventListener("input", updateAutocomplete);
+  btn.addEventListener("click", () => {
+    addExclusion(input.value);
+    input.value = "";
+    list.classList.add("hidden");
+  });
+}
+
+function renderExclusions() {
+  const wrap = document.getElementById("excluded-chips");
+  wrap.innerHTML = "";
+  for (const ex of state.excluded) {
+    const inDb = INGREDIENT_DB.some(x => normalize(x) === normalize(ex));
+    const chip = document.createElement("span");
+    chip.className = "chip";
+    chip.innerHTML = `${ex} <small>(${inDb ? "base" : "rare/hors base"})</small> <button aria-label="Retirer">×</button>`;
+    chip.querySelector("button").addEventListener("click", () => {
+      state.excluded = state.excluded.filter(x => x !== ex);
+      saveState();
+      renderExclusions();
+      renderWeek();
+      renderCatalog();
+    });
+    wrap.appendChild(chip);
+  }
+}
+
+function setupAddRecipe() {
+  const modal = document.getElementById("add-recipe-modal");
+  document.getElementById("btn-open-add-recipe").addEventListener("click", () => modal.classList.remove("hidden"));
+
+  document.getElementById("add-recipe-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const title = document.getElementById("new-title").value.trim();
+    const prep = Number(document.getElementById("new-prep").value || 0);
+    const rest = Number(document.getElementById("new-rest").value || 0);
+    const cook = Number(document.getElementById("new-cook").value || 0);
+
+    let imageUrl = "assets/recipes/01.svg";
+    const fileInput = document.getElementById("new-image-file");
+    if (fileInput.files && fileInput.files[0]) {
+      imageUrl = await new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      });
+    }
+
+    const ingredients = document.getElementById("new-ingredients").value
+      .split("\n").map(l => l.trim()).filter(Boolean)
+      .map(line => {
+        const parts = line.split("|").map(s => s.trim());
+        if (parts.length >= 3) return { qty: parts[0], unit: parts[1], name: parts.slice(2).join(" ") };
+        return { qty: "1", unit: "portion", name: line };
+      });
+
+    const steps = document.getElementById("new-steps").value
+      .split("\n").map(l => l.trim()).filter(Boolean);
+
+    const newRecipe = {
+      id: "custom-" + Date.now(),
+      title,
+      level: "Maison",
+      servings: "2 personnes",
+      prepTime: `${prep} min`,
+      restTime: `${rest} min`,
+      cookTime: `${cook} min`,
+      totalTime: `${prep + rest + cook} min`,
+      image: imageUrl,
+      ingredients,
+      steps,
+      isCustom: true
+    };
+
+    if (!isVegetarianRecipe(newRecipe)) {
+      alert("Cette recette contient de la viande, du poisson ou des fruits de mer : refusée en mode végétarien.");
+      return;
+    }
+
+    state.recipes.push(newRecipe);
+    saveState();
+    modal.classList.add("hidden");
+    e.target.reset();
+    renderCatalog();
+    renderShopping();
+  });
+}
+
+function setupTabsAndModals() {
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      tab.classList.add("active");
+      document.getElementById(`tab-${tab.dataset.tab}`).classList.add("active");
+      if (tab.dataset.tab === "shopping") renderShopping();
     });
   });
+
+  document.querySelectorAll("[data-close]").forEach(el => {
+    el.addEventListener("click", () => {
+      document.getElementById(el.dataset.close).classList.add("hidden");
+    });
+  });
+
+  document.getElementById("btn-generate-week").addEventListener("click", () => generateWeek(true));
+  document.getElementById("btn-copy-shopping").addEventListener("click", () => {
+    const lines = [...document.querySelectorAll(".shopping-item")].map(el => el.innerText.replace("\n", " — "));
+    navigator.clipboard?.writeText(lines.join("\n"));
+  });
 }
 
-function makeSvg(title, bg, fg) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
-    <rect width="600" height="360" fill="${bg}"/>
-    <circle cx="300" cy="150" r="78" fill="${fg}" opacity="0.16"/>
-    <text x="300" y="162" text-anchor="middle" font-family="system-ui,sans-serif" font-size="44" fill="${fg}">🍽️</text>
-    <text x="300" y="255" text-anchor="middle" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="${fg}">${title}</text>
-  </svg>`;
-}
-
-const sampleRecipes = [
-  { id: "01", title: "Pâtes crémeuses aux légumes", prepTime: "20 min", tags: ["végétarien", "rapide"], ingredients: ["pâtes", "crème végétale", "courgette", "parmesan"] },
-  { id: "02", title: "Bowl riz, avocat & tofu", prepTime: "25 min", tags: ["bowl", "sans gluten"], ingredients: ["riz", "avocat", "tofu", "sésame"] },
-  { id: "03", title: "Soupe veloutée potiron & gingembre", prepTime: "30 min", tags: ["soupe", "hiver"], ingredients: ["potiron", "gingembre", "bouillon", "crème"] },
-  { id: "04", title: "Shakshuka douce aux tomates", prepTime: "25 min", tags: ["poêlée"], ingredients: ["tomate", "œufs", "poivron", "cumin"] },
-  { id: "05", title: "Curry de pois chiches", prepTime: "30 min", tags: ["épices"], ingredients: ["pois chiches", "lait de coco", "épinards", "curry"] },
-  { id: "06", title: "Gratin de gnocchis maison", prepTime: "35 min", tags: ["gratin"], ingredients: ["gnocchis", "mozzarella", "tomate", "basilic"] },
-  { id: "07", title: "Salade tiède lentilles & noix", prepTime: "15 min", tags: ["frais"], ingredients: ["lentilles", "noix", "moutarde", "vinaigre de cidre"] }
-];
-
-const svgPalette = [
-  ["#e6f2ec", "#2d6a4f"],
-  ["#fef3c7", "#92400e"],
-  ["#ffedd5", "#9a3412"],
-  ["#fee2e2", "#991b1b"],
-  ["#dcfce7", "#166534"],
-  ["#ede9fe", "#5b21b6"],
-  ["#e0f2fe", "#075985"]
-];
-
-async function init() {
-  document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-  });
-
-  document.getElementById("custom-exclusion-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const input = document.getElementById("custom-exclusion-input");
-    if (input.value.trim()) {
-      toggleExclusion(input.value.trim());
-      input.value = "";
-    }
-  });
-
-  document.getElementById("clear-exclusions-btn").addEventListener("click", () => {
-    state.exclusions = [];
-    saveJSON(STORAGE_KEYS.exclusions, state.exclusions);
-    renderExclusions();
-    renderBanner();
-  });
-
-  document.getElementById("generate-week-btn").addEventListener("click", () => {
-    generateWeekPlan();
-    switchTab("semaine");
-  });
-
-  document.getElementById("banner-edit-btn").addEventListener("click", () => switchTab("exclusions"));
-  document.getElementById("reshuffle-week-btn").addEventListener("click", () => {
-    generateWeekPlan();
-    renderWeekPlan();
-  });
-
-  document.getElementById("reset-checks-btn").addEventListener("click", () => {
-    state.checked = [];
-    saveJSON(STORAGE_KEYS.checked, state.checked);
-    renderShoppingList();
-  });
-
-  await loadRecipes();
+function renderAll() {
+  syncDietButtons();
+  renderWeek();
+  renderCatalog();
+  renderShopping();
   renderExclusions();
-  renderBanner();
 }
 
-init();
+(async function init() {
+  setupTabsAndModals();
+  setupDietButtons();
+  setupExclusions();
+  setupAddRecipe();
+  await loadRecipes();
+  renderAll();
+})();
