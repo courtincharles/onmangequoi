@@ -1002,6 +1002,7 @@ function openRecipeSheet(id) {
   const restLabel = formatTimeString(r.restTime || "0 min");
   const cookLabel = formatTimeString(r.cookTime || "15 min");
   const totalLabel = formatTimeString(r.totalTime || "30 min");
+  const prot = calculateRecipeProtein(r);
 
   document.getElementById("recipe-sheet-content").innerHTML = `
     <div class="sheet-header">
