@@ -352,7 +352,7 @@ async function loadRecipes() {
 }
 
 function switchTab(tabName) {
-  document.querySelectorAll(".tab").forEach(t => {
+  document.querySelectorAll(".tab, .bottom-tab").forEach(t => {
     t.classList.toggle("active", t.dataset.tab === tabName);
   });
   document.querySelectorAll(".panel").forEach(p => {
@@ -1302,7 +1302,7 @@ function setupAddRecipe() {
 }
 
 function setupTabsAndModals() {
-  document.querySelectorAll(".tab").forEach(tab => {
+  document.querySelectorAll(".tab, .bottom-tab").forEach(tab => {
     tab.addEventListener("click", () => switchTab(tab.dataset.tab));
   });
 

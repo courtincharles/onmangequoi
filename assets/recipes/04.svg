@@ -1,8 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
-  <rect width="600" height="360" fill="#f9efe2"/>
-  <circle cx="300" cy="155" r="78" fill="#fffdf9" stroke="#a85a1c" stroke-width="4" opacity="0.9"/>
-  <path d="M262 155 Q300 118 338 155 Q300 192 262 155 Z" fill="#a85a1c" opacity="0.22"/>
-  <circle cx="300" cy="155" r="24" fill="#a85a1c" opacity="0.85"/>
-  <text x="300" y="278" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#a85a1c" font-weight="bold">Poêlée</text>
-  <text x="300" y="310" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#6c655e">On Mange Quoi ?</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="g04" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8efe3"/>
+      <stop offset="100%" stop-color="#fffdf9"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#g04)"/>
+  <circle cx="640" cy="95" r="140" fill="#ebd5b7" opacity="0.45"/>
+  <circle cx="150" cy="430" r="170" fill="#ebd5b7" opacity="0.35"/>
+  <circle cx="400" cy="220" r="126" fill="#fffdf9" stroke="#a3551a" stroke-width="3" opacity="0.95"/>
+  <circle cx="400" cy="220" r="96" fill="none" stroke="#ebd5b7" stroke-width="10"/>
+  <path d="M342 220 Q400 165 458 220 Q400 275 342 220 Z" fill="#a3551a" opacity="0.14"/>
+  <circle cx="400" cy="220" r="34" fill="#a3551a" opacity="0.88"/>
+  <circle cx="388" cy="208" r="9" fill="#fffdf9" opacity="0.55"/>
+  <text x="400" y="395" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="700" fill="#a3551a">Poêlée dorée</text>
+  <text x="400" y="432" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="15" letter-spacing="2.5" fill="#6b645c">ON MANGE QUOI · PLANCHE 04</text>
 </svg>
