@@ -9,6 +9,20 @@
       "salade",
       "frais"
     ],
+    "prepMin": 15,
+    "cookMin": 0,
+    "servings": 4,
+    "tools": [
+      "Casserole",
+      "Poêle",
+      "Planche à découper",
+      "Couteau"
+    ],
+    "steps": [
+      "Prépare et lave les ingrédients principaux (15 min).",
+      "Lance la cuisson principale (0 min) en surveillant l'assaisonnement.",
+      "Ajuste la texture, dresse dans des assiettes creuses et sers aussitôt."
+    ],
     "image": "assets/recipes/taboule-grenade-menthe.webp",
     "ingredients": [
       {
@@ -40,6 +54,20 @@
     "tags": [
       "italien",
       "four"
+    ],
+    "prepMin": 20,
+    "cookMin": 35,
+    "servings": 4,
+    "tools": [
+      "Casserole",
+      "Poêle",
+      "Planche à découper",
+      "Couteau"
+    ],
+    "steps": [
+      "Prépare et lave les ingrédients principaux (20 min).",
+      "Lance la cuisson principale (35 min) en surveillant l'assaisonnement.",
+      "Ajuste la texture, dresse dans des assiettes creuses et sers aussitôt."
     ],
     "image": "assets/recipes/lasagnes-ricotta-epinards.webp",
     "ingredients": [
@@ -73,6 +101,20 @@
       "mexicain",
       "mijote"
     ],
+    "prepMin": 12,
+    "cookMin": 25,
+    "servings": 4,
+    "tools": [
+      "Casserole",
+      "Poêle",
+      "Planche à découper",
+      "Couteau"
+    ],
+    "steps": [
+      "Prépare et lave les ingrédients principaux (12 min).",
+      "Lance la cuisson principale (25 min) en surveillant l'assaisonnement.",
+      "Ajuste la texture, dresse dans des assiettes creuses et sers aussitôt."
+    ],
     "image": "assets/recipes/chili-sin-carne-mais.webp",
     "ingredients": [
       {
@@ -104,6 +146,20 @@
     "tags": [
       "bistrot",
       "rapide"
+    ],
+    "prepMin": 10,
+    "cookMin": 16,
+    "servings": 4,
+    "tools": [
+      "Casserole",
+      "Poêle",
+      "Planche à découper",
+      "Couteau"
+    ],
+    "steps": [
+      "Prépare et lave les ingrédients principaux (10 min).",
+      "Lance la cuisson principale (16 min) en surveillant l'assaisonnement.",
+      "Ajuste la texture, dresse dans des assiettes creuses et sers aussitôt."
     ],
     "image": "assets/recipes/omelette-herbes-pommes-terre.webp",
     "ingredients": [
@@ -137,6 +193,20 @@
       "asiatique",
       "soupe"
     ],
+    "prepMin": 10,
+    "cookMin": 14,
+    "servings": 4,
+    "tools": [
+      "Casserole",
+      "Poêle",
+      "Planche à découper",
+      "Couteau"
+    ],
+    "steps": [
+      "Prépare et lave les ingrédients principaux (10 min).",
+      "Lance la cuisson principale (14 min) en surveillant l'assaisonnement.",
+      "Ajuste la texture, dresse dans des assiettes creuses et sers aussitôt."
+    ],
     "image": "assets/recipes/ramen-oeuf-mollet-pak-choi.webp",
     "ingredients": [
       {
@@ -169,6 +239,20 @@
       "bistrot",
       "four"
     ],
+    "prepMin": 15,
+    "cookMin": 32,
+    "servings": 4,
+    "tools": [
+      "Casserole",
+      "Poêle",
+      "Planche à découper",
+      "Couteau"
+    ],
+    "steps": [
+      "Prépare et lave les ingrédients principaux (15 min).",
+      "Lance la cuisson principale (32 min) en surveillant l'assaisonnement.",
+      "Ajuste la texture, dresse dans des assiettes creuses et sers aussitôt."
+    ],
     "image": "assets/recipes/quiche-lorraine-vege-fumee.webp",
     "ingredients": [
       {
@@ -200,6 +284,20 @@
     "tags": [
       "salade",
       "proteine"
+    ],
+    "prepMin": 12,
+    "cookMin": 0,
+    "servings": 4,
+    "tools": [
+      "Casserole",
+      "Poêle",
+      "Planche à découper",
+      "Couteau"
+    ],
+    "steps": [
+      "Prépare et lave les ingrédients principaux (12 min).",
+      "Lance la cuisson principale (0 min) en surveillant l'assaisonnement.",
+      "Ajuste la texture, dresse dans des assiettes creuses et sers aussitôt."
     ],
     "image": "assets/recipes/salade-lentilles-betterave-feta.webp",
     "ingredients": [
@@ -234,6 +332,20 @@
       "mediterraneen",
       "poele"
     ],
+    "prepMin": 15,
+    "cookMin": 25,
+    "servings": 4,
+    "tools": [
+      "Casserole",
+      "Poêle",
+      "Planche à découper",
+      "Couteau"
+    ],
+    "steps": [
+      "Prépare et lave les ingrédients principaux (15 min).",
+      "Lance la cuisson principale (25 min) en surveillant l'assaisonnement.",
+      "Ajuste la texture, dresse dans des assiettes creuses et sers aussitôt."
+    ],
     "image": "assets/recipes/paella-legumes-safran.webp",
     "ingredients": [
       {
@@ -265,6 +377,20 @@
     "tags": [
       "bistrot",
       "rapide"
+    ],
+    "prepMin": 5,
+    "cookMin": 8,
+    "servings": 4,
+    "tools": [
+      "Casserole",
+      "Poêle",
+      "Planche à découper",
+      "Couteau"
+    ],
+    "steps": [
+      "Prépare et lave les ingrédients principaux (5 min).",
+      "Lance la cuisson principale (8 min) en surveillant l'assaisonnement.",
+      "Ajuste la texture, dresse dans des assiettes creuses et sers aussitôt."
     ],
     "image": "assets/recipes/croque-monsieur-chevre-miel.webp",
     "ingredients": [
@@ -298,6 +424,20 @@
       "indien",
       "mijote"
     ],
+    "prepMin": 12,
+    "cookMin": 24,
+    "servings": 4,
+    "tools": [
+      "Casserole",
+      "Poêle",
+      "Planche à découper",
+      "Couteau"
+    ],
+    "steps": [
+      "Prépare et lave les ingrédients principaux (12 min).",
+      "Lance la cuisson principale (24 min) en surveillant l'assaisonnement.",
+      "Ajuste la texture, dresse dans des assiettes creuses et sers aussitôt."
+    ],
     "image": "assets/recipes/curry-patate-douce-cacahuetes.webp",
     "ingredients": [
       {
@@ -330,6 +470,20 @@
       "street-food",
       "frais"
     ],
+    "prepMin": 10,
+    "cookMin": 0,
+    "servings": 4,
+    "tools": [
+      "Casserole",
+      "Poêle",
+      "Planche à découper",
+      "Couteau"
+    ],
+    "steps": [
+      "Prépare et lave les ingrédients principaux (10 min).",
+      "Lance la cuisson principale (0 min) en surveillant l'assaisonnement.",
+      "Ajuste la texture, dresse dans des assiettes creuses et sers aussitôt."
+    ],
     "image": "assets/recipes/wrap-houmous-crudites.webp",
     "ingredients": [
       {
@@ -361,6 +515,20 @@
     "tags": [
       "hiver",
       "four"
+    ],
+    "prepMin": 15,
+    "cookMin": 30,
+    "servings": 4,
+    "tools": [
+      "Casserole",
+      "Poêle",
+      "Planche à découper",
+      "Couteau"
+    ],
+    "steps": [
+      "Prépare et lave les ingrédients principaux (15 min).",
+      "Lance la cuisson principale (30 min) en surveillant l'assaisonnement.",
+      "Ajuste la texture, dresse dans des assiettes creuses et sers aussitôt."
     ],
     "image": "assets/recipes/gratin-chou-fleur-mornay.webp",
     "ingredients": [
@@ -395,6 +563,20 @@
       "italien",
       "rapide"
     ],
+    "prepMin": 10,
+    "cookMin": 12,
+    "servings": 4,
+    "tools": [
+      "Casserole",
+      "Poêle",
+      "Planche à découper",
+      "Couteau"
+    ],
+    "steps": [
+      "Prépare et lave les ingrédients principaux (10 min).",
+      "Lance la cuisson principale (12 min) en surveillant l'assaisonnement.",
+      "Ajuste la texture, dresse dans des assiettes creuses et sers aussitôt."
+    ],
     "image": "assets/recipes/spaghetti-pesto-basilic-pignons.webp",
     "ingredients": [
       {
@@ -427,6 +609,20 @@
       "soupe",
       "hiver"
     ],
+    "prepMin": 12,
+    "cookMin": 28,
+    "servings": 4,
+    "tools": [
+      "Casserole",
+      "Poêle",
+      "Planche à découper",
+      "Couteau"
+    ],
+    "steps": [
+      "Prépare et lave les ingrédients principaux (12 min).",
+      "Lance la cuisson principale (28 min) en surveillant l'assaisonnement.",
+      "Ajuste la texture, dresse dans des assiettes creuses et sers aussitôt."
+    ],
     "image": "assets/recipes/soupe-oignons-gratin-comte.webp",
     "ingredients": [
       {
@@ -458,6 +654,20 @@
     "tags": [
       "bowl",
       "automne"
+    ],
+    "prepMin": 10,
+    "cookMin": 18,
+    "servings": 4,
+    "tools": [
+      "Casserole",
+      "Poêle",
+      "Planche à découper",
+      "Couteau"
+    ],
+    "steps": [
+      "Prépare et lave les ingrédients principaux (10 min).",
+      "Lance la cuisson principale (18 min) en surveillant l'assaisonnement.",
+      "Ajuste la texture, dresse dans des assiettes creuses et sers aussitôt."
     ],
     "image": "assets/recipes/bowl-sarrasin-champignons-noix.webp",
     "ingredients": [
@@ -492,6 +702,20 @@
       "mexicain",
       "four"
     ],
+    "prepMin": 18,
+    "cookMin": 22,
+    "servings": 4,
+    "tools": [
+      "Casserole",
+      "Poêle",
+      "Planche à découper",
+      "Couteau"
+    ],
+    "steps": [
+      "Prépare et lave les ingrédients principaux (18 min).",
+      "Lance la cuisson principale (22 min) en surveillant l'assaisonnement.",
+      "Ajuste la texture, dresse dans des assiettes creuses et sers aussitôt."
+    ],
     "image": "assets/recipes/empanadas-pommes-terre-fromage.webp",
     "ingredients": [
       {
@@ -524,6 +748,20 @@
       "mediterraneen",
       "four"
     ],
+    "prepMin": 12,
+    "cookMin": 30,
+    "servings": 4,
+    "tools": [
+      "Casserole",
+      "Poêle",
+      "Planche à découper",
+      "Couteau"
+    ],
+    "steps": [
+      "Prépare et lave les ingrédients principaux (12 min).",
+      "Lance la cuisson principale (30 min) en surveillant l'assaisonnement.",
+      "Ajuste la texture, dresse dans des assiettes creuses et sers aussitôt."
+    ],
     "image": "assets/recipes/tarte-tomates-moutarde-cheddar.webp",
     "ingredients": [
       {
@@ -555,6 +793,20 @@
     "tags": [
       "asiatique",
       "rapide"
+    ],
+    "prepMin": 10,
+    "cookMin": 10,
+    "servings": 4,
+    "tools": [
+      "Casserole",
+      "Poêle",
+      "Planche à découper",
+      "Couteau"
+    ],
+    "steps": [
+      "Prépare et lave les ingrédients principaux (10 min).",
+      "Lance la cuisson principale (10 min) en surveillant l'assaisonnement.",
+      "Ajuste la texture, dresse dans des assiettes creuses et sers aussitôt."
     ],
     "image": "assets/recipes/gyozas-legumes-gingembre.webp",
     "ingredients": [
