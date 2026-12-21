@@ -461,7 +461,6 @@ function renderCatalog() {
   for (const r of list) {
     const excludedFlag = recipeHasExcluded(r);
     const totalLabel = formatTimeString(r.totalTime || "30 min");
-  const prot = calculateRecipeProtein(r);
     const prot = calculateRecipeProtein(r);
     const card = document.createElement("div");
     card.className = "recipe-card";
