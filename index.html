@@ -38,8 +38,10 @@
           <div id="autocomplete-list" class="autocomplete-list hidden"></div>
         </div>
         <button id="btn-add-exclusion" class="btn">Exclure</button>
+        <button id="btn-add-ingredient-db" class="btn primary" type="button" title="Ajouter cet aliment à la base de données">Ajouter</button>
       </div>
 
+      <p id="ingredient-db-feedback" class="muted-label" style="margin-top:8px;min-height:1.2em;"></p>
       <div id="excluded-chips" class="chips"></div>
 
       <div class="home-cta">
@@ -176,6 +178,81 @@
         <button type="button" id="btn-delete-no" class="btn">Non</button>
         <button type="button" id="btn-delete-yes" class="btn btn-danger">Oui</button>
       </div>
+    </div>
+  </div>
+
+
+  <!-- MODALE ÉDITER UNE RECETTE -->
+  <div id="edit-recipe-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-backdrop" data-close="edit-recipe-modal"></div>
+    <div class="modal-card">
+      <button class="modal-close" data-close="edit-recipe-modal" aria-label="Fermer">✕</button>
+      <h3 id="edit-modal-title">Modifier la recette</h3>
+      <form id="edit-recipe-form" class="form-grid">
+        <input type="hidden" id="edit-id" />
+        <label>Titre de la recette
+          <input type="text" id="edit-title" required />
+        </label>
+        <div class="row-2">
+          <label>Niveau
+            <input type="text" id="edit-level" placeholder="Facile, Moyen, Maison..." />
+          </label>
+          <label>Portions
+            <input type="text" id="edit-servings" placeholder="2 personnes" />
+          </label>
+        </div>
+
+        <div class="row-3">
+          <fieldset class="time-group">
+            <legend>Préparation</legend>
+            <div class="time-pair">
+              <input type="number" id="edit-prep-h" value="0" min="0" max="24" aria-label="Heures préparation" /><span>H</span>
+              <input type="number" id="edit-prep-m" value="15" min="0" max="59" aria-label="Minutes préparation" /><span>min</span>
+            </div>
+          </fieldset>
+          <fieldset class="time-group">
+            <legend>Repos</legend>
+            <div class="time-pair">
+              <input type="number" id="edit-rest-h" value="0" min="0" max="48" aria-label="Heures repos" /><span>H</span>
+              <input type="number" id="edit-rest-m" value="0" min="0" max="59" aria-label="Minutes repos" /><span>min</span>
+            </div>
+          </fieldset>
+          <fieldset class="time-group">
+            <legend>Cuisson</legend>
+            <div class="time-pair">
+              <input type="number" id="edit-cook-h" value="0" min="0" max="24" aria-label="Heures cuisson" /><span>H</span>
+              <input type="number" id="edit-cook-m" value="20" min="0" max="59" aria-label="Minutes cuisson" /><span>min</span>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="crop-section">
+          <label>Photo de la recette (changer et recadrer)
+            <input type="file" id="edit-image-file" accept="image/*" />
+          </label>
+          <div class="cropper-box">
+            <canvas id="edit-crop-canvas" width="480" height="288"></canvas>
+          </div>
+          <div class="cropper-controls">
+            <label class="zoom-label">Zoom
+              <input type="range" id="edit-crop-zoom" min="1" max="3" step="0.05" value="1" />
+            </label>
+            <button type="button" id="btn-reset-crop" class="btn">Recentrer</button>
+            <span class="muted-label" style="margin:0;">Glissez l'image pour recadrer</span>
+          </div>
+        </div>
+
+        <label>Ingrédients (1 ligne = quantité | unité | aliment)
+          <textarea id="edit-ingredients" rows="5" required></textarea>
+        </label>
+        <label>Préparation (1 étape par ligne)
+          <textarea id="edit-steps" rows="5" required></textarea>
+        </label>
+        <div class="form-actions">
+          <button type="button" class="btn" data-close="edit-recipe-modal">Annuler</button>
+          <button type="submit" class="btn primary">Enregistrer les modifications</button>
+        </div>
+      </form>
     </div>
   </div>
 

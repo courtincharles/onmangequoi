@@ -431,3 +431,80 @@ body {
   background: #991b1b;
   border-color: #991b1b;
 }
+
+/* Bouton édition recette (crayon en haut à gauche de la photo) */
+.recipe-edit-btn {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.58);
+  color: #fff;
+  font-size: 0.95rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+  backdrop-filter: blur(4px);
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.recipe-edit-btn:hover {
+  background: rgba(61, 90, 69, 0.95);
+  transform: scale(1.06);
+}
+
+.row-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.form-actions { gap: 8px; }
+
+/* Recadrage photo interactif */
+.crop-section {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  background: #fcfaf6;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cropper-box {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  background: #e9e4dc;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+#edit-crop-canvas {
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  aspect-ratio: 480 / 288;
+  cursor: grab;
+  display: block;
+  touch-action: none;
+}
+#edit-crop-canvas:active { cursor: grabbing; }
+.cropper-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.zoom-label {
+  display: flex;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 160px;
+}
+.zoom-label input[type="range"] {
+  flex: 1;
+  padding: 0;
+  border: none;
+}

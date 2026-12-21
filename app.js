@@ -82,7 +82,9 @@ let state = {
   week: {},
   excluded: [],
   checkedShopping: {},
-  deletedRecipeIds: []
+  deletedRecipeIds: [],
+  customIngredients: [],
+  editedRecipes: {}
 };
 
 function normalize(str) {
@@ -162,12 +164,24 @@ function getAvailableRecipes(excludeIds = []) {
   );
 }
 
+function getAllIngredients() {
+  const merged = [...INGREDIENT_DB];
+  for (const ing of state.customIngredients || []) {
+    if (!merged.some(x => normalize(x) === normalize(ing))) {
+      merged.push(ing);
+    }
+  }
+  return merged.sort((a, b) => a.localeCompare(b, "fr"));
+}
+
 function saveState() {
   localStorage.setItem("onmangequoi_v8_state", JSON.stringify({
     week: state.week,
     excluded: state.excluded,
     checkedShopping: state.checkedShopping,
     deletedRecipeIds: state.deletedRecipeIds,
+    customIngredients: state.customIngredients,
+    editedRecipes: state.editedRecipes,
     activeDiet,
     customRecipes: state.recipes.filter(r => r.isCustom)
   }));
@@ -185,8 +199,11 @@ async function loadRecipes() {
   if (Array.isArray(saved.customRecipes)) {
     loaded.push(...saved.customRecipes);
   }
+  state.customIngredients = Array.isArray(saved.customIngredients) ? saved.customIngredients : [];
+  state.editedRecipes = saved.editedRecipes && typeof saved.editedRecipes === "object" ? saved.editedRecipes : {};
   state.deletedRecipeIds = Array.isArray(saved.deletedRecipeIds) ? saved.deletedRecipeIds : [];
-  state.recipes = loaded.filter(r => isVegetarianRecipe(r) && !state.deletedRecipeIds.includes(r.id));
+  const mergedLoaded = loaded.map(r => state.editedRecipes[r.id] ? { ...r, ...state.editedRecipes[r.id] } : r);
+  state.recipes = mergedLoaded.filter(r => isVegetarianRecipe(r) && !state.deletedRecipeIds.includes(r.id));
   state.excluded = Array.isArray(saved.excluded) ? saved.excluded : [];
   state.checkedShopping = saved.checkedShopping && typeof saved.checkedShopping === "object" ? saved.checkedShopping : {};
   state.week = saved.week && Object.keys(saved.week).length ? saved.week : {};
@@ -321,6 +338,7 @@ function renderCatalog() {
     card.innerHTML = `
       <div class="recipe-img-wrap">
         <img src="${r.image || "assets/recipes/01.svg"}" alt="${r.title}" />
+        <button type="button" class="recipe-edit-btn" title="Modifier cette recette" aria-label="Modifier ${r.title}">&#9998;</button>
         <button type="button" class="recipe-delete-btn" title="Supprimer cette recette" aria-label="Supprimer ${r.title}">&times;</button>
       </div>
       <div class="recipe-card-body">
@@ -328,6 +346,10 @@ function renderCatalog() {
         <p>${totalLabel} · ${r.servings || "2 pers."}${excludedFlag ? " · ⚠ Exclu" : ""}</p>
       </div>
     `;
+    card.querySelector(".recipe-edit-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openEditRecipeModal(r.id);
+    });
     card.querySelector(".recipe-delete-btn").addEventListener("click", (e) => {
       e.stopPropagation();
       openDeleteRecipeModal(r.id);
@@ -465,11 +487,46 @@ function setupExclusions() {
   const input = document.getElementById("exclude-input");
   const list = document.getElementById("autocomplete-list");
   const btn = document.getElementById("btn-add-exclusion");
+  const btnAddDb = document.getElementById("btn-add-ingredient-db");
+  const feedbackEl = document.getElementById("ingredient-db-feedback");
+
+  function showDbFeedback(msg, isWarn = false) {
+    if (!feedbackEl) return;
+    feedbackEl.textContent = msg;
+    feedbackEl.style.color = isWarn ? "#9c4221" : "#3d5a45";
+    clearTimeout(showDbFeedback._t);
+    showDbFeedback._t = setTimeout(() => { feedbackEl.textContent = ""; }, 3500);
+  }
+
+  function addIngredientToDb(val) {
+    const clean = (val || "").trim();
+    if (!clean) {
+      showDbFeedback("Saisissez d'abord le nom d'un aliment.", true);
+      input.focus();
+      return;
+    }
+    const all = getAllIngredients();
+    if (all.some(x => normalize(x) === normalize(clean))) {
+      showDbFeedback(`« ${clean} » est déjà dans la base de données.`, true);
+      return;
+    }
+    state.customIngredients.push(clean);
+    saveState();
+    showDbFeedback(`« ${clean} » ajouté à la base de données !`);
+    input.value = "";
+    list.classList.add("hidden");
+    input.focus();
+  }
+
+  if (btnAddDb) {
+    btnAddDb.addEventListener("click", () => addIngredientToDb(input.value));
+  }
 
   function updateAutocomplete() {
     const q = normalize(input.value);
     if (!q) { list.classList.add("hidden"); return; }
-    const matches = INGREDIENT_DB.filter(x => normalize(x).includes(q)).slice(0, 10);
+    const allIngredients = getAllIngredients();
+    const matches = allIngredients.filter(x => normalize(x).includes(q)).slice(0, 10);
     list.innerHTML = "";
     for (const m of matches) {
       const div = document.createElement("div");
@@ -483,7 +540,7 @@ function setupExclusions() {
       });
       list.appendChild(div);
     }
-    const exactInDb = INGREDIENT_DB.some(x => normalize(x) === q);
+    const exactInDb = allIngredients.some(x => normalize(x) === q);
     if (!exactInDb) {
       const customDiv = document.createElement("div");
       customDiv.className = "autocomplete-item";
@@ -716,4 +773,237 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btn-delete-no")?.addEventListener("click", closeDeleteRecipeModal);
   document.getElementById("btn-delete-yes")?.addEventListener("click", confirmDeleteRecipe);
   document.querySelector('[data-close="delete-recipe-modal"]')?.addEventListener("click", closeDeleteRecipeModal);
+});
+
+
+// --- ÉDITION DE RECETTE & RECADRAGE PHOTO ---
+let editCropImg = null;
+let editCropState = { zoom: 1, offsetX: 0, offsetY: 0, dragging: false, startX: 0, startY: 0 };
+let editImageDirty = false;
+
+function drawEditCropCanvas() {
+  const canvas = document.getElementById("edit-crop-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const cw = canvas.width;
+  const ch = canvas.height;
+  ctx.clearRect(0, 0, cw, ch);
+  ctx.fillStyle = "#e9e4dc";
+  ctx.fillRect(0, 0, cw, ch);
+  if (!editCropImg) return;
+
+  const iw = editCropImg.naturalWidth || editCropImg.width || cw;
+  const ih = editCropImg.naturalHeight || editCropImg.height || ch;
+  const coverScale = Math.max(cw / iw, ch / ih);
+  const scale = coverScale * editCropState.zoom;
+  const drawW = iw * scale;
+  const drawH = ih * scale;
+
+  const minX = cw - drawW;
+  const minY = ch - drawH;
+  if (editCropState.offsetX > 0) editCropState.offsetX = 0;
+  if (editCropState.offsetY > 0) editCropState.offsetY = 0;
+  if (editCropState.offsetX < minX) editCropState.offsetX = minX;
+  if (editCropState.offsetY < minY) editCropState.offsetY = minY;
+
+  ctx.drawImage(editCropImg, editCropState.offsetX, editCropState.offsetY, drawW, drawH);
+}
+
+function loadImageIntoCropper(src) {
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    editCropImg = img;
+    editCropState.zoom = 1;
+    const canvas = document.getElementById("edit-crop-canvas");
+    const zoomInput = document.getElementById("edit-crop-zoom");
+    if (zoomInput) zoomInput.value = "1";
+    if (canvas) {
+      const cw = canvas.width, ch = canvas.height;
+      const iw = img.naturalWidth || cw, ih = img.naturalHeight || ch;
+      const scale = Math.max(cw / iw, ch / ih);
+      editCropState.offsetX = (cw - iw * scale) / 2;
+      editCropState.offsetY = (ch - ih * scale) / 2;
+    }
+    drawEditCropCanvas();
+  };
+  img.src = src || "assets/recipes/01.svg";
+}
+
+function openEditRecipeModal(id) {
+  const r = state.recipes.find(item => item.id === id);
+  if (!r) return;
+  document.getElementById("edit-id").value = r.id;
+  document.getElementById("edit-title").value = r.title || "";
+  document.getElementById("edit-level").value = r.level || "Facile";
+  document.getElementById("edit-servings").value = r.servings || "2 personnes";
+
+  const prepTotal = parseMinutes(r.prepTime || "15 min");
+  const restTotal = parseMinutes(r.restTime || "0 min");
+  const cookTotal = parseMinutes(r.cookTime || "15 min");
+
+  document.getElementById("edit-prep-h").value = Math.floor(prepTotal / 60);
+  document.getElementById("edit-prep-m").value = prepTotal % 60;
+  document.getElementById("edit-rest-h").value = Math.floor(restTotal / 60);
+  document.getElementById("edit-rest-m").value = restTotal % 60;
+  document.getElementById("edit-cook-h").value = Math.floor(cookTotal / 60);
+  document.getElementById("edit-cook-m").value = cookTotal % 60;
+
+  document.getElementById("edit-ingredients").value = (r.ingredients || [])
+    .map(i => `${i.qty || ""} | ${i.unit || ""} | ${i.name || ""}`.trim()).join("\n");
+  document.getElementById("edit-steps").value = (r.steps || []).join("\n");
+
+  const fileInput = document.getElementById("edit-image-file");
+  if (fileInput) fileInput.value = "";
+  editImageDirty = false;
+  loadImageIntoCropper(r.image || "assets/recipes/01.svg");
+
+  document.getElementById("edit-recipe-modal").classList.remove("hidden");
+}
+
+function setupEditRecipe() {
+  const modal = document.getElementById("edit-recipe-modal");
+  const form = document.getElementById("edit-recipe-form");
+  const canvas = document.getElementById("edit-crop-canvas");
+  const zoomInput = document.getElementById("edit-crop-zoom");
+  const fileInput = document.getElementById("edit-image-file");
+  const resetBtn = document.getElementById("btn-reset-crop");
+  if (!modal || !form || !canvas) return;
+
+  if (fileInput) {
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          editImageDirty = true;
+          loadImageIntoCropper(reader.result);
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+      }
+    });
+  }
+
+  if (zoomInput) {
+    zoomInput.addEventListener("input", () => {
+      editCropState.zoom = Number(zoomInput.value) || 1;
+      editImageDirty = true;
+      drawEditCropCanvas();
+    });
+  }
+
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => {
+      if (!editCropImg) return;
+      editCropState.zoom = 1;
+      if (zoomInput) zoomInput.value = "1";
+      const cw = canvas.width, ch = canvas.height;
+      const iw = editCropImg.naturalWidth || cw, ih = editCropImg.naturalHeight || ch;
+      const scale = Math.max(cw / iw, ch / ih);
+      editCropState.offsetX = (cw - iw * scale) / 2;
+      editCropState.offsetY = (ch - ih * scale) / 2;
+      drawEditCropCanvas();
+    });
+  }
+
+  const startDrag = (x, y) => {
+    editCropState.dragging = true;
+    editCropState.startX = x;
+    editCropState.startY = y;
+  };
+  const moveDrag = (x, y) => {
+    if (!editCropState.dragging || !editCropImg) return;
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    editCropState.offsetX += (x - editCropState.startX) * scaleX;
+    editCropState.offsetY += (y - editCropState.startY) * scaleY;
+    editCropState.startX = x;
+    editCropState.startY = y;
+    editImageDirty = true;
+    drawEditCropCanvas();
+  };
+  const endDrag = () => { editCropState.dragging = false; };
+
+  canvas.addEventListener("mousedown", (e) => startDrag(e.clientX, e.clientY));
+  window.addEventListener("mousemove", (e) => moveDrag(e.clientX, e.clientY));
+  window.addEventListener("mouseup", endDrag);
+
+  canvas.addEventListener("touchstart", (e) => {
+    if (e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  canvas.addEventListener("touchmove", (e) => {
+    if (editCropState.dragging && e.touches[0]) {
+      e.preventDefault();
+      moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: false });
+  canvas.addEventListener("touchend", endDrag);
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const id = document.getElementById("edit-id").value;
+    const idx = state.recipes.findIndex(r => r.id === id);
+    if (idx === -1) return;
+
+    const title = document.getElementById("edit-title").value.trim();
+    const level = document.getElementById("edit-level").value.trim() || "Facile";
+    const servings = document.getElementById("edit-servings").value.trim() || "2 personnes";
+
+    const prepMin = (Number(document.getElementById("edit-prep-h").value || 0) * 60) +
+                    Number(document.getElementById("edit-prep-m").value || 0);
+    const restMin = (Number(document.getElementById("edit-rest-h").value || 0) * 60) +
+                    Number(document.getElementById("edit-rest-m").value || 0);
+    const cookMin = (Number(document.getElementById("edit-cook-h").value || 0) * 60) +
+                    Number(document.getElementById("edit-cook-m").value || 0);
+    const totalMin = prepMin + restMin + cookMin;
+
+    const ingredients = document.getElementById("edit-ingredients").value
+      .split("\n").map(l => l.trim()).filter(Boolean)
+      .map(line => {
+        const parts = line.split("|").map(s => s.trim());
+        if (parts.length >= 3) return { qty: parts[0], unit: parts[1], name: parts.slice(2).join(" ") };
+        return { qty: "1", unit: "portion", name: line };
+      });
+
+    const steps = document.getElementById("edit-steps").value
+      .split("\n").map(l => l.trim()).filter(Boolean);
+
+    let imageUrl = state.recipes[idx].image || "assets/recipes/01.svg";
+    if (editImageDirty && editCropImg) {
+      try {
+        imageUrl = canvas.toDataURL("image/jpeg", 0.85);
+      } catch (_) {}
+    }
+
+    const updated = {
+      ...state.recipes[idx],
+      title,
+      level,
+      servings,
+      prepTime: formatDuration(prepMin),
+      restTime: formatDuration(restMin),
+      cookTime: formatDuration(cookMin),
+      totalTime: formatDuration(totalMin),
+      image: imageUrl,
+      ingredients,
+      steps
+    };
+
+    if (!isVegetarianRecipe(updated)) {
+      alert("Cette recette contient de la viande, du poisson ou des fruits de mer : refusée en mode végétarien.");
+      return;
+    }
+
+    state.recipes[idx] = updated;
+    if (!updated.isCustom) {
+      state.editedRecipes[id] = updated;
+    }
+    saveState();
+    modal.classList.add("hidden");
+    renderAll();
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  setupEditRecipe();
 });
