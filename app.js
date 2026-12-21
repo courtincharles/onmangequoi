@@ -76,11 +76,13 @@ const INGREDIENT_DB = [
 const RECIPE_IDS = ["01","02","03","04","05","06","07","08","09","10","11","12","13","14"];
 
 let activeDiet = "vegetarien";
+let recipeIdToDelete = null;
 let state = {
   recipes: [],
   week: {},
   excluded: [],
-  checkedShopping: {}
+  checkedShopping: {},
+  deletedRecipeIds: []
 };
 
 function normalize(str) {
@@ -165,6 +167,7 @@ function saveState() {
     week: state.week,
     excluded: state.excluded,
     checkedShopping: state.checkedShopping,
+    deletedRecipeIds: state.deletedRecipeIds,
     activeDiet,
     customRecipes: state.recipes.filter(r => r.isCustom)
   }));
@@ -182,7 +185,8 @@ async function loadRecipes() {
   if (Array.isArray(saved.customRecipes)) {
     loaded.push(...saved.customRecipes);
   }
-  state.recipes = loaded.filter(isVegetarianRecipe);
+  state.deletedRecipeIds = Array.isArray(saved.deletedRecipeIds) ? saved.deletedRecipeIds : [];
+  state.recipes = loaded.filter(r => isVegetarianRecipe(r) && !state.deletedRecipeIds.includes(r.id));
   state.excluded = Array.isArray(saved.excluded) ? saved.excluded : [];
   state.checkedShopping = saved.checkedShopping && typeof saved.checkedShopping === "object" ? saved.checkedShopping : {};
   state.week = saved.week && Object.keys(saved.week).length ? saved.week : {};
@@ -315,12 +319,19 @@ function renderCatalog() {
     const card = document.createElement("div");
     card.className = "recipe-card";
     card.innerHTML = `
-      <img src="${r.image || "assets/recipes/01.svg"}" alt="${r.title}" />
+      <div class="recipe-img-wrap">
+        <img src="${r.image || "assets/recipes/01.svg"}" alt="${r.title}" />
+        <button type="button" class="recipe-delete-btn" title="Supprimer cette recette" aria-label="Supprimer ${r.title}">&times;</button>
+      </div>
       <div class="recipe-card-body">
         <h3>${r.title}</h3>
         <p>${totalLabel} · ${r.servings || "2 pers."}${excludedFlag ? " · ⚠ Exclu" : ""}</p>
       </div>
     `;
+    card.querySelector(".recipe-delete-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openDeleteRecipeModal(r.id);
+    });
     card.addEventListener("click", () => openRecipeSheet(r.id));
     grid.appendChild(card);
   }
@@ -659,3 +670,50 @@ function renderAll() {
   await loadRecipes();
   renderAll();
 })();
+
+function openDeleteRecipeModal(id) {
+  const recipe = state.recipes.find(r => r.id === id);
+  if (!recipe) return;
+  recipeIdToDelete = id;
+  const textEl = document.getElementById("delete-modal-text");
+  if (textEl) {
+    textEl.textContent = `Êtes-vous sûr de vouloir supprimer « ${recipe.title} » du catalogue ?`;
+  }
+  document.getElementById("delete-recipe-modal")?.classList.remove("hidden");
+}
+
+function closeDeleteRecipeModal() {
+  recipeIdToDelete = null;
+  document.getElementById("delete-recipe-modal")?.classList.add("hidden");
+}
+
+function confirmDeleteRecipe() {
+  if (!recipeIdToDelete) return;
+  const id = recipeIdToDelete;
+  const target = state.recipes.find(r => r.id === id);
+  if (target && !target.isCustom && !state.deletedRecipeIds.includes(id)) {
+    state.deletedRecipeIds.push(id);
+  }
+  state.recipes = state.recipes.filter(r => r.id !== id);
+
+  // Remplacer la recette si elle était présente dans le planning des 3 jours
+  for (const day of DAYS) {
+    for (const meal of MEALS) {
+      if (state.week[day]?.[meal] === id) {
+        const pool = getAvailableRecipes();
+        state.week[day][meal] = pool.length ? pool[0].id : (state.recipes[0]?.id || null);
+      }
+    }
+  }
+
+  saveState();
+  renderAll();
+  renderShopping();
+  closeDeleteRecipeModal();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("btn-delete-no")?.addEventListener("click", closeDeleteRecipeModal);
+  document.getElementById("btn-delete-yes")?.addEventListener("click", confirmDeleteRecipe);
+  document.querySelector('[data-close="delete-recipe-modal"]')?.addEventListener("click", closeDeleteRecipeModal);
+});

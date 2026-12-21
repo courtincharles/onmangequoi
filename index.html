@@ -166,6 +166,19 @@
     </div>
   </div>
 
+  <!-- MODALE CONFIRMATION SUPPRESSION RECETTE -->
+  <div id="delete-recipe-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-backdrop" data-close="delete-recipe-modal"></div>
+    <div class="modal-card delete-modal-card">
+      <h3 id="delete-modal-title">Supprimer la recette</h3>
+      <p id="delete-modal-text">Êtes-vous sûr de vouloir supprimer cette recette du catalogue ?</p>
+      <div class="delete-modal-actions">
+        <button type="button" id="btn-delete-no" class="btn">Non</button>
+        <button type="button" id="btn-delete-yes" class="btn btn-danger">Oui</button>
+      </div>
+    </div>
+  </div>
+
   <script src="app.js"></script>
 </body>
 </html>
