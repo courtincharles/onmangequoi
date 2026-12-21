@@ -1,159 +1,94 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>onmangequoi</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>On Mange Quoi ? — v5</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">onmangequoi</div>
-    <div style="display:flex;gap:8px;align-items:center;">
-      <button type="button" class="btn small" id="btn-open-add">+ Ajouter une recette</button>
-      <button type="button" class="btn primary small" id="btn-generate-top">↻ Semaine</button>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <h1>On Mange Quoi ?</h1>
     </div>
+    <nav class="tabs" role="tablist" aria-label="Navigation principale">
+      <button class="tab-btn is-active" data-tab="exclusions" role="tab" aria-selected="true">Exclusions</button>
+      <button class="tab-btn" data-tab="semaine" role="tab" aria-selected="false">Semaine</button>
+      <button class="tab-btn" data-tab="catalogue" role="tab" aria-selected="false">Catalogue</button>
+      <button class="tab-btn" data-tab="courses" role="tab" aria-selected="false">Courses</button>
+    </nav>
   </header>
 
   <main class="container">
-    <section class="accordion">
-      <button type="button" class="accordion-trigger" id="accordion-trigger">
-        <span>Aliments à exclure <small id="exclude-summary" style="font-weight:600;color:#667067;display:block;"></small></span>
-        <span id="accordion-arrow">▾</span>
-      </button>
-      <div class="accordion-body" id="accordion-body">
-        <div class="chips" id="exclude-chips"></div>
-        <div class="row">
-          <input type="text" id="exclude-input" placeholder="Autre aliment à éviter..." />
-          <button type="button" class="btn" id="btn-add-exclude">Ajouter</button>
+    <!-- ONGLET 1 : EXCLUSIONS (Écran d'accueil mobile dédié) -->
+    <section id="tab-exclusions" class="tab-panel is-active" role="tabpanel">
+      <div class="card hero-card">
+        <p class="eyebrow">Semaine en cours</p>
+        <h2>Quels aliments veux-tu exclure cette semaine ?</h2>
+        <p class="muted">Sélectionne des chips rapides ou ajoute tes propres exclusions, puis génère ton planning.</p>
+
+        <div id="preset-chips" class="chips-grid" aria-label="Aliments fréquents"></div>
+
+        <form id="custom-exclusion-form" class="add-row">
+          <input
+            id="custom-exclusion-input"
+            type="text"
+            placeholder="Ajouter un aliment (ex. coriandre, crevettes...)"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-secondary">Ajouter</button>
+        </form>
+
+        <div class="active-exclusions-wrap">
+          <div class="section-head">
+            <h3>Exclusions actives</h3>
+            <button id="clear-exclusions-btn" type="button" class="link-btn">Tout effacer</button>
+          </div>
+          <div id="active-exclusions-list" class="chips-grid"></div>
         </div>
-        <button type="button" class="btn primary" id="btn-apply">Valider et générer la semaine</button>
+
+        <button id="generate-week-btn" type="button" class="btn btn-primary btn-block">
+          Valider et générer la semaine
+        </button>
       </div>
     </section>
 
-    <section id="view-plan" style="display:grid;gap:14px;">
-      <div id="plan-list" style="display:grid;gap:14px;"></div>
+    <!-- ONGLET 2 : SEMAINE -->
+    <section id="tab-semaine" class="tab-panel" role="tabpanel">
+      <div id="exclusion-banner" class="banner" hidden>
+        <div class="banner-text">
+          <strong>Exclusions actives :</strong>
+          <span id="banner-exclusions-text">aucune</span>
+        </div>
+        <button id="banner-edit-btn" type="button" class="btn btn-ghost">Modifier</button>
+      </div>
+
+      <div class="section-head">
+        <h2>Planning de la semaine</h2>
+        <button id="reshuffle-week-btn" type="button" class="btn btn-secondary">Régénérer</button>
+      </div>
+      <div id="week-plan-list" class="week-grid"></div>
     </section>
 
-    <section id="view-catalog" class="hidden" style="display:grid;gap:12px;">
-      <div class="cat-card" style="gap:10px;">
-        <div class="row">
-          <input type="text" id="catalog-search" placeholder="Rechercher une recette ou un ingrédient..." />
-          <button type="button" class="btn primary" id="btn-catalog-add">+ Ajouter</button>
-        </div>
-        <div style="font-size:0.85rem;color:var(--muted);" id="catalog-count"></div>
+    <!-- ONGLET 3 : CATALOGUE -->
+    <section id="tab-catalogue" class="tab-panel" role="tabpanel">
+      <div class="section-head">
+        <h2>Catalogue des recettes</h2>
+        <span id="catalog-count" class="muted"></span>
       </div>
-      <div id="catalog-list" style="display:grid;gap:12px;"></div>
+      <div id="catalog-grid" class="cards-grid"></div>
     </section>
 
-    <section id="view-shopping" class="hidden" style="display:grid;gap:12px;">
-      <div class="cat-card">
-        <div class="row">
-          <input type="text" id="custom-input" placeholder="Ajouter un article à la liste..." />
-          <button type="button" class="btn primary" id="btn-add-custom">Ajouter</button>
-        </div>
+    <!-- ONGLET 4 : COURSES -->
+    <section id="tab-courses" class="tab-panel" role="tabpanel">
+      <div class="section-head">
+        <h2>Liste de courses</h2>
+        <button id="reset-checks-btn" type="button" class="btn btn-ghost">Décocher tout</button>
       </div>
-      <div id="shopping-list" style="display:grid;gap:10px;"></div>
+      <ul id="shopping-list" class="shopping-list"></ul>
     </section>
   </main>
-
-  <nav class="bottom-nav">
-    <button type="button" class="nav-btn active" data-tab="plan">Semaine</button>
-    <button type="button" class="nav-btn" data-tab="catalog">Catalogue</button>
-    <button type="button" class="nav-btn" data-tab="shopping">Courses</button>
-  </nav>
-
-  <!-- Modale Détail recette -->
-  <div class="modal-backdrop hidden" id="detail-modal">
-    <div class="modal-sheet">
-      <img id="modal-img" class="modal-img" alt="" />
-      <div style="display:flex;justify-content:space-between;align-items:start;gap:10px;">
-        <h2 id="modal-title" style="margin:0;font-size:1.25rem;"></h2>
-        <button type="button" class="btn small" id="modal-close">Fermer</button>
-      </div>
-      <div class="meta-pills" id="modal-meta"></div>
-      <div><strong>Ustensiles :</strong> <span id="modal-tools"></span></div>
-      <div><strong>Ingrédients :</strong><ul id="modal-ingredients" style="margin:6px 0 0;padding-left:20px;"></ul></div>
-      <div><strong>Préparation :</strong><ol class="steps" id="modal-steps"></ol></div>
-    </div>
-  </div>
-
-  <!-- Modale Ajouter une recette (copier-coller + recadrage image) -->
-  <div class="modal-backdrop hidden" id="add-modal">
-    <div class="modal-sheet">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-        <h2 style="margin:0;font-size:1.2rem;">Ajouter une recette</h2>
-        <button type="button" class="btn small" id="add-close">Fermer</button>
-      </div>
-
-      <div class="form-grid">
-        <label class="field">
-          <span>Titre du plat</span>
-          <input type="text" id="rec-title" placeholder="Ex. Gratin d'aubergines express" />
-        </label>
-
-        <div class="row">
-          <label class="field" style="flex:1;">
-            <span>Prépa (min)</span>
-            <input type="number" id="rec-prep" value="15" min="0" />
-          </label>
-          <label class="field" style="flex:1;">
-            <span>Cuisson (min)</span>
-            <input type="number" id="rec-cook" value="25" min="0" />
-          </label>
-          <label class="field" style="flex:1;">
-            <span>Parts</span>
-            <input type="number" id="rec-servings" value="4" min="1" />
-          </label>
-        </div>
-
-        <label class="field">
-          <span>Moment du repas</span>
-          <select id="rec-meal">
-            <option value="both">Midi &amp; Soir</option>
-            <option value="lunch">Midi uniquement</option>
-            <option value="dinner">Soir uniquement</option>
-          </select>
-        </label>
-
-        <div class="field">
-          <span>Photo &amp; recadrage (16:10)</span>
-          <input type="file" id="rec-file" accept="image/*" />
-          <div class="crop-stage" id="crop-stage">
-            <canvas id="crop-canvas" width="320" height="200"></canvas>
-            <div class="crop-hint" id="crop-hint">Choisis une image puis glisse pour recadrer</div>
-          </div>
-          <div class="row" style="align-items:center;">
-            <span style="font-size:0.82rem;color:var(--muted);white-space:nowrap;">Zoom</span>
-            <input type="range" id="crop-zoom" min="1" max="3" step="0.05" value="1" style="flex:1;" />
-            <button type="button" class="btn small" id="crop-reset">Reset</button>
-          </div>
-        </div>
-
-        <label class="field">
-          <span>Ustensiles (séparés par des virgules)</span>
-          <input type="text" id="rec-tools" placeholder="Ex. Poêle, Plat à gratin, Couteau" />
-        </label>
-
-        <label class="field">
-          <span>Ingrédients (1 par ligne, ex. tomate : 3 pièces : legumes)</span>
-          <textarea id="rec-ingredients" rows="4" placeholder="tomate : 3 : pièces : legumes
-feta : 120 : g : cremerie
-pâtes : 300 : g : feculents"></textarea>
-        </label>
-
-        <label class="field">
-          <span>Texte de préparation (copier-coller depuis internet)</span>
-          <textarea id="rec-raw-text" rows="6" placeholder="Colle ici le texte de la recette trouvé sur internet (1 étape par ligne, ou un paragraphe)..."></textarea>
-        </label>
-
-        <div class="row">
-          <button type="button" class="btn primary" id="rec-save" style="flex:1;">Enregistrer dans mon catalogue</button>
-          <button type="button" class="btn" id="rec-export-json">Exporter JSON</button>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <script src="app.js"></script>
 </body>
