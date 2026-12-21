@@ -1,0 +1,39 @@
+{
+  "id": "10",
+  "title": "Dal de lentilles corail au coco",
+  "level": "Facile",
+  "servings": "2 personnes",
+  "prepTime": "10 min",
+  "restTime": "0 min",
+  "cookTime": "20 min",
+  "totalTime": "30 min",
+  "image": "assets/recipes/05.svg",
+  "ingredients": [
+    {
+      "name": "lentilles corail",
+      "qty": "180",
+      "unit": "g"
+    },
+    {
+      "name": "lait de coco",
+      "qty": "200",
+      "unit": "ml"
+    },
+    {
+      "name": "tomate",
+      "qty": "200",
+      "unit": "g"
+    },
+    {
+      "name": "curcuma",
+      "qty": "1",
+      "unit": "c. à c."
+    }
+  ],
+  "steps": [
+    "Rincer les lentilles corail.",
+    "Faire revenir le curcuma, ajouter les lentilles, la tomate et le lait de coco.",
+    "Couvrir d'eau à hauteur et mijoter 18 min.",
+    "Saler, poivrer et servir bien chaud."
+  ]
+}

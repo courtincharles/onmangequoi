@@ -1,15 +1,39 @@
 {
   "id": "02",
   "title": "Bowl riz, avocat & tofu",
-  "prepTime": "25 min",
-  "tags": [
-    "bowl",
-    "sans gluten"
-  ],
+  "level": "Facile",
+  "servings": "2 personnes",
+  "prepTime": "15 min",
+  "restTime": "0 min",
+  "cookTime": "15 min",
+  "totalTime": "30 min",
+  "image": "assets/recipes/02.svg",
   "ingredients": [
-    "riz",
-    "avocat",
-    "tofu",
-    "sésame"
+    {
+      "name": "riz",
+      "qty": "160",
+      "unit": "g"
+    },
+    {
+      "name": "avocat",
+      "qty": "1",
+      "unit": "pièce"
+    },
+    {
+      "name": "tofu",
+      "qty": "200",
+      "unit": "g"
+    },
+    {
+      "name": "sésame",
+      "qty": "1",
+      "unit": "c. à s."
+    }
+  ],
+  "steps": [
+    "Cuire le riz à couvert dans 1,5 fois son volume d'eau.",
+    "Couper le tofu en dés et le faire dorer à la poêle jusqu'à ce qu'il soit croustillant.",
+    "Trancher l'avocat en lamelles.",
+    "Assembler le riz, le tofu et l'avocat dans deux bols, puis parsemer de graines de sésame."
   ]
 }

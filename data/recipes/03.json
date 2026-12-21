@@ -1,15 +1,39 @@
 {
   "id": "03",
   "title": "Soupe veloutée potiron & gingembre",
-  "prepTime": "30 min",
-  "tags": [
-    "soupe",
-    "hiver"
-  ],
+  "level": "Facile",
+  "servings": "2 personnes",
+  "prepTime": "15 min",
+  "restTime": "0 min",
+  "cookTime": "25 min",
+  "totalTime": "40 min",
+  "image": "assets/recipes/03.svg",
   "ingredients": [
-    "potiron",
-    "gingembre",
-    "bouillon",
-    "crème"
+    {
+      "name": "potiron",
+      "qty": "500",
+      "unit": "g"
+    },
+    {
+      "name": "gingembre",
+      "qty": "10",
+      "unit": "g"
+    },
+    {
+      "name": "bouillon",
+      "qty": "500",
+      "unit": "ml"
+    },
+    {
+      "name": "crème",
+      "qty": "60",
+      "unit": "ml"
+    }
+  ],
+  "steps": [
+    "Éplucher et couper le potiron en cubes, râper le gingembre frais.",
+    "Faire revenir le gingembre 1 min puis ajouter le potiron et le bouillon de légumes.",
+    "Cuire 25 min jusqu'à ce que le potiron soit tendre, puis mixer finement.",
+    "Incorporer la crème en fin de cuisson et assaisonner."
   ]
 }

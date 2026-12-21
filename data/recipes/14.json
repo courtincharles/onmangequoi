@@ -1,0 +1,38 @@
+{
+  "id": "14",
+  "title": "Wrap houmous & crudités croquantes",
+  "level": "Facile",
+  "servings": "2 personnes",
+  "prepTime": "12 min",
+  "restTime": "0 min",
+  "cookTime": "0 min",
+  "totalTime": "12 min",
+  "image": "assets/recipes/07.svg",
+  "ingredients": [
+    {
+      "name": "tortillas",
+      "qty": "2",
+      "unit": "pièces"
+    },
+    {
+      "name": "houmous",
+      "qty": "140",
+      "unit": "g"
+    },
+    {
+      "name": "carotte",
+      "qty": "1",
+      "unit": "pièce"
+    },
+    {
+      "name": "concombre",
+      "qty": "0.5",
+      "unit": "pièce"
+    }
+  ],
+  "steps": [
+    "Tartiner généreusement chaque tortilla de houmous.",
+    "Ajouter la carotte râpée et les bâtonnets de concombre.",
+    "Rouler fermement et couper en deux."
+  ]
+}

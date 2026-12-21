@@ -1,15 +1,39 @@
 {
   "id": "01",
   "title": "Pâtes crémeuses aux légumes",
-  "prepTime": "20 min",
-  "tags": [
-    "végétarien",
-    "rapide"
-  ],
+  "level": "Facile",
+  "servings": "2 personnes",
+  "prepTime": "15 min",
+  "restTime": "0 min",
+  "cookTime": "15 min",
+  "totalTime": "30 min",
+  "image": "assets/recipes/01.svg",
   "ingredients": [
-    "pâtes",
-    "crème végétale",
-    "courgette",
-    "parmesan"
+    {
+      "name": "pâtes",
+      "qty": "200",
+      "unit": "g"
+    },
+    {
+      "name": "crème végétale",
+      "qty": "100",
+      "unit": "ml"
+    },
+    {
+      "name": "courgette",
+      "qty": "1",
+      "unit": "pièce"
+    },
+    {
+      "name": "parmesan",
+      "qty": "40",
+      "unit": "g"
+    }
+  ],
+  "steps": [
+    "Faire bouillir une grande casserole d'eau salée et cuire les pâtes selon le temps indiqué.",
+    "Couper la courgette en demi-rondelles et la faire revenir 8 min à la poêle avec un filet d'huile d'olive.",
+    "Ajouter la crème végétale et laisser mijoter 3 min.",
+    "Égoutter les pâtes, les mélanger à la sauce et parsemer de parmesan râpé avant de servir."
   ]
 }

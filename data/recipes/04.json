@@ -1,14 +1,39 @@
 {
   "id": "04",
   "title": "Shakshuka douce aux tomates",
-  "prepTime": "25 min",
-  "tags": [
-    "poêlée"
-  ],
+  "level": "Facile",
+  "servings": "2 personnes",
+  "prepTime": "10 min",
+  "restTime": "0 min",
+  "cookTime": "20 min",
+  "totalTime": "30 min",
+  "image": "assets/recipes/04.svg",
   "ingredients": [
-    "tomate",
-    "œufs",
-    "poivron",
-    "cumin"
+    {
+      "name": "tomate",
+      "qty": "400",
+      "unit": "g"
+    },
+    {
+      "name": "œufs",
+      "qty": "4",
+      "unit": "pièces"
+    },
+    {
+      "name": "poivron",
+      "qty": "1",
+      "unit": "pièce"
+    },
+    {
+      "name": "cumin",
+      "qty": "1",
+      "unit": "c. à c."
+    }
+  ],
+  "steps": [
+    "Émincer le poivron et le faire revenir avec le cumin dans une poêle.",
+    "Verser les tomates concassées et laisser mijoter 12 min.",
+    "Creuser 4 puits et y casser les œufs.",
+    "Couvrir et cuire 6 à 8 min jusqu'à ce que le blanc soit pris mais le jaune coulant."
   ]
 }

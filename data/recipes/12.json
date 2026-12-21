@@ -1,0 +1,38 @@
+{
+  "id": "12",
+  "title": "Wok de nouilles au tofu & brocoli",
+  "level": "Facile",
+  "servings": "2 personnes",
+  "prepTime": "15 min",
+  "restTime": "0 min",
+  "cookTime": "12 min",
+  "totalTime": "27 min",
+  "image": "assets/recipes/02.svg",
+  "ingredients": [
+    {
+      "name": "nouilles",
+      "qty": "180",
+      "unit": "g"
+    },
+    {
+      "name": "brocoli",
+      "qty": "250",
+      "unit": "g"
+    },
+    {
+      "name": "tofu",
+      "qty": "200",
+      "unit": "g"
+    },
+    {
+      "name": "sauce soja",
+      "qty": "2",
+      "unit": "c. à s."
+    }
+  ],
+  "steps": [
+    "Cuire les nouilles selon le paquet et égoutter.",
+    "Faire sauter le tofu en cubes et les fleurettes de brocoli au wok.",
+    "Ajouter les nouilles et la sauce soja, mélanger 3 min à feu vif."
+  ]
+}

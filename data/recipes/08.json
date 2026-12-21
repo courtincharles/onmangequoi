@@ -1,0 +1,39 @@
+{
+  "id": "08",
+  "title": "Risotto crémeux aux champignons",
+  "level": "Moyen",
+  "servings": "2 personnes",
+  "prepTime": "10 min",
+  "restTime": "0 min",
+  "cookTime": "25 min",
+  "totalTime": "35 min",
+  "image": "assets/recipes/01.svg",
+  "ingredients": [
+    {
+      "name": "riz arborio",
+      "qty": "180",
+      "unit": "g"
+    },
+    {
+      "name": "champignons",
+      "qty": "250",
+      "unit": "g"
+    },
+    {
+      "name": "bouillon",
+      "qty": "600",
+      "unit": "ml"
+    },
+    {
+      "name": "parmesan",
+      "qty": "50",
+      "unit": "g"
+    }
+  ],
+  "steps": [
+    "Faire revenir les champignons émincés puis réserver.",
+    "Nacrer le riz dans une casserole, puis ajouter le bouillon chaud louche par louche.",
+    "Remuer régulièrement pendant 18 à 20 min jusqu'à absorption.",
+    "Incorporer les champignons et le parmesan hors du feu."
+  ]
+}

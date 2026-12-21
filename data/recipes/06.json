@@ -1,14 +1,39 @@
 {
   "id": "06",
   "title": "Gratin de gnocchis maison",
-  "prepTime": "35 min",
-  "tags": [
-    "gratin"
-  ],
+  "level": "Facile",
+  "servings": "2 personnes",
+  "prepTime": "15 min",
+  "restTime": "0 min",
+  "cookTime": "20 min",
+  "totalTime": "35 min",
+  "image": "assets/recipes/06.svg",
   "ingredients": [
-    "gnocchis",
-    "mozzarella",
-    "tomate",
-    "basilic"
+    {
+      "name": "gnocchis",
+      "qty": "400",
+      "unit": "g"
+    },
+    {
+      "name": "mozzarella",
+      "qty": "125",
+      "unit": "g"
+    },
+    {
+      "name": "tomate",
+      "qty": "250",
+      "unit": "g"
+    },
+    {
+      "name": "basilic",
+      "qty": "10",
+      "unit": "feuilles"
+    }
+  ],
+  "steps": [
+    "Préchauffer le four à 200 °C.",
+    "Mélanger les gnocchis avec la sauce tomate et le basilic ciselé dans un plat à gratin.",
+    "Déposer la mozzarella effilée sur le dessus.",
+    "Enfourner 15 à 20 min jusqu'à ce que le fromage soit bien doré."
   ]
 }

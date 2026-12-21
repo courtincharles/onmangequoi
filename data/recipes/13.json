@@ -1,0 +1,38 @@
+{
+  "id": "13",
+  "title": "Chili végétarien au maïs & haricots rouges",
+  "level": "Facile",
+  "servings": "2 personnes",
+  "prepTime": "10 min",
+  "restTime": "0 min",
+  "cookTime": "25 min",
+  "totalTime": "35 min",
+  "image": "assets/recipes/03.svg",
+  "ingredients": [
+    {
+      "name": "haricots rouges",
+      "qty": "260",
+      "unit": "g"
+    },
+    {
+      "name": "maïs",
+      "qty": "150",
+      "unit": "g"
+    },
+    {
+      "name": "tomate",
+      "qty": "400",
+      "unit": "g"
+    },
+    {
+      "name": "paprika",
+      "qty": "1",
+      "unit": "c. à c."
+    }
+  ],
+  "steps": [
+    "Égoutter les haricots rouges et le maïs.",
+    "Mijoter avec les tomates concassées et le paprika 20 min.",
+    "Rectifier l'assaisonnement et servir."
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "09",
+  "title": "Tarte fine poireaux & chèvre",
+  "level": "Facile",
+  "servings": "2 personnes",
+  "prepTime": "15 min",
+  "restTime": "0 min",
+  "cookTime": "25 min",
+  "totalTime": "40 min",
+  "image": "assets/recipes/06.svg",
+  "ingredients": [
+    {
+      "name": "pâte feuilletée",
+      "qty": "1",
+      "unit": "rouleau"
+    },
+    {
+      "name": "poireau",
+      "qty": "2",
+      "unit": "pièces"
+    },
+    {
+      "name": "fromage de chèvre",
+      "qty": "120",
+      "unit": "g"
+    },
+    {
+      "name": "œufs",
+      "qty": "1",
+      "unit": "pièce"
+    }
+  ],
+  "steps": [
+    "Émincer les poireaux et les faire fondre 12 min à la poêle.",
+    "Étaler la pâte feuilletée sur une plaque et piquer le fond.",
+    "Répartir les poireaux et les rondelles de chèvre, dorer les bords à l'œuf.",
+    "Cuire 25 min à 190 °C."
+  ]
+}

@@ -1,14 +1,39 @@
 {
   "id": "07",
   "title": "Salade tiède lentilles & noix",
-  "prepTime": "15 min",
-  "tags": [
-    "frais"
-  ],
+  "level": "Facile",
+  "servings": "2 personnes",
+  "prepTime": "10 min",
+  "restTime": "0 min",
+  "cookTime": "20 min",
+  "totalTime": "30 min",
+  "image": "assets/recipes/07.svg",
   "ingredients": [
-    "lentilles",
-    "noix",
-    "moutarde",
-    "vinaigre de cidre"
+    {
+      "name": "lentilles",
+      "qty": "200",
+      "unit": "g"
+    },
+    {
+      "name": "noix",
+      "qty": "40",
+      "unit": "g"
+    },
+    {
+      "name": "moutarde",
+      "qty": "1",
+      "unit": "c. à c."
+    },
+    {
+      "name": "vinaigre de cidre",
+      "qty": "1",
+      "unit": "c. à s."
+    }
+  ],
+  "steps": [
+    "Cuire les lentilles vertes 20 min dans l'eau bouillante puis égoutter.",
+    "Préparer une vinaigrette avec la moutarde, le vinaigre de cidre et l'huile d'olive.",
+    "Mélanger les lentilles encore tièdes avec la vinaigrette.",
+    "Parsemer de cerneaux de noix concassés avant de servir."
   ]
 }

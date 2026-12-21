@@ -1,14 +1,39 @@
 {
   "id": "05",
   "title": "Curry de pois chiches",
-  "prepTime": "30 min",
-  "tags": [
-    "épices"
-  ],
+  "level": "Facile",
+  "servings": "2 personnes",
+  "prepTime": "10 min",
+  "restTime": "0 min",
+  "cookTime": "20 min",
+  "totalTime": "30 min",
+  "image": "assets/recipes/05.svg",
   "ingredients": [
-    "pois chiches",
-    "lait de coco",
-    "épinards",
-    "curry"
+    {
+      "name": "pois chiches",
+      "qty": "300",
+      "unit": "g"
+    },
+    {
+      "name": "lait de coco",
+      "qty": "250",
+      "unit": "ml"
+    },
+    {
+      "name": "épinards",
+      "qty": "120",
+      "unit": "g"
+    },
+    {
+      "name": "curry",
+      "qty": "1,5",
+      "unit": "c. à c."
+    }
+  ],
+  "steps": [
+    "Rincer et égoutter les pois chiches.",
+    "Faire torréfier le curry 30 s à la poêle, puis verser le lait de coco et les pois chiches.",
+    "Laisser mijoter 15 min.",
+    "Ajouter les pousses d'épinards en fin de cuisson jusqu'à ce qu'elles tombent."
   ]
 }

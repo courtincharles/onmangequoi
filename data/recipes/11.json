@@ -1,0 +1,39 @@
+{
+  "id": "11",
+  "title": "Omelette épaisse aux herbes & pommes de terre",
+  "level": "Facile",
+  "servings": "2 personnes",
+  "prepTime": "10 min",
+  "restTime": "0 min",
+  "cookTime": "15 min",
+  "totalTime": "25 min",
+  "image": "assets/recipes/04.svg",
+  "ingredients": [
+    {
+      "name": "œufs",
+      "qty": "6",
+      "unit": "pièces"
+    },
+    {
+      "name": "pommes de terre",
+      "qty": "250",
+      "unit": "g"
+    },
+    {
+      "name": "ciboulette",
+      "qty": "3",
+      "unit": "c. à s."
+    },
+    {
+      "name": "beurre",
+      "qty": "20",
+      "unit": "g"
+    }
+  ],
+  "steps": [
+    "Couper les pommes de terre en petits dés et les cuire 10 min à la poêle.",
+    "Battre les œufs avec la ciboulette, le sel et le poivre.",
+    "Verser sur les pommes de terre et cuire à feu doux jusqu'à prise.",
+    "Retourner et finir la cuisson 2 min."
+  ]
+}
