@@ -523,3 +523,24 @@ body {
 .sheet-times {
   grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)) !important;
 }
+
+/* Miniature photo sur la page Mes repas (3 jours) */
+.slot-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.slot-thumb {
+  width: 68px;
+  height: 68px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #eee;
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+.slot-info {
+  flex: 1;
+  min-width: 0;
+}

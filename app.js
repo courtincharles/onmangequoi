@@ -434,14 +434,20 @@ function renderWeek() {
       const prot = recipe ? calculateRecipeProtein(recipe) : null;
       const slot = document.createElement("div");
       slot.className = "slot-card";
+      const imgSrc = recipe ? (recipe.image || "assets/recipes/01.svg") : "";
       slot.innerHTML = `
-        <div>
+        ${recipe ? `<img class="slot-thumb" src="${imgSrc}" alt="${recipe.title}" />` : ""}
+        <div class="slot-info">
           <div class="slot-meta">${meal === "midi" ? "Midi" : "Soir"}${warn}</div>
           <div class="slot-title" data-id="${recipe?.id || ""}">${recipe ? recipe.title : "Aucune recette"}</div>
           ${totalLabel ? `<div class="slot-time">⏱ ${totalLabel}${prot && prot.perServing > 0 ? ` · <span class="protein-pill">💪 ${prot.perServing} g prot./pers.</span>` : ""}</div>` : ""}
         </div>
         <button class="refresh-btn" title="Changer (sans doublon)" data-day="${day}" data-meal="${meal}">↻</button>
       `;
+      const thumbEl = slot.querySelector(".slot-thumb");
+      if (thumbEl && recipe) {
+        thumbEl.addEventListener("click", () => openRecipeSheet(recipe.id));
+      }
       slot.querySelector(".slot-title").addEventListener("click", () => recipe && openRecipeSheet(recipe.id));
       slot.querySelector(".refresh-btn").addEventListener("click", () => refreshSlot(day, meal));
       card.appendChild(slot);
