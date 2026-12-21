@@ -1,0 +1,606 @@
+[
+  {
+    "id": "recette-vege-21",
+    "title": "Falafels maison & sauce yaourt (Variante 21)",
+    "mealType": [
+      "lunch"
+    ],
+    "tags": [
+      "street-food",
+      "proteine"
+    ],
+    "image": "assets/recipes/recette-vege-21.webp",
+    "ingredients": [
+      {
+        "name": "pois chiches",
+        "qty": 240,
+        "unit": "g",
+        "category": "epicerie"
+      },
+      {
+        "name": "yaourt grec",
+        "qty": 150,
+        "unit": "g",
+        "category": "cremerie"
+      },
+      {
+        "name": "persil",
+        "qty": 1,
+        "unit": "botte",
+        "category": "legumes"
+      }
+    ]
+  },
+  {
+    "id": "recette-vege-22",
+    "title": "Gratin dauphinois revisité céleri (Variante 22)",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "hiver",
+      "four"
+    ],
+    "image": "assets/recipes/recette-vege-22.webp",
+    "ingredients": [
+      {
+        "name": "céleri-rave",
+        "qty": 500,
+        "unit": "g",
+        "category": "legumes"
+      },
+      {
+        "name": "pommes de terre",
+        "qty": 300,
+        "unit": "g",
+        "category": "feculents"
+      },
+      {
+        "name": "crème fraîche",
+        "qty": 200,
+        "unit": "ml",
+        "category": "cremerie"
+      }
+    ]
+  },
+  {
+    "id": "recette-vege-23",
+    "title": "Risotto champignons & parmesan (Variante 23)",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "italien",
+      "cremeux"
+    ],
+    "image": "assets/recipes/recette-vege-23.webp",
+    "ingredients": [
+      {
+        "name": "riz arborio",
+        "qty": 220,
+        "unit": "g",
+        "category": "feculents"
+      },
+      {
+        "name": "champignons",
+        "qty": 250,
+        "unit": "g",
+        "category": "legumes"
+      },
+      {
+        "name": "parmesan",
+        "qty": 60,
+        "unit": "g",
+        "category": "cremerie"
+      }
+    ]
+  },
+  {
+    "id": "recette-vege-24",
+    "title": "Wok nouilles tofu & brocoli (Variante 24)",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "asiatique",
+      "rapide"
+    ],
+    "image": "assets/recipes/recette-vege-24.webp",
+    "ingredients": [
+      {
+        "name": "nouilles",
+        "qty": 240,
+        "unit": "g",
+        "category": "feculents"
+      },
+      {
+        "name": "tofu",
+        "qty": 200,
+        "unit": "g",
+        "category": "frais"
+      },
+      {
+        "name": "brocoli",
+        "qty": 250,
+        "unit": "g",
+        "category": "legumes"
+      },
+      {
+        "name": "sauce soja",
+        "qty": 2,
+        "unit": "c. à soupe",
+        "category": "epicerie"
+      }
+    ]
+  },
+  {
+    "id": "recette-vege-25",
+    "title": "Shakshuka œufs & poivrons (Variante 25)",
+    "mealType": [
+      "lunch"
+    ],
+    "tags": [
+      "mediterraneen",
+      "poele"
+    ],
+    "image": "assets/recipes/recette-vege-25.webp",
+    "ingredients": [
+      {
+        "name": "œufs",
+        "qty": 4,
+        "unit": "pièces",
+        "category": "cremerie"
+      },
+      {
+        "name": "poivron",
+        "qty": 2,
+        "unit": "pièces",
+        "category": "legumes"
+      },
+      {
+        "name": "tomates concassées",
+        "qty": 300,
+        "unit": "g",
+        "category": "epicerie"
+      },
+      {
+        "name": "cumin",
+        "qty": 1,
+        "unit": "c. à café",
+        "category": "epicerie"
+      }
+    ]
+  },
+  {
+    "id": "recette-vege-26",
+    "title": "Tarte fine poireaux & chèvre (Variante 26)",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "bistrot",
+      "four"
+    ],
+    "image": "assets/recipes/recette-vege-26.webp",
+    "ingredients": [
+      {
+        "name": "pâte brisée",
+        "qty": 1,
+        "unit": "pièce",
+        "category": "frais"
+      },
+      {
+        "name": "poireaux",
+        "qty": 3,
+        "unit": "pièces",
+        "category": "legumes"
+      },
+      {
+        "name": "fromage de chèvre",
+        "qty": 150,
+        "unit": "g",
+        "category": "cremerie"
+      }
+    ]
+  },
+  {
+    "id": "recette-vege-27",
+    "title": "Salade César halloumi grillé (Variante 27)",
+    "mealType": [
+      "lunch"
+    ],
+    "tags": [
+      "salade",
+      "frais"
+    ],
+    "image": "assets/recipes/recette-vege-27.webp",
+    "ingredients": [
+      {
+        "name": "halloumi",
+        "qty": 180,
+        "unit": "g",
+        "category": "cremerie"
+      },
+      {
+        "name": "laitue romaine",
+        "qty": 1,
+        "unit": "pièce",
+        "category": "legumes"
+      },
+      {
+        "name": "croûtons",
+        "qty": 60,
+        "unit": "g",
+        "category": "epicerie"
+      }
+    ]
+  },
+  {
+    "id": "recette-vege-28",
+    "title": "Curry pois chiches épinards (Variante 28)",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "indien",
+      "mijote"
+    ],
+    "image": "assets/recipes/recette-vege-28.webp",
+    "ingredients": [
+      {
+        "name": "pois chiches",
+        "qty": 250,
+        "unit": "g",
+        "category": "epicerie"
+      },
+      {
+        "name": "épinards",
+        "qty": 200,
+        "unit": "g",
+        "category": "legumes"
+      },
+      {
+        "name": "tomates concassées",
+        "qty": 200,
+        "unit": "g",
+        "category": "epicerie"
+      }
+    ]
+  },
+  {
+    "id": "recette-vege-29",
+    "title": "Falafels maison & sauce yaourt (Variante 29)",
+    "mealType": [
+      "lunch"
+    ],
+    "tags": [
+      "street-food",
+      "proteine"
+    ],
+    "image": "assets/recipes/recette-vege-29.webp",
+    "ingredients": [
+      {
+        "name": "pois chiches",
+        "qty": 240,
+        "unit": "g",
+        "category": "epicerie"
+      },
+      {
+        "name": "yaourt grec",
+        "qty": 150,
+        "unit": "g",
+        "category": "cremerie"
+      },
+      {
+        "name": "persil",
+        "qty": 1,
+        "unit": "botte",
+        "category": "legumes"
+      }
+    ]
+  },
+  {
+    "id": "recette-vege-30",
+    "title": "Gratin dauphinois revisité céleri (Variante 30)",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "hiver",
+      "four"
+    ],
+    "image": "assets/recipes/recette-vege-30.webp",
+    "ingredients": [
+      {
+        "name": "céleri-rave",
+        "qty": 500,
+        "unit": "g",
+        "category": "legumes"
+      },
+      {
+        "name": "pommes de terre",
+        "qty": 300,
+        "unit": "g",
+        "category": "feculents"
+      },
+      {
+        "name": "crème fraîche",
+        "qty": 200,
+        "unit": "ml",
+        "category": "cremerie"
+      }
+    ]
+  },
+  {
+    "id": "recette-vege-31",
+    "title": "Risotto champignons & parmesan (Variante 31)",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "italien",
+      "cremeux"
+    ],
+    "image": "assets/recipes/recette-vege-31.webp",
+    "ingredients": [
+      {
+        "name": "riz arborio",
+        "qty": 220,
+        "unit": "g",
+        "category": "feculents"
+      },
+      {
+        "name": "champignons",
+        "qty": 250,
+        "unit": "g",
+        "category": "legumes"
+      },
+      {
+        "name": "parmesan",
+        "qty": 60,
+        "unit": "g",
+        "category": "cremerie"
+      }
+    ]
+  },
+  {
+    "id": "recette-vege-32",
+    "title": "Wok nouilles tofu & brocoli (Variante 32)",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "asiatique",
+      "rapide"
+    ],
+    "image": "assets/recipes/recette-vege-32.webp",
+    "ingredients": [
+      {
+        "name": "nouilles",
+        "qty": 240,
+        "unit": "g",
+        "category": "feculents"
+      },
+      {
+        "name": "tofu",
+        "qty": 200,
+        "unit": "g",
+        "category": "frais"
+      },
+      {
+        "name": "brocoli",
+        "qty": 250,
+        "unit": "g",
+        "category": "legumes"
+      },
+      {
+        "name": "sauce soja",
+        "qty": 2,
+        "unit": "c. à soupe",
+        "category": "epicerie"
+      }
+    ]
+  },
+  {
+    "id": "recette-vege-33",
+    "title": "Shakshuka œufs & poivrons (Variante 33)",
+    "mealType": [
+      "lunch"
+    ],
+    "tags": [
+      "mediterraneen",
+      "poele"
+    ],
+    "image": "assets/recipes/recette-vege-33.webp",
+    "ingredients": [
+      {
+        "name": "œufs",
+        "qty": 4,
+        "unit": "pièces",
+        "category": "cremerie"
+      },
+      {
+        "name": "poivron",
+        "qty": 2,
+        "unit": "pièces",
+        "category": "legumes"
+      },
+      {
+        "name": "tomates concassées",
+        "qty": 300,
+        "unit": "g",
+        "category": "epicerie"
+      },
+      {
+        "name": "cumin",
+        "qty": 1,
+        "unit": "c. à café",
+        "category": "epicerie"
+      }
+    ]
+  },
+  {
+    "id": "recette-vege-34",
+    "title": "Tarte fine poireaux & chèvre (Variante 34)",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "bistrot",
+      "four"
+    ],
+    "image": "assets/recipes/recette-vege-34.webp",
+    "ingredients": [
+      {
+        "name": "pâte brisée",
+        "qty": 1,
+        "unit": "pièce",
+        "category": "frais"
+      },
+      {
+        "name": "poireaux",
+        "qty": 3,
+        "unit": "pièces",
+        "category": "legumes"
+      },
+      {
+        "name": "fromage de chèvre",
+        "qty": 150,
+        "unit": "g",
+        "category": "cremerie"
+      }
+    ]
+  },
+  {
+    "id": "recette-vege-35",
+    "title": "Salade César halloumi grillé (Variante 35)",
+    "mealType": [
+      "lunch"
+    ],
+    "tags": [
+      "salade",
+      "frais"
+    ],
+    "image": "assets/recipes/recette-vege-35.webp",
+    "ingredients": [
+      {
+        "name": "halloumi",
+        "qty": 180,
+        "unit": "g",
+        "category": "cremerie"
+      },
+      {
+        "name": "laitue romaine",
+        "qty": 1,
+        "unit": "pièce",
+        "category": "legumes"
+      },
+      {
+        "name": "croûtons",
+        "qty": 60,
+        "unit": "g",
+        "category": "epicerie"
+      }
+    ]
+  },
+  {
+    "id": "recette-vege-36",
+    "title": "Curry pois chiches épinards (Variante 36)",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "indien",
+      "mijote"
+    ],
+    "image": "assets/recipes/recette-vege-36.webp",
+    "ingredients": [
+      {
+        "name": "pois chiches",
+        "qty": 250,
+        "unit": "g",
+        "category": "epicerie"
+      },
+      {
+        "name": "épinards",
+        "qty": 200,
+        "unit": "g",
+        "category": "legumes"
+      },
+      {
+        "name": "tomates concassées",
+        "qty": 200,
+        "unit": "g",
+        "category": "epicerie"
+      }
+    ]
+  },
+  {
+    "id": "recette-vege-37",
+    "title": "Falafels maison & sauce yaourt (Variante 37)",
+    "mealType": [
+      "lunch"
+    ],
+    "tags": [
+      "street-food",
+      "proteine"
+    ],
+    "image": "assets/recipes/recette-vege-37.webp",
+    "ingredients": [
+      {
+        "name": "pois chiches",
+        "qty": 240,
+        "unit": "g",
+        "category": "epicerie"
+      },
+      {
+        "name": "yaourt grec",
+        "qty": 150,
+        "unit": "g",
+        "category": "cremerie"
+      },
+      {
+        "name": "persil",
+        "qty": 1,
+        "unit": "botte",
+        "category": "legumes"
+      }
+    ]
+  },
+  {
+    "id": "recette-vege-38",
+    "title": "Gratin dauphinois revisité céleri (Variante 38)",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "hiver",
+      "four"
+    ],
+    "image": "assets/recipes/recette-vege-38.webp",
+    "ingredients": [
+      {
+        "name": "céleri-rave",
+        "qty": 500,
+        "unit": "g",
+        "category": "legumes"
+      },
+      {
+        "name": "pommes de terre",
+        "qty": 300,
+        "unit": "g",
+        "category": "feculents"
+      },
+      {
+        "name": "crème fraîche",
+        "qty": 200,
+        "unit": "ml",
+        "category": "cremerie"
+      }
+    ]
+  }
+]

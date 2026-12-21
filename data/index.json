@@ -1,0 +1,474 @@
+[
+  {
+    "id": "pates-legumes-rotis",
+    "title": "Pâtes aux légumes rôtis & feta",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "mediterraneen",
+      "four",
+      "rapide"
+    ],
+    "image": "assets/recipes/pates-legumes-rotis.webp"
+  },
+  {
+    "id": "dal-corail-coco",
+    "title": "Dal de lentilles corail au lait de coco",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "indien",
+      "mijote",
+      "epice"
+    ],
+    "image": "assets/recipes/dal-corail-coco.webp"
+  },
+  {
+    "id": "bowl-quinoa-avocat",
+    "title": "Buddha bowl quinoa, avocat & pois chiches",
+    "mealType": [
+      "lunch"
+    ],
+    "tags": [
+      "bowl",
+      "frais",
+      "proteine"
+    ],
+    "image": "assets/recipes/bowl-quinoa-avocat.webp"
+  },
+  {
+    "id": "gratin-butternut-noisettes",
+    "title": "Gratin de butternut aux noisettes",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "hiver",
+      "four",
+      "confort"
+    ],
+    "image": "assets/recipes/gratin-butternut-noisettes.webp"
+  },
+  {
+    "id": "tacos-haricots-noirs",
+    "title": "Tacos végétariens haricots noirs & maïs",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "mexicain",
+      "street-food",
+      "rapide"
+    ],
+    "image": "assets/recipes/tacos-haricots-noirs.webp"
+  },
+  {
+    "id": "soupe-potimarron-chataignes",
+    "title": "Velouté potimarron & châtaignes",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "soupe",
+      "hiver",
+      "doux"
+    ],
+    "image": "assets/recipes/soupe-potimarron-chataignes.webp"
+  },
+  {
+    "id": "recette-vege-07",
+    "title": "Risotto champignons & parmesan (Variante 7)",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "italien",
+      "cremeux"
+    ],
+    "image": "assets/recipes/recette-vege-07.webp"
+  },
+  {
+    "id": "recette-vege-08",
+    "title": "Wok nouilles tofu & brocoli (Variante 8)",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "asiatique",
+      "rapide"
+    ],
+    "image": "assets/recipes/recette-vege-08.webp"
+  },
+  {
+    "id": "recette-vege-09",
+    "title": "Shakshuka œufs & poivrons (Variante 9)",
+    "mealType": [
+      "lunch"
+    ],
+    "tags": [
+      "mediterraneen",
+      "poele"
+    ],
+    "image": "assets/recipes/recette-vege-09.webp"
+  },
+  {
+    "id": "recette-vege-10",
+    "title": "Tarte fine poireaux & chèvre (Variante 10)",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "bistrot",
+      "four"
+    ],
+    "image": "assets/recipes/recette-vege-10.webp"
+  },
+  {
+    "id": "recette-vege-11",
+    "title": "Salade César halloumi grillé (Variante 11)",
+    "mealType": [
+      "lunch"
+    ],
+    "tags": [
+      "salade",
+      "frais"
+    ],
+    "image": "assets/recipes/recette-vege-11.webp"
+  },
+  {
+    "id": "recette-vege-12",
+    "title": "Curry pois chiches épinards (Variante 12)",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "indien",
+      "mijote"
+    ],
+    "image": "assets/recipes/recette-vege-12.webp"
+  },
+  {
+    "id": "recette-vege-13",
+    "title": "Falafels maison & sauce yaourt (Variante 13)",
+    "mealType": [
+      "lunch"
+    ],
+    "tags": [
+      "street-food",
+      "proteine"
+    ],
+    "image": "assets/recipes/recette-vege-13.webp"
+  },
+  {
+    "id": "recette-vege-14",
+    "title": "Gratin dauphinois revisité céleri (Variante 14)",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "hiver",
+      "four"
+    ],
+    "image": "assets/recipes/recette-vege-14.webp"
+  },
+  {
+    "id": "recette-vege-15",
+    "title": "Risotto champignons & parmesan (Variante 15)",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "italien",
+      "cremeux"
+    ],
+    "image": "assets/recipes/recette-vege-15.webp"
+  },
+  {
+    "id": "recette-vege-16",
+    "title": "Wok nouilles tofu & brocoli (Variante 16)",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "asiatique",
+      "rapide"
+    ],
+    "image": "assets/recipes/recette-vege-16.webp"
+  },
+  {
+    "id": "recette-vege-17",
+    "title": "Shakshuka œufs & poivrons (Variante 17)",
+    "mealType": [
+      "lunch"
+    ],
+    "tags": [
+      "mediterraneen",
+      "poele"
+    ],
+    "image": "assets/recipes/recette-vege-17.webp"
+  },
+  {
+    "id": "recette-vege-18",
+    "title": "Tarte fine poireaux & chèvre (Variante 18)",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "bistrot",
+      "four"
+    ],
+    "image": "assets/recipes/recette-vege-18.webp"
+  },
+  {
+    "id": "recette-vege-19",
+    "title": "Salade César halloumi grillé (Variante 19)",
+    "mealType": [
+      "lunch"
+    ],
+    "tags": [
+      "salade",
+      "frais"
+    ],
+    "image": "assets/recipes/recette-vege-19.webp"
+  },
+  {
+    "id": "recette-vege-20",
+    "title": "Curry pois chiches épinards (Variante 20)",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "indien",
+      "mijote"
+    ],
+    "image": "assets/recipes/recette-vege-20.webp"
+  },
+  {
+    "id": "recette-vege-21",
+    "title": "Falafels maison & sauce yaourt (Variante 21)",
+    "mealType": [
+      "lunch"
+    ],
+    "tags": [
+      "street-food",
+      "proteine"
+    ],
+    "image": "assets/recipes/recette-vege-21.webp"
+  },
+  {
+    "id": "recette-vege-22",
+    "title": "Gratin dauphinois revisité céleri (Variante 22)",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "hiver",
+      "four"
+    ],
+    "image": "assets/recipes/recette-vege-22.webp"
+  },
+  {
+    "id": "recette-vege-23",
+    "title": "Risotto champignons & parmesan (Variante 23)",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "italien",
+      "cremeux"
+    ],
+    "image": "assets/recipes/recette-vege-23.webp"
+  },
+  {
+    "id": "recette-vege-24",
+    "title": "Wok nouilles tofu & brocoli (Variante 24)",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "asiatique",
+      "rapide"
+    ],
+    "image": "assets/recipes/recette-vege-24.webp"
+  },
+  {
+    "id": "recette-vege-25",
+    "title": "Shakshuka œufs & poivrons (Variante 25)",
+    "mealType": [
+      "lunch"
+    ],
+    "tags": [
+      "mediterraneen",
+      "poele"
+    ],
+    "image": "assets/recipes/recette-vege-25.webp"
+  },
+  {
+    "id": "recette-vege-26",
+    "title": "Tarte fine poireaux & chèvre (Variante 26)",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "bistrot",
+      "four"
+    ],
+    "image": "assets/recipes/recette-vege-26.webp"
+  },
+  {
+    "id": "recette-vege-27",
+    "title": "Salade César halloumi grillé (Variante 27)",
+    "mealType": [
+      "lunch"
+    ],
+    "tags": [
+      "salade",
+      "frais"
+    ],
+    "image": "assets/recipes/recette-vege-27.webp"
+  },
+  {
+    "id": "recette-vege-28",
+    "title": "Curry pois chiches épinards (Variante 28)",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "indien",
+      "mijote"
+    ],
+    "image": "assets/recipes/recette-vege-28.webp"
+  },
+  {
+    "id": "recette-vege-29",
+    "title": "Falafels maison & sauce yaourt (Variante 29)",
+    "mealType": [
+      "lunch"
+    ],
+    "tags": [
+      "street-food",
+      "proteine"
+    ],
+    "image": "assets/recipes/recette-vege-29.webp"
+  },
+  {
+    "id": "recette-vege-30",
+    "title": "Gratin dauphinois revisité céleri (Variante 30)",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "hiver",
+      "four"
+    ],
+    "image": "assets/recipes/recette-vege-30.webp"
+  },
+  {
+    "id": "recette-vege-31",
+    "title": "Risotto champignons & parmesan (Variante 31)",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "italien",
+      "cremeux"
+    ],
+    "image": "assets/recipes/recette-vege-31.webp"
+  },
+  {
+    "id": "recette-vege-32",
+    "title": "Wok nouilles tofu & brocoli (Variante 32)",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "asiatique",
+      "rapide"
+    ],
+    "image": "assets/recipes/recette-vege-32.webp"
+  },
+  {
+    "id": "recette-vege-33",
+    "title": "Shakshuka œufs & poivrons (Variante 33)",
+    "mealType": [
+      "lunch"
+    ],
+    "tags": [
+      "mediterraneen",
+      "poele"
+    ],
+    "image": "assets/recipes/recette-vege-33.webp"
+  },
+  {
+    "id": "recette-vege-34",
+    "title": "Tarte fine poireaux & chèvre (Variante 34)",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "bistrot",
+      "four"
+    ],
+    "image": "assets/recipes/recette-vege-34.webp"
+  },
+  {
+    "id": "recette-vege-35",
+    "title": "Salade César halloumi grillé (Variante 35)",
+    "mealType": [
+      "lunch"
+    ],
+    "tags": [
+      "salade",
+      "frais"
+    ],
+    "image": "assets/recipes/recette-vege-35.webp"
+  },
+  {
+    "id": "recette-vege-36",
+    "title": "Curry pois chiches épinards (Variante 36)",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "indien",
+      "mijote"
+    ],
+    "image": "assets/recipes/recette-vege-36.webp"
+  },
+  {
+    "id": "recette-vege-37",
+    "title": "Falafels maison & sauce yaourt (Variante 37)",
+    "mealType": [
+      "lunch"
+    ],
+    "tags": [
+      "street-food",
+      "proteine"
+    ],
+    "image": "assets/recipes/recette-vege-37.webp"
+  },
+  {
+    "id": "recette-vege-38",
+    "title": "Gratin dauphinois revisité céleri (Variante 38)",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "hiver",
+      "four"
+    ],
+    "image": "assets/recipes/recette-vege-38.webp"
+  }
+]
