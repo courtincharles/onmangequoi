@@ -260,8 +260,8 @@
     ]
   },
   {
-    "id": "recette-vege-07",
-    "title": "Risotto champignons & parmesan (Variante 7)",
+    "id": "risotto-champignons-parmesan",
+    "title": "Risotto champignons & parmesan",
     "mealType": [
       "dinner"
     ],
@@ -269,7 +269,7 @@
       "italien",
       "cremeux"
     ],
-    "image": "assets/recipes/recette-vege-07.webp",
+    "image": "assets/recipes/risotto-champignons-parmesan.webp",
     "ingredients": [
       {
         "name": "riz arborio",
@@ -292,8 +292,8 @@
     ]
   },
   {
-    "id": "recette-vege-08",
-    "title": "Wok nouilles tofu & brocoli (Variante 8)",
+    "id": "wok-nouilles-tofu-brocoli",
+    "title": "Wok nouilles tofu & brocoli",
     "mealType": [
       "lunch",
       "dinner"
@@ -302,7 +302,7 @@
       "asiatique",
       "rapide"
     ],
-    "image": "assets/recipes/recette-vege-08.webp",
+    "image": "assets/recipes/wok-nouilles-tofu-brocoli.webp",
     "ingredients": [
       {
         "name": "nouilles",
@@ -331,8 +331,8 @@
     ]
   },
   {
-    "id": "recette-vege-09",
-    "title": "Shakshuka œufs & poivrons (Variante 9)",
+    "id": "shakshuka-oeufs-poivrons",
+    "title": "Shakshuka œufs & poivrons",
     "mealType": [
       "lunch"
     ],
@@ -340,7 +340,7 @@
       "mediterraneen",
       "poele"
     ],
-    "image": "assets/recipes/recette-vege-09.webp",
+    "image": "assets/recipes/shakshuka-oeufs-poivrons.webp",
     "ingredients": [
       {
         "name": "œufs",
@@ -369,8 +369,8 @@
     ]
   },
   {
-    "id": "recette-vege-10",
-    "title": "Tarte fine poireaux & chèvre (Variante 10)",
+    "id": "tarte-fine-poireaux-chevre",
+    "title": "Tarte fine poireaux & chèvre",
     "mealType": [
       "dinner"
     ],
@@ -378,7 +378,7 @@
       "bistrot",
       "four"
     ],
-    "image": "assets/recipes/recette-vege-10.webp",
+    "image": "assets/recipes/tarte-fine-poireaux-chevre.webp",
     "ingredients": [
       {
         "name": "pâte brisée",
@@ -401,8 +401,8 @@
     ]
   },
   {
-    "id": "recette-vege-11",
-    "title": "Salade César halloumi grillé (Variante 11)",
+    "id": "salade-cesar-halloumi",
+    "title": "Salade César halloumi grillé",
     "mealType": [
       "lunch"
     ],
@@ -410,7 +410,7 @@
       "salade",
       "frais"
     ],
-    "image": "assets/recipes/recette-vege-11.webp",
+    "image": "assets/recipes/salade-cesar-halloumi.webp",
     "ingredients": [
       {
         "name": "halloumi",
@@ -433,8 +433,8 @@
     ]
   },
   {
-    "id": "recette-vege-12",
-    "title": "Curry pois chiches épinards (Variante 12)",
+    "id": "curry-pois-chiches-epinards",
+    "title": "Curry pois chiches & épinards",
     "mealType": [
       "lunch",
       "dinner"
@@ -443,7 +443,7 @@
       "indien",
       "mijote"
     ],
-    "image": "assets/recipes/recette-vege-12.webp",
+    "image": "assets/recipes/curry-pois-chiches-epinards.webp",
     "ingredients": [
       {
         "name": "pois chiches",
@@ -466,8 +466,8 @@
     ]
   },
   {
-    "id": "recette-vege-13",
-    "title": "Falafels maison & sauce yaourt (Variante 13)",
+    "id": "falafels-sauce-yaourt",
+    "title": "Falafels maison & sauce yaourt",
     "mealType": [
       "lunch"
     ],
@@ -475,7 +475,7 @@
       "street-food",
       "proteine"
     ],
-    "image": "assets/recipes/recette-vege-13.webp",
+    "image": "assets/recipes/falafels-sauce-yaourt.webp",
     "ingredients": [
       {
         "name": "pois chiches",
@@ -498,8 +498,8 @@
     ]
   },
   {
-    "id": "recette-vege-14",
-    "title": "Gratin dauphinois revisité céleri (Variante 14)",
+    "id": "gratin-celeri-pommes-de-terre",
+    "title": "Gratin dauphinois revisité céleri",
     "mealType": [
       "dinner"
     ],
@@ -507,7 +507,7 @@
       "hiver",
       "four"
     ],
-    "image": "assets/recipes/recette-vege-14.webp",
+    "image": "assets/recipes/gratin-celeri-pommes-de-terre.webp",
     "ingredients": [
       {
         "name": "céleri-rave",
@@ -530,208 +530,196 @@
     ]
   },
   {
-    "id": "recette-vege-15",
-    "title": "Risotto champignons & parmesan (Variante 15)",
+    "id": "gnocchis-gorgonzola-noix",
+    "title": "Gnocchis gorgonzola, poire & noix",
     "mealType": [
       "dinner"
     ],
     "tags": [
       "italien",
-      "cremeux"
+      "rapide"
     ],
-    "image": "assets/recipes/recette-vege-15.webp",
+    "image": "assets/recipes/gnocchis-gorgonzola-noix.webp",
     "ingredients": [
       {
-        "name": "riz arborio",
-        "qty": 220,
+        "name": "gnocchis",
+        "qty": 400,
         "unit": "g",
-        "category": "feculents"
+        "category": "frais"
       },
       {
-        "name": "champignons",
-        "qty": 250,
-        "unit": "g",
-        "category": "legumes"
-      },
-      {
-        "name": "parmesan",
-        "qty": 60,
+        "name": "gorgonzola",
+        "qty": 120,
         "unit": "g",
         "category": "cremerie"
+      },
+      {
+        "name": "noix",
+        "qty": 40,
+        "unit": "g",
+        "category": "epicerie"
       }
     ]
   },
   {
-    "id": "recette-vege-16",
-    "title": "Wok nouilles tofu & brocoli (Variante 16)",
+    "id": "bowl-edamame-riz-mangue",
+    "title": "Poké bowl edamame, riz & mangue",
+    "mealType": [
+      "lunch"
+    ],
+    "tags": [
+      "bowl",
+      "frais"
+    ],
+    "image": "assets/recipes/bowl-edamame-riz-mangue.webp",
+    "ingredients": [
+      {
+        "name": "riz vinaigré",
+        "qty": 200,
+        "unit": "g",
+        "category": "feculents"
+      },
+      {
+        "name": "edamame",
+        "qty": 160,
+        "unit": "g",
+        "category": "frais"
+      },
+      {
+        "name": "mangue",
+        "qty": 0.5,
+        "unit": "pièce",
+        "category": "legumes"
+      }
+    ]
+  },
+  {
+    "id": "quesadillas-epinards-cheddar",
+    "title": "Quesadillas épinards & cheddar",
     "mealType": [
       "lunch",
       "dinner"
     ],
     "tags": [
-      "asiatique",
+      "mexicain",
       "rapide"
     ],
-    "image": "assets/recipes/recette-vege-16.webp",
+    "image": "assets/recipes/quesadillas-epinards-cheddar.webp",
     "ingredients": [
       {
-        "name": "nouilles",
-        "qty": 240,
-        "unit": "g",
+        "name": "tortillas",
+        "qty": 4,
+        "unit": "pièces",
         "category": "feculents"
       },
       {
-        "name": "tofu",
-        "qty": 200,
-        "unit": "g",
-        "category": "frais"
-      },
-      {
-        "name": "brocoli",
-        "qty": 250,
+        "name": "épinards",
+        "qty": 150,
         "unit": "g",
         "category": "legumes"
       },
       {
-        "name": "sauce soja",
-        "qty": 2,
-        "unit": "c. à soupe",
-        "category": "epicerie"
-      }
-    ]
-  },
-  {
-    "id": "recette-vege-17",
-    "title": "Shakshuka œufs & poivrons (Variante 17)",
-    "mealType": [
-      "lunch"
-    ],
-    "tags": [
-      "mediterraneen",
-      "poele"
-    ],
-    "image": "assets/recipes/recette-vege-17.webp",
-    "ingredients": [
-      {
-        "name": "œufs",
-        "qty": 4,
-        "unit": "pièces",
+        "name": "cheddar",
+        "qty": 120,
+        "unit": "g",
         "category": "cremerie"
-      },
-      {
-        "name": "poivron",
-        "qty": 2,
-        "unit": "pièces",
-        "category": "legumes"
-      },
-      {
-        "name": "tomates concassées",
-        "qty": 300,
-        "unit": "g",
-        "category": "epicerie"
-      },
-      {
-        "name": "cumin",
-        "qty": 1,
-        "unit": "c. à café",
-        "category": "epicerie"
       }
     ]
   },
   {
-    "id": "recette-vege-18",
-    "title": "Tarte fine poireaux & chèvre (Variante 18)",
+    "id": "soupe-lentilles-gingembre",
+    "title": "Soupe lentilles vertes & gingembre",
     "mealType": [
       "dinner"
     ],
     "tags": [
-      "bistrot",
-      "four"
+      "soupe",
+      "hiver"
     ],
-    "image": "assets/recipes/recette-vege-18.webp",
+    "image": "assets/recipes/soupe-lentilles-gingembre.webp",
     "ingredients": [
       {
-        "name": "pâte brisée",
+        "name": "lentilles vertes",
+        "qty": 180,
+        "unit": "g",
+        "category": "feculents"
+      },
+      {
+        "name": "carotte",
+        "qty": 2,
+        "unit": "pièces",
+        "category": "legumes"
+      },
+      {
+        "name": "gingembre",
+        "qty": 15,
+        "unit": "g",
+        "category": "legumes"
+      }
+    ]
+  },
+  {
+    "id": "ratatouille-polenta-cremeuse",
+    "title": "Ratatouille & polenta crémeuse",
+    "mealType": [
+      "dinner"
+    ],
+    "tags": [
+      "mediterraneen",
+      "mijote"
+    ],
+    "image": "assets/recipes/ratatouille-polenta-cremeuse.webp",
+    "ingredients": [
+      {
+        "name": "polenta",
+        "qty": 180,
+        "unit": "g",
+        "category": "feculents"
+      },
+      {
+        "name": "aubergine",
         "qty": 1,
         "unit": "pièce",
+        "category": "legumes"
+      },
+      {
+        "name": "courgette",
+        "qty": 1,
+        "unit": "pièce",
+        "category": "legumes"
+      }
+    ]
+  },
+  {
+    "id": "burger-portobello-chevre",
+    "title": "Burger portobello rôti & chèvre",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "street-food",
+      "bistrot"
+    ],
+    "image": "assets/recipes/burger-portobello-chevre.webp",
+    "ingredients": [
+      {
+        "name": "pains burger",
+        "qty": 2,
+        "unit": "pièces",
         "category": "frais"
       },
       {
-        "name": "poireaux",
-        "qty": 3,
+        "name": "champignons portobello",
+        "qty": 2,
         "unit": "pièces",
         "category": "legumes"
       },
       {
         "name": "fromage de chèvre",
-        "qty": 150,
+        "qty": 80,
         "unit": "g",
         "category": "cremerie"
-      }
-    ]
-  },
-  {
-    "id": "recette-vege-19",
-    "title": "Salade César halloumi grillé (Variante 19)",
-    "mealType": [
-      "lunch"
-    ],
-    "tags": [
-      "salade",
-      "frais"
-    ],
-    "image": "assets/recipes/recette-vege-19.webp",
-    "ingredients": [
-      {
-        "name": "halloumi",
-        "qty": 180,
-        "unit": "g",
-        "category": "cremerie"
-      },
-      {
-        "name": "laitue romaine",
-        "qty": 1,
-        "unit": "pièce",
-        "category": "legumes"
-      },
-      {
-        "name": "croûtons",
-        "qty": 60,
-        "unit": "g",
-        "category": "epicerie"
-      }
-    ]
-  },
-  {
-    "id": "recette-vege-20",
-    "title": "Curry pois chiches épinards (Variante 20)",
-    "mealType": [
-      "lunch",
-      "dinner"
-    ],
-    "tags": [
-      "indien",
-      "mijote"
-    ],
-    "image": "assets/recipes/recette-vege-20.webp",
-    "ingredients": [
-      {
-        "name": "pois chiches",
-        "qty": 250,
-        "unit": "g",
-        "category": "epicerie"
-      },
-      {
-        "name": "épinards",
-        "qty": 200,
-        "unit": "g",
-        "category": "legumes"
-      },
-      {
-        "name": "tomates concassées",
-        "qty": 200,
-        "unit": "g",
-        "category": "epicerie"
       }
     ]
   }

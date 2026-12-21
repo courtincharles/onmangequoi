@@ -9,16 +9,21 @@
 <body>
   <header>
     <div class="brand">onmangequoi</div>
+    <nav class="tabs">
+      <button type="button" class="tab active" data-tab="plan">Planning</button>
+      <button type="button" class="tab" data-tab="shopping">Courses</button>
+      <button type="button" class="tab" data-tab="catalog">Catalogue</button>
+    </nav>
     <div class="actions">
-      <button type="button" id="btn-open-home">Ingrédients à exclure</button>
-      <button type="button" class="primary" id="btn-regenerate">Régénérer la semaine</button>
+      <button type="button" id="btn-open-home">Exclusions</button>
+      <button type="button" class="primary" id="btn-regenerate">Régénérer</button>
     </div>
   </header>
 
   <main>
     <section class="panel" id="onboarding-panel">
       <h1>Quels ingrédients veux-tu éviter cette semaine ?</h1>
-      <p id="compatible-count">Chargement du catalogue...</p>
+      <p class="muted" id="compatible-count">Chargement du catalogue...</p>
       <div class="chips" id="exclude-chips"></div>
       <div class="actions">
         <input type="text" id="exclude-input" placeholder="Ajouter un ingrédient à exclure..." />
@@ -27,18 +32,33 @@
       </div>
     </section>
 
-    <section class="panel">
-      <h2>Planning midi &amp; soir</h2>
-      <div class="grid" id="plan-grid"></div>
+    <section class="panel" id="view-plan">
+      <div class="panel-head">
+        <h2>Planning midi &amp; soir</h2>
+        <p class="muted">7 jours • clic sur « Changer » pour remplacer un créneau</p>
+      </div>
+      <div class="days" id="plan-grid"></div>
     </section>
 
-    <section class="panel">
-      <h2>Liste de courses</h2>
-      <div class="actions" style="margin-bottom:12px;">
+    <section class="panel hidden" id="view-shopping">
+      <div class="panel-head">
+        <h2>Liste de courses</h2>
+        <p class="muted" id="shopping-summary">0 / 0 articles prêts</p>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="shopping-progress"></div></div>
+      <div class="actions" style="margin-bottom:16px;">
         <input type="text" id="custom-item-input" placeholder="Ajouter un article..." />
         <button type="button" id="btn-add-custom">Ajouter</button>
       </div>
-      <ul class="ing-list" id="shopping-list"></ul>
+      <div id="shopping-list"></div>
+    </section>
+
+    <section class="panel hidden" id="view-catalog">
+      <div class="panel-head">
+        <h2>Catalogue (38 recettes)</h2>
+        <input type="text" id="catalog-search" placeholder="Filtrer par titre ou tag..." />
+      </div>
+      <div class="catalog-grid" id="catalog-grid"></div>
     </section>
   </main>
 

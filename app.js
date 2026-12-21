@@ -1,11 +1,19 @@
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 const COMMON_EXCLUDES = ["coriandre", "champignons", "fromage de chèvre", "feta", "avocat", "olive", "poivron", "épinards", "tofu"];
+const CATEGORY_LABELS = {
+  legumes: "Fruits & légumes",
+  feculents: "Féculents & céréales",
+  cremerie: "Crèmerie & œufs",
+  frais: "Rayon frais",
+  epicerie: "Épicerie",
+  divers: "Autres"
+};
 
 const STORAGE_KEYS = {
-  excluded: "omq_excluded_v1",
-  plan: "omq_plan_v1",
-  stock: "omq_stock_v1",
-  customItems: "omq_custom_items_v1"
+  excluded: "omq_excluded_v2",
+  plan: "omq_plan_v2",
+  stock: "omq_stock_v2",
+  customItems: "omq_custom_items_v2"
 };
 
 let allRecipes = [];
@@ -63,7 +71,7 @@ function renderOnboarding() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "chip" + (excluded.has(term) ? " active" : "");
-    btn.textContent = term;
+    btn.textContent = (excluded.has(term) ? "✕ " : "") + term;
     btn.onclick = () => {
       if (excluded.has(term)) excluded.delete(term);
       else excluded.add(term);
@@ -80,39 +88,59 @@ function getRecipeById(id) {
   return allRecipes.find(r => r.id === id) || allRecipes[0];
 }
 
+function renderRecipeCard(recipe, slotLabel, onChange) {
+  const article = document.createElement("article");
+  article.className = "card";
+  const tagsHtml = (recipe.tags || []).slice(0, 3).map(t => `<span class="tag">${t}</span>`).join("");
+  article.innerHTML = `
+    <div class="thumb">
+      <img src="${recipe.image || ""}" alt="${recipe.title}" onerror="this.remove()" />
+      <span class="slot-pill">${slotLabel}</span>
+    </div>
+    <div class="card-body">
+      <div>
+        <div class="title">${recipe.title}</div>
+        <div class="tags" style="margin-top:8px;">${tagsHtml}</div>
+      </div>
+      <div class="card-foot"></div>
+    </div>
+  `;
+  if (onChange) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "Changer";
+    btn.onclick = onChange;
+    article.querySelector(".card-foot").appendChild(btn);
+  }
+  return article;
+}
+
 function renderPlan() {
   if (!plan) return;
-  const grid = el("plan-grid");
-  grid.innerHTML = "";
+  const wrap = el("plan-grid");
+  wrap.innerHTML = "";
   plan.forEach((entry, dIdx) => {
-    ["lunch", "dinner"].forEach(slot => {
-      const recipe = getRecipeById(slot === "lunch" ? entry.lunchId : entry.dinnerId);
-      const card = document.createElement("article");
-      card.className = "card";
-      card.innerHTML = `
-        <div>
-          <div class="slot">${entry.day} • ${slot === "lunch" ? "Midi" : "Soir"}</div>
-          <div class="title">${recipe.title}</div>
-        </div>
-        <div class="actions">
-          <button type="button" data-change="${dIdx}:${slot}">Changer</button>
-        </div>
-      `;
-      grid.appendChild(card);
-    });
-  });
+    const block = document.createElement("section");
+    block.className = "day-block";
+    block.innerHTML = `<div class="day-title">${entry.day}</div><div class="day-grid"></div>`;
+    const grid = block.querySelector(".day-grid");
 
-  grid.querySelectorAll("[data-change]").forEach(btn => {
-    btn.onclick = () => {
-      const [dIdx, slot] = btn.dataset.change.split(":");
-      const allowed = allRecipes.filter(isRecipeAllowed);
-      const pool = (allowed.length ? allowed : allRecipes).filter(r => (r.mealType || []).includes(slot));
-      const choice = pool[Math.floor(Math.random() * pool.length)];
-      if (slot === "lunch") plan[dIdx].lunchId = choice.id;
-      else plan[dIdx].dinnerId = choice.id;
-      localStorage.setItem(STORAGE_KEYS.plan, JSON.stringify(plan));
-      renderAll();
-    };
+    [
+      ["lunch", "Midi", entry.lunchId],
+      ["dinner", "Soir", entry.dinnerId]
+    ].forEach(([slot, label, recipeId]) => {
+      const recipe = getRecipeById(recipeId);
+      grid.appendChild(renderRecipeCard(recipe, label, () => {
+        const allowed = allRecipes.filter(isRecipeAllowed);
+        const pool = (allowed.length ? allowed : allRecipes).filter(r => (r.mealType || []).includes(slot));
+        const choice = pool[Math.floor(Math.random() * pool.length)];
+        if (slot === "lunch") plan[dIdx].lunchId = choice.id;
+        else plan[dIdx].dinnerId = choice.id;
+        localStorage.setItem(STORAGE_KEYS.plan, JSON.stringify(plan));
+        renderAll();
+      }));
+    });
+    wrap.appendChild(block);
   });
 }
 
@@ -124,61 +152,114 @@ function renderShoppingList() {
         (r.ingredients || []).forEach(ing => {
           const key = `${ing.name.toLowerCase()}__${ing.unit}`;
           const prev = agg.get(key) || { name: ing.name, qty: 0, unit: ing.unit, category: ing.category || "divers" };
-          prev.qty += Number(ing.qty || 0);
+          prev.qty = Math.round((prev.qty + Number(ing.qty || 0)) * 100) / 100;
           agg.set(key, prev);
         });
       });
     });
   }
 
-  const list = el("shopping-list");
-  list.innerHTML = "";
-  [...agg.values()].sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name)).forEach(item => {
-    const id = `${item.name.toLowerCase()}__${item.unit}`;
-    const inStock = stock.has(id);
-    const li = document.createElement("li");
-    li.className = "ing-item";
-    li.innerHTML = `
-      <span><strong>${item.name}</strong> — ${item.qty} ${item.unit} <span class="badge">${item.category}</span></span>
-      <button type="button">${inStock ? "En stock ✓" : "À acheter"}</button>
-    `;
-    li.querySelector("button").onclick = () => {
-      if (stock.has(id)) stock.delete(id);
-      else stock.add(id);
-      localStorage.setItem(STORAGE_KEYS.stock, JSON.stringify([...stock]));
-      renderShoppingList();
-    };
-    list.appendChild(li);
+  const groups = new Map();
+  [...agg.values()].forEach(item => {
+    if (!groups.has(item.category)) groups.set(item.category, []);
+    groups.get(item.category).push(item);
   });
 
-  customItems.forEach((name, idx) => {
-    const li = document.createElement("li");
-    li.className = "ing-item";
-    li.innerHTML = `<span>${name} <span class="badge">ajout</span></span><button type="button">Retirer</button>`;
-    li.querySelector("button").onclick = () => {
-      customItems.splice(idx, 1);
-      localStorage.setItem(STORAGE_KEYS.customItems, JSON.stringify(customItems));
-      renderShoppingList();
-    };
-    list.appendChild(li);
+  const container = el("shopping-list");
+  container.innerHTML = "";
+
+  let totalItems = agg.size + customItems.length;
+  let checkedItems = 0;
+
+  [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0])).forEach(([cat, items]) => {
+    const section = document.createElement("div");
+    section.className = "cat-group";
+    section.innerHTML = `<h3 class="cat-title">${CATEGORY_LABELS[cat] || cat}</h3><ul class="ing-list"></ul>`;
+    const ul = section.querySelector("ul");
+    items.sort((a, b) => a.name.localeCompare(b.name)).forEach(item => {
+      const id = `${item.name.toLowerCase()}__${item.unit}`;
+      const inStock = stock.has(id);
+      if (inStock) checkedItems++;
+      const li = document.createElement("li");
+      li.className = "ing-item" + (inStock ? " done" : "");
+      li.innerHTML = `
+        <span><strong>${item.name}</strong> — ${item.qty} ${item.unit}</span>
+        <button type="button">${inStock ? "En stock ✓" : "À acheter"}</button>
+      `;
+      li.querySelector("button").onclick = () => {
+        if (stock.has(id)) stock.delete(id);
+        else stock.add(id);
+        localStorage.setItem(STORAGE_KEYS.stock, JSON.stringify([...stock]));
+        renderShoppingList();
+      };
+      ul.appendChild(li);
+    });
+    container.appendChild(section);
+  });
+
+  if (customItems.length) {
+    const section = document.createElement("div");
+    section.className = "cat-group";
+    section.innerHTML = `<h3 class="cat-title">Ajouts manuels</h3><ul class="ing-list"></ul>`;
+    const ul = section.querySelector("ul");
+    customItems.forEach((name, idx) => {
+      const li = document.createElement("li");
+      li.className = "ing-item";
+      li.innerHTML = `<span>${name}</span><button type="button">Retirer</button>`;
+      li.querySelector("button").onclick = () => {
+        customItems.splice(idx, 1);
+        localStorage.setItem(STORAGE_KEYS.customItems, JSON.stringify(customItems));
+        renderShoppingList();
+      };
+      ul.appendChild(li);
+    });
+    container.appendChild(section);
+  }
+
+  const pct = totalItems ? Math.round((checkedItems / totalItems) * 100) : 0;
+  el("shopping-progress").style.width = `${pct}%`;
+  el("shopping-summary").textContent = `${checkedItems} / ${totalItems} articles prêts (${pct}%)`;
+}
+
+function renderCatalog() {
+  const q = (el("catalog-search").value || "").trim().toLowerCase();
+  const list = allRecipes.filter(r => !q || r.title.toLowerCase().includes(q) || (r.tags || []).some(t => t.toLowerCase().includes(q)));
+  const grid = el("catalog-grid");
+  grid.innerHTML = "";
+  list.forEach(r => grid.appendChild(renderRecipeCard(r, "Catalogue", null)));
+}
+
+function switchTab(tab) {
+  ["plan", "shopping", "catalog"].forEach(name => {
+    el(`view-${name}`).classList.toggle("hidden", name !== tab);
+    document.querySelector(`[data-tab="${name}"]`).classList.toggle("active", name === tab);
   });
 }
 
 function renderAll() {
   renderPlan();
   renderShoppingList();
+  renderCatalog();
 }
 
 async function init() {
   await loadCatalog();
   renderOnboarding();
+  renderCatalog();
+
+  document.querySelectorAll("[data-tab]").forEach(btn => {
+    btn.onclick = () => switchTab(btn.dataset.tab);
+  });
 
   el("btn-open-home").onclick = () => el("onboarding-panel").classList.remove("hidden");
   el("btn-apply-excludes").onclick = () => {
     el("onboarding-panel").classList.add("hidden");
     generatePlan();
+    switchTab("plan");
   };
   el("btn-regenerate").onclick = generatePlan;
+  el("catalog-search").oninput = renderCatalog;
+
   el("btn-add-custom").onclick = () => {
     const val = el("custom-item-input").value.trim();
     if (!val) return;
