@@ -1178,42 +1178,43 @@ function buildShoppingAgg() {
 }
 
 function buildShoppingByRecipe() {
-  const groups = new Map();
+  const groups = [];
   for (const day of DAYS) {
     for (const meal of MEALS) {
       const id = state.week[day]?.[meal];
       const recipe = state.recipes.find(r => r.id === id);
       if (!recipe) continue;
-      if (!groups.has(recipe.id)) {
-        groups.set(recipe.id, {
-          recipeId: recipe.id,
-          title: recipe.title,
-          slots: [],
-          items: []
-        });
-      }
-      const grp = groups.get(recipe.id);
-      grp.slots.push(`${day} (${meal === "midi" ? "Midi" : "Soir"})`);
-      const seenInRecipe = new Set(grp.items.map(x => x.key));
+      const slotLabel = `${day} (${meal === "midi" ? "Midi" : "Soir"})`;
+      const slotKey = `${day}-${meal}-${recipe.id}`;
+      const items = [];
+      const seenInSlot = new Set();
       for (const ing of recipe.ingredients || []) {
         if (isNoiseIngredientLine(ing)) continue;
         const unitNorm = normalize(ing.unit || "");
-        const key = `${normalize(ing.name)}|${unitNorm === "portion" ? "" : unitNorm}`;
-        if (seenInRecipe.has(key)) continue;
-        seenInRecipe.add(key);
+        const baseKey = `${normalize(ing.name)}|${unitNorm === "portion" ? "" : unitNorm}`;
+        if (seenInSlot.has(baseKey)) continue;
+        seenInSlot.add(baseKey);
         const qtyNum = parseFloat(String(ing.qty || "0").replace(",", "."));
         const dose = !isNaN(qtyNum) && qtyNum > 0
           ? `${Number.isInteger(qtyNum) ? qtyNum : qtyNum.toFixed(1).replace(".", ",")} ${unitNorm === "portion" ? "" : (ing.unit || "")}`.trim()
           : (ing.qty || "à doser");
-        grp.items.push({
-          key,
+        items.push({
+          key: `${slotKey}|${baseKey}`,
+          aggKey: baseKey,
           name: ing.name,
           dose
         });
       }
+      groups.push({
+        groupId: slotKey,
+        recipeId: recipe.id,
+        title: recipe.title,
+        slots: [slotLabel],
+        items
+      });
     }
   }
-  return [...groups.values()];
+  return groups;
 }
 
 function formatDose(item) {
@@ -1241,9 +1242,13 @@ function renderShopping() {
     return;
   }
 
+  let totalOcc = 0;
   let checkedCount = 0;
-  for (const item of sorted) {
-    if (state.checkedShopping[item.key]) checkedCount++;
+  for (const grp of byRecipe) {
+    for (const it of grp.items) {
+      totalOcc++;
+      if (state.checkedShopping[it.key]) checkedCount++;
+    }
   }
 
   container.innerHTML = "";
@@ -1297,9 +1302,9 @@ function renderShopping() {
     container.appendChild(section);
   }
 
-  const remaining = sorted.length - checkedCount;
+  const remaining = totalOcc - checkedCount;
   if (summary) {
-    summary.textContent = `${remaining} ingrédient${remaining > 1 ? "s" : ""} à acheter · ${checkedCount} barré${checkedCount > 1 ? "s" : ""} (par ingrédient ou par recette entière)`;
+    summary.textContent = `${remaining} ligne${remaining > 1 ? "s" : ""} à acheter (${byRecipe.length} créneau${byRecipe.length > 1 ? "x" : ""} sur 3 jours) · ${checkedCount} barrée${checkedCount > 1 ? "s" : ""}`;
   }
   const badgeEl = document.getElementById("shopping-nav-badge");
   if (badgeEl) {
@@ -1593,8 +1598,16 @@ function setupTabsAndModals() {
   });
 
   const getRawShoppingText = () => {
-    const items = buildShoppingAgg().filter(item => !state.checkedShopping[item.key]);
-    return items.map(item => `${item.name} — ${formatDose(item)}`).join("\n");
+    const lines = [];
+    for (const grp of buildShoppingByRecipe()) {
+      const remItems = grp.items.filter(it => !state.checkedShopping[it.key]);
+      if (!remItems.length) continue;
+      lines.push(`— ${grp.title} (${grp.slots[0]}) —`);
+      for (const it of remItems) {
+        lines.push(`${it.name} — ${it.dose}`);
+      }
+    }
+    return lines.join("\n");
   };
 
   document.getElementById("btn-copy-shopping").addEventListener("click", () => {
