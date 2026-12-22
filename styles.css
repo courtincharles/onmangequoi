@@ -1715,3 +1715,111 @@ input, select, textarea {
 #edit-crop-canvas {
   touch-action: none !important;
 }
+
+/* === Breathing & Anti-Overlap Polish (v10.4-v3) === */
+.omq-logo-banner {
+  padding: 14px 16px 6px !important;
+}
+
+.omq-logo-card {
+  padding: 8px 20px !important;
+  border-radius: 18px !important;
+  box-shadow: 0 4px 14px rgba(45, 74, 58, 0.07) !important;
+}
+
+.omq-logo-card::after {
+  display: none !important;
+}
+
+.omq-logo-img {
+  width: 176px !important;
+  max-width: 62vw !important;
+  height: auto !important;
+}
+
+.diet-bar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  gap: 10px !important;
+  margin: 10px 0 14px !important;
+  padding: 2px 4px 6px !important;
+  mask-image: linear-gradient(to right, #000 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 90%, transparent 100%);
+}
+
+.diet-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.diet-btn {
+  flex: 0 0 auto !important;
+  padding: 8px 16px !important;
+  font-size: 0.84rem !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  border-radius: 999px !important;
+}
+
+.collections-bar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  gap: 10px !important;
+  margin: 0 0 16px !important;
+  padding: 2px 4px 6px !important;
+}
+
+.collections-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.collections-bar .pill,
+.collections-bar .btn {
+  flex: 0 0 auto !important;
+  padding: 7px 14px !important;
+  font-size: 0.82rem !important;
+  white-space: nowrap !important;
+}
+
+.catalog-header {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px 14px !important;
+  margin: 6px 0 16px !important;
+}
+
+.catalog-title-block {
+  min-width: 0;
+  flex: 1 1 180px;
+}
+
+.catalog-title-block h2 {
+  margin: 0 0 4px !important;
+  line-height: 1.2 !important;
+}
+
+.catalog-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 10px !important;
+  overflow-x: visible !important;
+}
+
+.catalog-actions .btn {
+  padding: 8px 15px !important;
+  font-size: 0.84rem !important;
+}
+
+.chips {
+  gap: 10px !important;
+  margin-top: 12px !important;
+  margin-bottom: 14px !important;
+}
