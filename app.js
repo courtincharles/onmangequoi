@@ -1225,6 +1225,9 @@ function formatDose(item) {
   return item.rawLabels.join(" + ") || "à doser";
 }
 
+const collapsedShoppingGroups = new Set();
+let shoppingAccordionInitialized = false;
+
 function renderShopping() {
   const container = document.getElementById("shopping-list");
   const summary = document.getElementById("shopping-summary");
@@ -1242,6 +1245,14 @@ function renderShopping() {
     return;
   }
 
+  // Au premier rendu, replier tous les groupes pour garder la liste compacte et digeste
+  if (!shoppingAccordionInitialized) {
+    for (const grp of byRecipe) {
+      collapsedShoppingGroups.add(grp.groupId);
+    }
+    shoppingAccordionInitialized = true;
+  }
+
   let totalOcc = 0;
   let checkedCount = 0;
   for (const grp of byRecipe) {
@@ -1252,21 +1263,56 @@ function renderShopping() {
   }
 
   container.innerHTML = "";
+
+  // Barre d'actions rapides : Tout déplier / Tout replier
+  const toolbar = document.createElement("div");
+  toolbar.className = "shopping-accordion-toolbar";
+  toolbar.innerHTML = `
+    <button type="button" class="btn btn-compact" id="btn-expand-all-shopping">Tout dérouler</button>
+    <button type="button" class="btn btn-compact" id="btn-collapse-all-shopping">Tout replier</button>
+  `;
+  toolbar.querySelector("#btn-expand-all-shopping").addEventListener("click", () => {
+    collapsedShoppingGroups.clear();
+    renderShopping();
+  });
+  toolbar.querySelector("#btn-collapse-all-shopping").addEventListener("click", () => {
+    for (const grp of byRecipe) collapsedShoppingGroups.add(grp.groupId);
+    renderShopping();
+  });
+  container.appendChild(toolbar);
+
   for (const grp of byRecipe) {
     const allChecked = grp.items.length > 0 && grp.items.every(it => Boolean(state.checkedShopping[it.key]));
+    const checkedInGrp = grp.items.filter(it => Boolean(state.checkedShopping[it.key])).length;
+    const isCollapsed = collapsedShoppingGroups.has(grp.groupId);
+
     const section = document.createElement("div");
-    section.className = `shopping-recipe-group${allChecked ? " all-checked" : ""}`;
+    section.className = `shopping-recipe-group${allChecked ? " all-checked" : ""}${isCollapsed ? " is-collapsed" : ""}`;
 
     const header = document.createElement("div");
     header.className = "shopping-recipe-header";
     header.innerHTML = `
-      <div>
-        <div class="shopping-recipe-title">${grp.title}</div>
-        <div class="shopping-recipe-slots">${grp.slots.join(" · ")}</div>
-      </div>
+      <button type="button" class="shopping-accordion-trigger" aria-expanded="${!isCollapsed}">
+        <span class="shopping-chevron" aria-hidden="true">▾</span>
+        <span class="shopping-header-text">
+          <span class="shopping-recipe-title">${grp.title}</span>
+          <span class="shopping-recipe-slots">${grp.slots.join(" · ")} · ${checkedInGrp}/${grp.items.length}</span>
+        </span>
+      </button>
       <button type="button" class="btn btn-compact shopping-toggle-recipe">${allChecked ? "Tout remettre" : "Tout rayer"}</button>
     `;
-    header.querySelector(".shopping-toggle-recipe").addEventListener("click", () => {
+
+    header.querySelector(".shopping-accordion-trigger").addEventListener("click", () => {
+      if (collapsedShoppingGroups.has(grp.groupId)) {
+        collapsedShoppingGroups.delete(grp.groupId);
+      } else {
+        collapsedShoppingGroups.add(grp.groupId);
+      }
+      renderShopping();
+    });
+
+    header.querySelector(".shopping-toggle-recipe").addEventListener("click", (e) => {
+      e.stopPropagation();
       const nextVal = !allChecked;
       for (const it of grp.items) {
         state.checkedShopping[it.key] = nextVal;
@@ -1275,6 +1321,10 @@ function renderShopping() {
       renderShopping();
     });
     section.appendChild(header);
+
+    const itemsWrap = document.createElement("div");
+    itemsWrap.className = "shopping-recipe-items";
+    if (isCollapsed) itemsWrap.classList.add("hidden");
 
     for (const item of grp.items) {
       const isChecked = Boolean(state.checkedShopping[item.key]);
@@ -1296,9 +1346,10 @@ function renderShopping() {
         toggle();
       });
       row.querySelector("input").addEventListener("change", toggle);
-      section.appendChild(row);
+      itemsWrap.appendChild(row);
     }
 
+    section.appendChild(itemsWrap);
     container.appendChild(section);
   }
 

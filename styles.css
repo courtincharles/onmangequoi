@@ -1931,3 +1931,49 @@ input, select, textarea {
   text-decoration: line-through;
   opacity: 0.55;
 }
+
+/* Accordéon liste de courses par recette */
+.shopping-accordion-toolbar {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 4px 0 10px;
+  border-bottom: 1px solid var(--border);
+}
+.shopping-accordion-trigger {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: none;
+  padding: 4px 2px;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+.shopping-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--soft-pill);
+  color: var(--accent);
+  font-size: 0.9rem;
+  flex-shrink: 0;
+  transition: transform 0.18s ease;
+}
+.shopping-recipe-group.is-collapsed .shopping-chevron {
+  transform: rotate(-90deg);
+}
+.shopping-header-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.shopping-recipe-items.hidden {
+  display: none;
+}
