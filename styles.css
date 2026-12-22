@@ -722,3 +722,382 @@ body {
   .sheet-header { grid-template-columns: 1fr; }
   .catalog-grid { grid-template-columns: 1fr; }
 }
+
+
+/* --- V9.7 Fixes & Mockup Polish (Accueil & Exclusions) --- */
+.welcome-card {
+  border-left: 4px solid var(--accent);
+  border-radius: 16px;
+  padding: 18px 18px 18px 16px;
+}
+.welcome-card-inner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.welcome-text { flex: 1; min-width: 0; }
+.welcome-card h2 {
+  font-size: 1.24rem;
+  line-height: 1.25;
+  margin-bottom: 8px;
+}
+.welcome-card p {
+  font-size: 0.9rem;
+  line-height: 1.48;
+}
+.welcome-illus {
+  flex-shrink: 0;
+  opacity: 0.9;
+  margin-top: 2px;
+}
+
+.exclusion-header {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.exclusion-header h3 {
+  font-size: 1.15rem;
+}
+.count-pill {
+  background: var(--soft-pill);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.exclusion-box {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.autocomplete-wrap {
+  position: relative;
+  width: 100%;
+  flex: none;
+}
+.input-search-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.autocomplete-wrap input {
+  width: 100%;
+  padding: 11px 14px 11px 38px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 0.9rem;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+.exclusion-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.btn-soft-outline {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  color: var(--ink);
+}
+
+/* Quick exclusion chips */
+.quick-exclusions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.quick-chip {
+  border: 1px solid var(--border);
+  background: var(--soft-pill);
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.quick-chip:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.quick-chip.active {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-color: #e6b89c;
+}
+.quick-chip-add {
+  background: transparent;
+  border: 1.5px dashed #c8bfb0;
+  color: var(--muted);
+}
+
+.chips:empty { display: none; }
+
+/* Home CTA card — clean full-width button, zero overflow */
+.home-cta {
+  margin-top: 18px;
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 16px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.home-section-title {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.12rem;
+  color: var(--ink);
+}
+.home-cta .diet-bar {
+  margin-bottom: 4px;
+  width: 100%;
+}
+.btn-full {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 16px;
+  font-size: 0.92rem;
+  white-space: normal;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+
+/* --- V9.8 Desktop Faux-Phone Frame (PC locked to mobile preview) --- */
+.device-shell-outer {
+  width: 100%;
+  min-height: 100dvh;
+}
+.device-frame {
+  width: 100%;
+  min-height: 100dvh;
+  position: relative;
+}
+.device-screen {
+  width: 100%;
+  min-height: 100dvh;
+  position: relative;
+}
+.device-island,
+.device-home-bar {
+  display: none;
+}
+
+@media (min-width: 681px) {
+  body.desktop-phone-mode {
+    background: #ebe6dd;
+    padding: 24px 16px;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .device-shell-outer {
+    min-height: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .device-frame {
+    width: 430px;
+    max-width: calc(100vw - 32px);
+    height: min(880px, calc(100dvh - 48px));
+    min-height: 640px;
+    background: #1a1917;
+    border-radius: 50px;
+    padding: 13px;
+    box-shadow:
+      0 28px 70px rgba(24, 21, 17, 0.26),
+      0 0 0 2px #3b3833,
+      inset 0 0 0 2px #0d0c0b;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Dynamic Island */
+  .device-island {
+    display: block;
+    position: absolute;
+    top: 23px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 112px;
+    height: 28px;
+    background: #0e0d0c;
+    border-radius: 999px;
+    z-index: 80;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+  .device-island::after {
+    content: "";
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #2b4560, #0c131c 70%);
+  }
+
+  .device-screen {
+    flex: 1;
+    min-height: 0;
+    background: var(--bg);
+    border-radius: 38px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Lock header, tabs, container & bottom-nav to mobile layout inside the phone */
+  .device-screen .topbar {
+    position: sticky;
+    top: 0;
+    padding: 52px 16px 12px;
+    z-index: 30;
+  }
+  .device-screen .topbar h1 {
+    font-size: 1.2rem;
+  }
+  .device-screen .topbar .tabs {
+    display: none;
+  }
+
+  .device-screen .container {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: none;
+    margin: 12px 0 0;
+    padding: 0 14px 86px;
+  }
+
+  .device-screen .catalog-grid {
+    grid-template-columns: 1fr;
+  }
+  .device-screen .week-grid {
+    grid-template-columns: 1fr;
+  }
+  .device-screen .sheet-header {
+    grid-template-columns: 1fr;
+  }
+
+  .device-screen .bottom-nav {
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    margin-top: auto;
+    z-index: 45;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: rgba(255, 253, 249, 0.96);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -4px 18px rgba(30, 28, 24, 0.06);
+    padding: 7px 8px 18px;
+  }
+  .device-screen .bottom-tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.7rem;
+    padding: 4px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    position: relative;
+  }
+  .device-screen .bottom-tab.active {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .device-screen .bottom-tab.active::after {
+    content: "";
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-top: 1px;
+  }
+  .device-screen .nav-icon-wrap { position: relative; display: inline-flex; }
+  .device-screen .nav-badge {
+    position: absolute;
+    top: -4px;
+    right: -8px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.62rem;
+    font-weight: 700;
+    min-width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+  }
+  .device-screen .nav-badge.hidden { display: none; }
+
+  /* Modals stay inside the phone viewport on desktop */
+  .device-screen .modal {
+    position: absolute;
+    inset: 0;
+    border-radius: 38px;
+    overflow: hidden;
+  }
+  .device-screen .modal-backdrop {
+    position: absolute;
+    inset: 0;
+  }
+
+  .device-home-bar {
+    display: block;
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(30, 28, 24, 0.25);
+    z-index: 80;
+    pointer-events: none;
+  }
+}

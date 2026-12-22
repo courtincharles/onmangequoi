@@ -3,13 +3,17 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>On Mange Quoi ? — V9.6</title>
+  <title>On Mange Quoi ? — V9.8</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="desktop-phone-mode">
+  <div class="device-shell-outer">
+    <div class="device-frame" aria-label="Aperçu mobile">
+      <div class="device-island" aria-hidden="true"></div>
+      <div class="device-screen">
   <header class="topbar">
     <div class="brand">
-      <h1>On Mange Quoi ? <span class="badge">v9.6</span></h1>
+      <h1>On Mange Quoi ? <span class="badge">v9.8</span></h1>
     </div>
     <div class="topbar-actions" aria-label="Raccourcis">
       <button type="button" class="icon-btn" id="btn-header-search" title="Rechercher une recette" aria-label="Rechercher">
@@ -31,28 +35,60 @@
     <!-- PAGE D'ACCUEIL & EXCLUSIONS (EN PREMIER À LA CONNEXION) -->
     <section id="tab-exclusions" class="panel active">
       <div class="welcome-card">
-        <h2>Bienvenue ! Préparons vos 3 prochains jours</h2>
-        <p>Avant de générer vos repas (midi et soir sur 3 jours), sélectionnez ci-dessous les aliments que vous ne voulez <strong>pas</strong> dans vos recettes. Ils seront automatiquement exclus lors de la génération.</p>
+        <div class="welcome-card-inner">
+          <div class="welcome-text">
+            <h2>Bienvenue ! Préparons vos 3 prochains jours</h2>
+            <p>Avant de générer vos repas (midi et soir sur 3 jours), sélectionnez ci-dessous les aliments que vous ne voulez <strong>pas</strong> dans vos recettes. Ils seront automatiquement exclus lors de la génération.</p>
+          </div>
+          <div class="welcome-illus" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="54" height="54" fill="none" stroke="#6c665d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 44c0-14 6-24 14-28-2 10-1 18 4 28"/>
+              <path d="M28 24c-6 0-10-4-10-8 6 0 10 4 10 8z" fill="#e6eee8"/>
+              <path d="M35 28c6-2 11 1 12 6-6 2-11-1-12-6z" fill="#e6eee8"/>
+              <rect x="26" y="34" width="22" height="20" rx="3" fill="#fffdf9"/>
+              <line x1="26" y1="40" x2="48" y2="40"/>
+              <line x1="32" y1="31" x2="32" y2="36"/>
+              <line x1="42" y1="31" x2="42" y2="36"/>
+              <circle cx="33" cy="46" r="1.2" fill="#2c4c3b" stroke="none"/>
+              <circle cx="37" cy="46" r="1.2" fill="#2c4c3b" stroke="none"/>
+              <circle cx="41" cy="46" r="1.2" fill="#2c4c3b" stroke="none"/>
+            </svg>
+          </div>
+        </div>
       </div>
 
-      <div class="panel-header">
+      <div class="panel-header exclusion-header">
         <h3>Aliments à exclure</h3>
-        <span id="exclusion-count" class="muted-label">0 aliment exclu</span>
+        <span id="exclusion-count" class="count-pill">0 aliment exclu</span>
       </div>
 
       <div class="exclusion-box">
         <div class="autocomplete-wrap">
-          <input id="exclude-input" type="text" placeholder="Rechercher un aliment à exclure (ex. coriandre, champignons, chèvre, poivron...)" autocomplete="off" />
+          <svg class="input-search-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="exclude-input" type="text" placeholder="Rechercher un aliment à exclure (ex. coriandre, chèvre...)" autocomplete="off" />
           <div id="autocomplete-list" class="autocomplete-list hidden"></div>
         </div>
-        <button id="btn-add-exclusion" class="btn">Exclure</button>
-        <button id="btn-add-ingredient-db" class="btn primary" type="button" title="Ajouter cet aliment à la base de données">Ajouter</button>
+        <div class="exclusion-btn-row">
+          <button id="btn-add-exclusion" class="btn btn-soft-outline" type="button">+ Exclure</button>
+          <button id="btn-add-ingredient-db" class="btn primary" type="button" title="Ajouter cet aliment à la base de données">+ Ajouter à la base</button>
+        </div>
       </div>
 
-      <p id="ingredient-db-feedback" class="muted-label" style="margin-top:8px;min-height:1.2em;"></p>
+      <p id="ingredient-db-feedback" class="muted-label" style="margin:6px 0 0;min-height:1.1em;"></p>
+
+      <div class="quick-exclusions" id="quick-exclusions" aria-label="Exclusions rapides">
+        <button type="button" class="quick-chip" data-ing="coriandre">Coriandre</button>
+        <button type="button" class="quick-chip" data-ing="champignons">Champignons</button>
+        <button type="button" class="quick-chip" data-ing="poivron">Poivron</button>
+        <button type="button" class="quick-chip" data-ing="chèvre">Chèvre</button>
+        <button type="button" class="quick-chip" data-ing="cacahuète">Arachides</button>
+        <button type="button" class="quick-chip quick-chip-add" id="btn-quick-other">+ Autre</button>
+      </div>
+
       <div id="excluded-chips" class="chips"></div>
 
       <div class="home-cta">
+        <h3 class="home-section-title">Votre régime alimentaire</h3>
         <div class="diet-bar" id="home-diet-bar" aria-label="Régimes alimentaires">
           <button class="diet-btn active" data-diet="tous">Tous</button>
           <button class="diet-btn" data-diet="vegetarien">Végétarien</button>
@@ -60,7 +96,7 @@
           <button class="diet-btn" data-diet="sans-gluten">Sans gluten</button>
           <button class="diet-btn" data-diet="rapide">Rapide</button>
         </div>
-        <button id="btn-validate-home" class="btn primary btn-lg">Valider et générer mes repas (3 jours) →</button>
+        <button id="btn-validate-home" class="btn primary btn-lg btn-full">Valider et générer mes repas (3 jours) →</button>
       </div>
     </section>
 
@@ -380,6 +416,10 @@
     </button>
   </nav>
 
+      </div><!-- /.device-screen -->
+      <div class="device-home-bar" aria-hidden="true"></div>
+    </div><!-- /.device-frame -->
+  </div><!-- /.device-shell-outer -->
   <script src="app.js"></script>
 </body>
 </html>

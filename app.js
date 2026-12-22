@@ -1253,6 +1253,7 @@ function renderExclusions() {
     });
     wrap.appendChild(chip);
   }
+  if (typeof syncQuickExclusions === "function") syncQuickExclusions();
 }
 
 function setupAddRecipe() {
@@ -1721,4 +1722,35 @@ document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("collections-bar")?.scrollIntoView({ behavior: "smooth", block: "center" });
     });
   }
+});
+
+
+// --- V9.7 Quick exclusions chips ---
+function syncQuickExclusions() {
+  document.querySelectorAll(".quick-chip[data-ing]").forEach(btn => {
+    const ing = btn.dataset.ing;
+    const isEx = state.excluded.some(x => normalize(x) === normalize(ing));
+    btn.classList.toggle("active", isEx);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".quick-chip[data-ing]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const ing = btn.dataset.ing;
+      const idx = state.excluded.findIndex(x => normalize(x) === normalize(ing));
+      if (idx >= 0) {
+        state.excluded.splice(idx, 1);
+      } else {
+        state.excluded.push(ing);
+      }
+      saveState();
+      renderExclusions();
+      renderWeek();
+      renderCatalog();
+    });
+  });
+  document.getElementById("btn-quick-other")?.addEventListener("click", () => {
+    document.getElementById("exclude-input")?.focus();
+  });
 });
