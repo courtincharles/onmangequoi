@@ -1104,6 +1104,46 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
+function isNoiseIngredientLine(ing) {
+  const name = String(ing?.name || "").trim();
+  const unit = String(ing?.unit || "").trim();
+  const qty = String(ing?.qty || "").trim();
+  const n = normalize(name);
+  if (!n) return true;
+  if (/^(de taille moyenne|finement hach[ee]e?|hach[ee]s?|en rondelles|en des|en cubes|au gout|a votre gout|\+ \d.*)$/i.test(n)) {
+    return true;
+  }
+  if (normalize(unit) === "portion" && /^(de |finement hach|haches|\+ )/.test(n)) {
+    return true;
+  }
+  return false;
+}
+
+function formatIngredientLine(ing) {
+  if (!ing) return "";
+  const rawName = String(ing.name || "").trim();
+  const rawUnit = String(ing.unit || "").trim();
+  const rawQty = String(ing.qty || "").trim();
+
+  let qty = rawQty;
+  let unit = rawUnit;
+  let name = rawName;
+
+  if (normalize(unit) === "portion" && qty === "1" && /^\d|^a |^au |^de |^un |^une |^des |^2 |^3 |^4 |^5 |^6 |^1\/|^2 c\.|^1 c\./i.test(normalize(name))) {
+    unit = "";
+    qty = "";
+  }
+
+  const parts = [];
+  if (qty) parts.push(qty);
+  if (unit) {
+    const needsDe = !/^(g|kg|ml|cl|l|portions?)$/i.test(unit) && name && !/^(d'|de |du |des )/i.test(name);
+    parts.push(needsDe ? `${unit} de` : unit);
+  }
+  if (name) parts.push(name);
+  return parts.join(" ").replace(/\s+/g, " ").trim();
+}
+
 function buildShoppingAgg() {
   const agg = new Map();
   for (const day of DAYS) {
@@ -1112,27 +1152,68 @@ function buildShoppingAgg() {
       const recipe = state.recipes.find(r => r.id === id);
       if (!recipe) continue;
       for (const ing of recipe.ingredients || []) {
-        const key = `${normalize(ing.name)}|${normalize(ing.unit || "")}`;
+        if (isNoiseIngredientLine(ing)) continue;
+        const unitNorm = normalize(ing.unit || "");
+        const key = `${normalize(ing.name)}|${unitNorm === "portion" ? "" : unitNorm}`;
         const qtyNum = parseFloat(String(ing.qty || "0").replace(",", "."));
         if (!agg.has(key)) {
           agg.set(key, {
             key,
             name: ing.name,
-            unit: ing.unit || "",
+            unit: unitNorm === "portion" ? "" : (ing.unit || ""),
             qty: isNaN(qtyNum) ? 0 : qtyNum,
             rawLabels: isNaN(qtyNum) && ing.qty ? [ing.qty] : [],
-            recipes: new Set([recipe.title])
+            recipes: new Map([[recipe.id, recipe.title]])
           });
         } else {
           const entry = agg.get(key);
           if (!isNaN(qtyNum)) entry.qty += qtyNum;
           else if (ing.qty) entry.rawLabels.push(ing.qty);
-          entry.recipes.add(recipe.title);
+          entry.recipes.set(recipe.id, recipe.title);
         }
       }
     }
   }
   return [...agg.values()].sort((a, b) => a.name.localeCompare(b.name, "fr"));
+}
+
+function buildShoppingByRecipe() {
+  const groups = new Map();
+  for (const day of DAYS) {
+    for (const meal of MEALS) {
+      const id = state.week[day]?.[meal];
+      const recipe = state.recipes.find(r => r.id === id);
+      if (!recipe) continue;
+      if (!groups.has(recipe.id)) {
+        groups.set(recipe.id, {
+          recipeId: recipe.id,
+          title: recipe.title,
+          slots: [],
+          items: []
+        });
+      }
+      const grp = groups.get(recipe.id);
+      grp.slots.push(`${day} (${meal === "midi" ? "Midi" : "Soir"})`);
+      const seenInRecipe = new Set(grp.items.map(x => x.key));
+      for (const ing of recipe.ingredients || []) {
+        if (isNoiseIngredientLine(ing)) continue;
+        const unitNorm = normalize(ing.unit || "");
+        const key = `${normalize(ing.name)}|${unitNorm === "portion" ? "" : unitNorm}`;
+        if (seenInRecipe.has(key)) continue;
+        seenInRecipe.add(key);
+        const qtyNum = parseFloat(String(ing.qty || "0").replace(",", "."));
+        const dose = !isNaN(qtyNum) && qtyNum > 0
+          ? `${Number.isInteger(qtyNum) ? qtyNum : qtyNum.toFixed(1).replace(".", ",")} ${unitNorm === "portion" ? "" : (ing.unit || "")}`.trim()
+          : (ing.qty || "à doser");
+        grp.items.push({
+          key,
+          name: ing.name,
+          dose
+        });
+      }
+    }
+  }
+  return [...groups.values()];
 }
 
 function formatDose(item) {
@@ -1147,44 +1228,78 @@ function renderShopping() {
   const container = document.getElementById("shopping-list");
   const summary = document.getElementById("shopping-summary");
   const sorted = buildShoppingAgg();
+  const byRecipe = buildShoppingByRecipe();
 
-  if (!sorted.length) {
-    container.innerHTML = "<p>Aucun ingrédient dans le planning actuel.</p>";
+  if (!sorted.length || !byRecipe.length) {
+    container.innerHTML = "<p>Aucun ingrédient dans le planning actuel (3 jours).</p>";
     if (summary) summary.textContent = "";
+    const badgeEl = document.getElementById("shopping-nav-badge");
+    if (badgeEl) {
+      badgeEl.textContent = "0";
+      badgeEl.classList.add("hidden");
+    }
     return;
   }
 
   let checkedCount = 0;
-  container.innerHTML = "";
   for (const item of sorted) {
-    const isChecked = Boolean(state.checkedShopping[item.key]);
-    if (isChecked) checkedCount++;
-    const dose = formatDose(item);
-    const row = document.createElement("div");
-    row.className = `shopping-item${isChecked ? " checked" : ""}`;
-    row.innerHTML = `
-      <div class="shopping-left">
-        <input type="checkbox" class="shopping-check" ${isChecked ? "checked" : ""} aria-label="Déjà acheté : ${item.name}" />
-        <span class="shopping-label"><strong>${item.name}</strong> — <span class="shopping-dose">${dose}</span></span>
+    if (state.checkedShopping[item.key]) checkedCount++;
+  }
+
+  container.innerHTML = "";
+  for (const grp of byRecipe) {
+    const allChecked = grp.items.length > 0 && grp.items.every(it => Boolean(state.checkedShopping[it.key]));
+    const section = document.createElement("div");
+    section.className = `shopping-recipe-group${allChecked ? " all-checked" : ""}`;
+
+    const header = document.createElement("div");
+    header.className = "shopping-recipe-header";
+    header.innerHTML = `
+      <div>
+        <div class="shopping-recipe-title">${grp.title}</div>
+        <div class="shopping-recipe-slots">${grp.slots.join(" · ")}</div>
       </div>
-      <div class="shopping-sources">${[...item.recipes].slice(0, 2).join(", ")}</div>
+      <button type="button" class="btn btn-compact shopping-toggle-recipe">${allChecked ? "Tout remettre" : "Tout rayer"}</button>
     `;
-    const toggle = () => {
-      state.checkedShopping[item.key] = !state.checkedShopping[item.key];
+    header.querySelector(".shopping-toggle-recipe").addEventListener("click", () => {
+      const nextVal = !allChecked;
+      for (const it of grp.items) {
+        state.checkedShopping[it.key] = nextVal;
+      }
       saveState();
       renderShopping();
-    };
-    row.addEventListener("click", (e) => {
-      if (e.target.tagName === "INPUT") return;
-      toggle();
     });
-    row.querySelector("input").addEventListener("change", toggle);
-    container.appendChild(row);
+    section.appendChild(header);
+
+    for (const item of grp.items) {
+      const isChecked = Boolean(state.checkedShopping[item.key]);
+      const row = document.createElement("div");
+      row.className = `shopping-item${isChecked ? " checked" : ""}`;
+      row.innerHTML = `
+        <div class="shopping-left">
+          <input type="checkbox" class="shopping-check" ${isChecked ? "checked" : ""} aria-label="Déjà acheté : ${item.name}" />
+          <span class="shopping-label"><strong>${item.name}</strong> — <span class="shopping-dose">${item.dose}</span></span>
+        </div>
+      `;
+      const toggle = () => {
+        state.checkedShopping[item.key] = !state.checkedShopping[item.key];
+        saveState();
+        renderShopping();
+      };
+      row.addEventListener("click", (e) => {
+        if (e.target.tagName === "INPUT") return;
+        toggle();
+      });
+      row.querySelector("input").addEventListener("change", toggle);
+      section.appendChild(row);
+    }
+
+    container.appendChild(section);
   }
 
   const remaining = sorted.length - checkedCount;
   if (summary) {
-    summary.textContent = `${remaining} à acheter · ${checkedCount} barré${checkedCount > 1 ? "s" : ""} (cliquez pour barrer / remettre)`;
+    summary.textContent = `${remaining} ingrédient${remaining > 1 ? "s" : ""} à acheter · ${checkedCount} barré${checkedCount > 1 ? "s" : ""} (par ingrédient ou par recette entière)`;
   }
   const badgeEl = document.getElementById("shopping-nav-badge");
   if (badgeEl) {
@@ -1196,9 +1311,10 @@ function renderShopping() {
 function openRecipeSheet(id) {
   const r = state.recipes.find(item => item.id === id);
   if (!r) return;
-  const ings = (r.ingredients || []).map(i =>
-    `<div>• ${i.qty ? i.qty + " " : ""}${i.unit ? i.unit + " de " : ""}${i.name}</div>`
-  ).join("");
+  const ings = (r.ingredients || [])
+    .filter(i => !isNoiseIngredientLine(i))
+    .map(i => `<div class="sheet-ing-item">• ${formatIngredientLine(i)}</div>`)
+    .join("");
   const steps = (r.steps || []).map(s => `<li>${s}</li>`).join("");
 
   const prepLabel = formatTimeString(r.prepTime || "15 min");
@@ -1448,8 +1564,7 @@ function setupAddRecipe() {
     saveState();
     modal.classList.add("hidden");
     e.target.reset();
-    renderCatalog();
-    renderShopping();
+    renderAll();
   });
 }
 
