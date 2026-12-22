@@ -542,7 +542,7 @@ function renderCollectionsBar() {
 
   const addBtn = document.createElement("button");
   addBtn.type = "button";
-  addBtn.className = "col-pill";
+  addBtn.className = "col-pill col-add";
   addBtn.textContent = "+ Nouvelle collection";
   addBtn.addEventListener("click", () => {
     const name = prompt("Nom de la collection (ex. Océane) :");
@@ -556,8 +556,11 @@ function renderCollectionsBar() {
   bar.appendChild(addBtn);
 
   const activeCol = getActiveCollection();
-  if (titleEl) titleEl.textContent = activeCol ? `Collection : ${activeCol.name}` : "Catalogue";
-  if (metaEl) metaEl.textContent = activeCol ? "Cliquez sur Partager pour envoyer cette collection." : "Rangez vos recettes préférées dans des collections perso.";
+  if (titleEl) titleEl.textContent = activeCol ? activeCol.name : "Catalogue";
+  if (metaEl) {
+    const visibleCount = state.recipes.filter(r => matchesDiet(r, activeDiet) && (!activeCol || (activeCol.recipeIds || []).includes(r.id))).length;
+    metaEl.textContent = `${visibleCount} recette${visibleCount > 1 ? "s" : ""}`;
+  }
   if (shareColBtn) shareColBtn.style.display = activeCol ? "" : "none";
 }
 
@@ -583,6 +586,14 @@ function renderCatalog() {
     const setIds = new Set(activeCol.recipeIds || []);
     list = list.filter(r => setIds.has(r.id));
   }
+  const searchInput = document.getElementById("catalog-search-input");
+  const q = normalize(searchInput ? searchInput.value : "");
+  if (q) {
+    list = list.filter(r => {
+      const hay = normalize((r.title || "") + " " + (r.ingredients || []).map(i => i.name).join(" "));
+      return hay.includes(q);
+    });
+  }
   if (!list.length) {
     grid.innerHTML = activeCol
       ? `<p>Aucune recette dans « ${activeCol.name} » pour ce filtre. Utilisez le bouton <strong>+ Collection</strong> sur une recette pour l'ajouter.</p>`
@@ -601,15 +612,19 @@ function renderCatalog() {
     card.innerHTML = `
       <div class="recipe-img-wrap">
         <img src="${r.image || "assets/recipes/01.svg"}" alt="${r.title}" />
-        <button type="button" class="recipe-edit-btn" title="Modifier cette recette" aria-label="Modifier ${r.title}">&#9998;</button>
-        <button type="button" class="recipe-delete-btn" title="Supprimer cette recette" aria-label="Supprimer ${r.title}">&times;</button>
         <button type="button" class="recipe-col-btn" title="Ranger dans une collection">+ Collection${colNames.length ? ` (${colNames.length})` : ""}</button>
         ${selectMode ? `<input type="checkbox" class="recipe-select-check" ${isSel ? "checked" : ""} aria-label="Sélectionner ${r.title}" />` : ""}
       </div>
       <div class="recipe-card-body">
         <h3>${r.title}</h3>
-        <p>${totalLabel} · ${r.servings || "2 pers."}${excludedFlag ? " · ⚠ Exclu" : ""}</p>
-        <div class="protein-row"><span class="protein-pill">💪 ${prot.perServing} g prot./pers.</span></div>
+        <p class="recipe-meta-line">⏱ ${totalLabel} · ${r.servings || "2 pers."}${excludedFlag ? " · ⚠ Exclu" : ""}</p>
+        <div class="recipe-footer-row">
+          <span class="protein-pill">💪 ${prot.perServing} g prot. / pers.</span>
+          <div class="card-actions-inline">
+            <button type="button" class="card-icon-btn recipe-edit-btn" title="Modifier cette recette" aria-label="Modifier ${r.title}">&#9998;</button>
+            <button type="button" class="card-icon-btn danger recipe-delete-btn" title="Supprimer cette recette" aria-label="Supprimer ${r.title}">&times;</button>
+          </div>
+        </div>
       </div>
     `;
     card.querySelector(".recipe-edit-btn").addEventListener("click", (e) => {
@@ -1060,6 +1075,11 @@ function renderShopping() {
   const remaining = sorted.length - checkedCount;
   if (summary) {
     summary.textContent = `${remaining} à acheter · ${checkedCount} barré${checkedCount > 1 ? "s" : ""} (cliquez pour barrer / remettre)`;
+  }
+  const badgeEl = document.getElementById("shopping-nav-badge");
+  if (badgeEl) {
+    badgeEl.textContent = String(remaining);
+    badgeEl.classList.toggle("hidden", remaining <= 0);
   }
 }
 
@@ -1673,3 +1693,32 @@ document.addEventListener("error", (e) => {
     el.src = "assets/recipes/01.svg";
   }
 }, true);
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  const searchBtn = document.getElementById("btn-header-search");
+  const searchWrap = document.getElementById("catalog-search-wrap");
+  const searchInput = document.getElementById("catalog-search-input");
+  const colBtn = document.getElementById("btn-header-collections");
+
+  if (searchBtn && searchWrap && searchInput) {
+    searchBtn.addEventListener("click", () => {
+      switchTab("catalog");
+      searchWrap.classList.toggle("hidden");
+      if (!searchWrap.classList.contains("hidden")) {
+        searchInput.focus();
+      } else {
+        searchInput.value = "";
+        renderCatalog();
+      }
+    });
+    searchInput.addEventListener("input", () => renderCatalog());
+  }
+
+  if (colBtn) {
+    colBtn.addEventListener("click", () => {
+      switchTab("catalog");
+      document.getElementById("collections-bar")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
+});

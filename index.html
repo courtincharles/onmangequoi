@@ -3,13 +3,21 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>On Mange Quoi ? — V9.5</title>
+  <title>On Mange Quoi ? — V9.6</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <h1>On Mange Quoi ? <span class="badge">V9.5</span></h1>
+      <h1>On Mange Quoi ? <span class="badge">v9.6</span></h1>
+    </div>
+    <div class="topbar-actions" aria-label="Raccourcis">
+      <button type="button" class="icon-btn" id="btn-header-search" title="Rechercher une recette" aria-label="Rechercher">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="btn-header-collections" title="Voir mes collections" aria-label="Collections">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      </button>
     </div>
     <nav class="tabs" role="tablist">
       <button class="tab active" data-tab="exclusions" role="tab">Accueil &amp; Exclusions</button>
@@ -83,18 +91,24 @@
         <button class="diet-btn" data-diet="sans-gluten">Sans gluten</button>
         <button class="diet-btn" data-diet="rapide">Rapide</button>
       </div>
-      <div class="collections-bar" id="collections-bar" aria-label="Collections personnalisées"></div>
-      <div class="panel-header">
-        <div>
+      <div class="collections-section">
+        <div class="section-label">Mes Collections</div>
+        <div class="collections-bar" id="collections-bar" aria-label="Collections personnalisées"></div>
+      </div>
+      <div class="catalog-search-wrap hidden" id="catalog-search-wrap">
+        <input type="search" id="catalog-search-input" placeholder="Rechercher une recette ou un ingrédient..." autocomplete="off" />
+      </div>
+      <div class="panel-header catalog-header">
+        <div class="catalog-title-block">
           <h2 id="catalog-collection-title">Catalogue</h2>
           <p id="catalog-collection-meta" class="muted-label"></p>
         </div>
-        <div class="actions">
-          <button id="btn-toggle-select" class="btn" type="button">Sélectionner</button>
-          <button id="btn-share-collection" class="btn" type="button">Partager la collection</button>
-          <button id="btn-import-json-trigger" class="btn" type="button">Importer .json</button>
+        <div class="actions catalog-actions">
+          <button id="btn-open-add-recipe" class="btn primary btn-compact">+ Ajouter</button>
+          <button id="btn-toggle-select" class="btn btn-compact btn-soft" type="button">Sélectionner</button>
+          <button id="btn-import-json-trigger" class="btn btn-compact btn-soft" type="button">Importer .json</button>
+          <button id="btn-share-collection" class="btn btn-compact btn-soft" type="button">Partager</button>
           <input type="file" id="import-json-file" accept=".json,application/json" style="display:none;" />
-          <button id="btn-open-add-recipe" class="btn primary">+ Ajouter une recette</button>
         </div>
       </div>
       <div id="selection-bar" class="selection-bar hidden">
@@ -345,10 +359,25 @@
 
 
   <nav class="bottom-nav" id="bottom-nav" aria-label="Navigation rapide">
-    <button class="bottom-tab active" data-tab="exclusions" type="button"><span>Exclusions</span></button>
-    <button class="bottom-tab" data-tab="week" type="button"><span>3 jours</span></button>
-    <button class="bottom-tab" data-tab="catalog" type="button"><span>Catalogue</span></button>
-    <button class="bottom-tab" data-tab="shopping" type="button"><span>Courses</span></button>
+    <button class="bottom-tab active" data-tab="exclusions" type="button">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+      <span>Exclusions</span>
+    </button>
+    <button class="bottom-tab" data-tab="week" type="button">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>3 Jours</span>
+    </button>
+    <button class="bottom-tab" data-tab="catalog" type="button">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Catalogue</span>
+    </button>
+    <button class="bottom-tab" data-tab="shopping" type="button">
+      <span class="nav-icon-wrap">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="nav-badge hidden" id="shopping-nav-badge">0</span>
+      </span>
+      <span>Courses</span>
+    </button>
   </nav>
 
   <script src="app.js"></script>
