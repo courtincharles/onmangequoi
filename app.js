@@ -1994,14 +1994,14 @@ document.addEventListener("DOMContentLoaded", () => {
     setFeedback("Création du compte...");
     const { data, error } = await sb.auth.signUp({ email, password });
     if (error) { setFeedback(error.message, true); return; }
-    if (data?.user && data?.session) {
-      currentUser = data.user;
-      setFeedback("Compte créé et connecté !");
-      await syncFromSupabase();
-      modal?.classList.add("hidden");
-    } else {
-      setFeedback("Compte créé ! Vérifiez votre email pour confirmer.");
+    // Ne jamais connecter automatiquement après la création du compte
+    if (data?.session) {
+      await sb.auth.signOut();
     }
+    currentUser = null;
+    if (typeof refreshAuthUI === "function") await refreshAuthUI();
+    document.getElementById("auth-password").value = "";
+    setFeedback("Votre compte a été créé, veuillez vous connecter.");
   });
 
   document.getElementById("btn-auth-logout")?.addEventListener("click", async () => {
@@ -2081,12 +2081,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (res.error) {
         if (feedback) feedback.textContent = res.error.message;
-      } else {
-        if (feedback) {
-          feedback.textContent = gateMode === "signup"
-            ? "Compte créé ! Vérifiez votre boîte mail si besoin."
-            : "Connecté !";
+      } else if (gateMode === "signup") {
+        // Forcer la déconnexion si Supabase a créé une session automatique
+        if (res.data?.session) {
+          await sb.auth.signOut();
         }
+        currentUser = null;
+        if (typeof refreshAuthUI === "function") await refreshAuthUI();
+        gateMode = "login";
+        if (typeof setGateMode === "function") setGateMode("login");
+        if (passInput) passInput.value = "";
+        if (feedback) {
+          feedback.textContent = "Votre compte a été créé, veuillez vous connecter.";
+        }
+      } else {
+        if (feedback) feedback.textContent = "Connecté !";
         if (typeof refreshAuthUI === "function") await refreshAuthUI();
         setTimeout(() => hideGate(), 400);
       }
