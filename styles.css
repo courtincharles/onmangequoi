@@ -1397,3 +1397,173 @@ body {
     z-index: 45 !important;
   }
 }
+
+
+/* =====================================================================
+   CONCEPT 1C — GOURMAND & MARCHÉ (Terracotta, Ocre, Basilic & Lin)
+   + Logo OMQ & Titre Tricolore "On mange quoi ?"
+   ===================================================================== */
+:root {
+  --bg: #faf5ec;
+  --paper: #fffdf9;
+  --soft-pill: #f3e9d8;
+  --ink: #241f1a;
+  --muted: #6f6457;
+  --accent: #c85a32;        /* Terracotta / Corail chaud */
+  --accent-hover: #a84824;
+  --accent-soft: #faeae2;
+  --ochre: #e09f3e;         /* Orange ocre */
+  --basil: #2c4c3b;         /* Vert basilic profond */
+  --border: #e9decb;
+  --warn: #b84426;
+  --warn-bg: #fff0e8;
+  --shadow-sm: 0 3px 14px rgba(105, 62, 32, 0.06);
+  --shadow-md: 0 12px 28px rgba(105, 62, 32, 0.11);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* Bannière Logo OMQ (bulle en haut) */
+.omq-logo-banner {
+  display: flex;
+  justify-content: center;
+  padding: 12px 16px 2px;
+  background: var(--bg);
+}
+.omq-logo-card {
+  position: relative;
+  background: #fffdf9;
+  border: 1.5px solid #ede2cf;
+  border-radius: 20px;
+  padding: 10px 26px 8px;
+  box-shadow: 0 6px 18px rgba(105, 62, 32, 0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.omq-logo-card::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 14px;
+  height: 14px;
+  background: #fffdf9;
+  border-right: 1.5px solid #ede2cf;
+  border-bottom: 1.5px solid #ede2cf;
+}
+.omq-logo-img {
+  height: 52px;
+  width: auto;
+  display: block;
+}
+.auth-gate-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.omq-logo-img-sm {
+  height: 46px;
+  width: auto;
+}
+
+/* Topbar & Titre Tricolore "On mange quoi ?" */
+.topbar {
+  background: rgba(250, 245, 236, 0.96);
+  border-bottom: 1px solid #e7dac3;
+  padding: 12px 18px;
+}
+.brand-tricolor {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.28rem !important;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  flex-wrap: nowrap;
+}
+.brand-word-1 { color: var(--accent); }   /* Corail / Terracotta */
+.brand-word-2 { color: var(--ochre); }    /* Orange / Ocre */
+.brand-word-3 { color: var(--basil); }    /* Vert basilic */
+
+.badge {
+  background: #f0e6d6;
+  color: #6b5e4f;
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  vertical-align: middle;
+}
+
+/* Carte de bienvenue chaleureuse (style 1C Gourmand) */
+.hero, .welcome-card, .card {
+  border-color: var(--border);
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+}
+.hero {
+  border-left: 4px solid var(--basil) !important;
+  border-radius: 18px;
+}
+
+/* Boutons & Pastilles */
+.btn.primary,
+button[type="submit"].primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fffdf9;
+  box-shadow: 0 6px 16px rgba(200, 90, 50, 0.25);
+  border-radius: 999px;
+}
+.btn.primary:hover,
+button[type="submit"].primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+.btn.dark,
+.btn-add-base {
+  background: var(--basil);
+  border-color: var(--basil);
+  color: #fffdf9;
+}
+
+.chip, .pill, .quick-chip {
+  background: #f5eee2;
+  border: 1px solid #e6d8c3;
+  color: #3a3127;
+  border-radius: 999px;
+  transition: all 0.16s ease;
+}
+.chip:hover, .pill:hover, .quick-chip:hover {
+  background: #efe2cf;
+  border-color: var(--ochre);
+}
+.chip.active, .pill.active, .diet-btn.active {
+  background: var(--basil);
+  border-color: var(--basil);
+  color: #fffdf9;
+}
+
+/* Barre de navigation basse */
+.bottom-nav {
+  background: rgba(255, 253, 249, 0.98);
+  border-top: 1px solid var(--border);
+}
+.bottom-nav-btn.active,
+.bottom-nav .nav-item.active {
+  color: var(--accent);
+}
+.bottom-nav-btn.active::after {
+  background: var(--accent);
+}
+.nav-badge, .cart-badge {
+  background: var(--accent) !important;
+  color: #fff !important;
+}

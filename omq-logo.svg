@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 96" role="img" aria-label="OMQ - On Mange Quoi ?">
+  <!-- O: Plate with Fork in Terracotta (#C85A32) -->
+  <g transform="translate(8, 6)">
+    <!-- Outer plate ring -->
+    <circle cx="42" cy="42" r="34" fill="none" stroke="#C85A32" stroke-width="11"/>
+    <!-- Inner plate rim -->
+    <circle cx="42" cy="42" r="19" fill="none" stroke="#C85A32" stroke-width="3.2" opacity="0.55"/>
+    <!-- Fork superimposed on top-left -->
+    <g transform="rotate(-40 42 42)">
+      <path d="M42 -2 L42 32" stroke="#C85A32" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M34 -3 L34 10 C34 15 50 15 50 10 L50 -3" fill="none" stroke="#C85A32" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="39.3" y1="-3" x2="39.3" y2="9" stroke="#C85A32" stroke-width="3" stroke-linecap="round"/>
+      <line x1="44.7" y1="-3" x2="44.7" y2="9" stroke="#C85A32" stroke-width="3" stroke-linecap="round"/>
+      <!-- Clean gap cutout around fork handle inside ring -->
+      <circle cx="42" cy="24" r="3.5" fill="#fffdf9"/>
+    </g>
+  </g>
+
+  <!-- M: Editorial culinary M in Ochre (#E09F3E) -->
+  <path d="M98 82 L98 20 Q98 12 106 16 L138 56 Q140 59 142 56 L174 16 Q182 12 182 20 L182 82"
+        fill="none" stroke="#E09F3E" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Small serif feet on M -->
+  <line x1="90" y1="82" x2="106" y2="82" stroke="#E09F3E" stroke-width="5.5" stroke-linecap="round"/>
+  <line x1="174" y1="82" x2="190" y2="82" stroke="#E09F3E" stroke-width="5.5" stroke-linecap="round"/>
+
+  <!-- Q: Frying pan with handle & rivet in Basil Dark Green (#2C4C3B) -->
+  <g transform="translate(190, 6)">
+    <!-- Pan body -->
+    <circle cx="38" cy="40" r="30" fill="none" stroke="#2C4C3B" stroke-width="11"/>
+    <!-- Inner subtle pan rim -->
+    <circle cx="38" cy="40" r="18" fill="none" stroke="#2C4C3B" stroke-width="2.5" opacity="0.28"/>
+    <!-- Frying pan handle (queue du Q) -->
+    <g transform="rotate(42 38 40)">
+      <rect x="64" y="34" width="30" height="12" rx="6" fill="#2C4C3B"/>
+      <!-- Rivet hole -->
+      <circle cx="86" cy="40" r="2.8" fill="#fffdf9"/>
+    </g>
+  </g>
+</svg>
