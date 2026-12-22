@@ -1823,3 +1823,42 @@ input, select, textarea {
   margin-top: 12px !important;
   margin-bottom: 14px !important;
 }
+
+
+/* Bouton Synchroniser le catalogue en ligne */
+.catalog-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.btn-sync-catalog {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+}
+.btn-sync-catalog:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: #c5d4ca;
+}
+.btn-sync-catalog:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+.btn-sync-catalog.is-syncing .sync-icon {
+  animation: omq-spin 0.9s linear infinite;
+}
+@keyframes omq-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

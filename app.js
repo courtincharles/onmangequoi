@@ -57,6 +57,34 @@ async function refreshAuthUI() {
   if (emailEl) emailEl.textContent = currentUser ? currentUser.email : "";
 }
 
+
+async function syncCatalogOnline(btn) {
+  const targetBtn = btn || document.getElementById("btn-sync-catalog");
+  const labelEl = targetBtn?.querySelector(".sync-label");
+  const origText = labelEl ? labelEl.textContent : "Synchroniser le catalogue en ligne";
+  if (targetBtn) {
+    targetBtn.disabled = true;
+    targetBtn.classList.add("is-syncing");
+    if (labelEl) labelEl.textContent = "Synchronisation...";
+  }
+  try {
+    if (!sb) {
+      if (typeof showToast === "function") showToast("Supabase non configuré.");
+      return;
+    }
+    await syncFromSupabase();
+    if (typeof showToast === "function") showToast("Catalogue synchronisé en ligne.");
+  } catch (_) {
+    if (typeof showToast === "function") showToast("Erreur lors de la synchronisation.");
+  } finally {
+    if (targetBtn) {
+      targetBtn.disabled = false;
+      targetBtn.classList.remove("is-syncing");
+      if (labelEl) labelEl.textContent = origText;
+    }
+  }
+}
+
 async function syncFromSupabase() {
   if (!sb) return;
   try {
@@ -152,7 +180,7 @@ const INGREDIENT_DB = [
   "algues", "nori", "wakamé"
 ].sort((a, b) => a.localeCompare(b, "fr"));
 
-const RECIPE_IDS = ["01","02","03","04","05","06","07","08","09","10","11","12","13","14"];
+const RECIPE_IDS = [];
 
 let activeDiet = "vegetarien";
 let recipeIdToDelete = null;
@@ -2012,6 +2040,7 @@ document.addEventListener("DOMContentLoaded", () => {
     await syncFromSupabase();
   });
 
+  document.getElementById("btn-sync-catalog")?.addEventListener("click", (e) => syncCatalogOnline(e.currentTarget));
   document.getElementById("btn-auth-sync")?.addEventListener("click", async () => {
     await syncFromSupabase();
     modal?.classList.add("hidden");
