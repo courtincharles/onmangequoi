@@ -11,9 +11,43 @@
     <div class="device-frame" aria-label="Aperçu mobile">
       <div class="device-island" aria-hidden="true"></div>
       <div class="device-screen">
+
+      <!-- ÉCRAN D'ACCUEIL : CONNEXION / INSCRIPTION -->
+      <div id="auth-gate" class="auth-gate">
+        <div class="auth-gate-card">
+          <div class="auth-gate-brand">
+            <h1>On Mange Quoi ?</h1>
+            <span class="badge">v10.3</span>
+          </div>
+          <p class="auth-gate-sub">Connectez-vous ou créez un compte pour retrouver vos recettes, exclusions et listes de courses.</p>
+
+          <div class="auth-gate-tabs" role="tablist">
+            <button type="button" class="auth-gate-tab active" data-auth-mode="login">Se connecter</button>
+            <button type="button" class="auth-gate-tab" data-auth-mode="signup">Inscription</button>
+          </div>
+
+          <form id="auth-gate-form" class="form-grid" autocomplete="on">
+            <label>
+              Email
+              <input type="email" id="auth-gate-email" required placeholder="vous@exemple.com" autocomplete="email" />
+            </label>
+            <label>
+              Mot de passe
+              <input type="password" id="auth-gate-password" required minlength="6" placeholder="••••••••" autocomplete="current-password" />
+            </label>
+            <p id="auth-gate-feedback" class="muted-label" style="min-height:1.1em;margin:0;"></p>
+            <button type="submit" id="btn-auth-gate-submit" class="btn primary btn-full">Se connecter</button>
+          </form>
+
+          <button type="button" id="btn-auth-gate-guest" class="auth-gate-skip">
+            Continuer sans compte (mode local)
+          </button>
+        </div>
+      </div>
+
   <header class="topbar">
     <div class="brand">
-      <h1>On Mange Quoi ? <span class="badge">v10.2</span></h1>
+      <h1>On Mange Quoi ? <span class="badge">v10.3</span></h1>
     </div>
     <div class="topbar-actions" aria-label="Raccourcis">
       <button type="button" class="icon-btn" id="btn-header-search" title="Rechercher une recette" aria-label="Rechercher">
@@ -132,7 +166,6 @@
         <button class="diet-btn" data-diet="rapide">Rapide</button>
       </div>
 <div class="collections-bar" id="collections-bar" aria-label="Collections personnalisées"></div>
-      </div>
       <div class="catalog-search-wrap hidden" id="catalog-search-wrap">
         <input type="search" id="catalog-search-input" placeholder="Rechercher une recette ou un ingrédient..." autocomplete="off" />
       </div>

@@ -2017,3 +2017,101 @@ document.addEventListener("DOMContentLoaded", () => {
     modal?.classList.add("hidden");
   });
 });
+
+
+/* --- V10.3: Auth Gate (écran Connexion / Inscription au démarrage) --- */
+(function initAuthGate() {
+  let gateMode = "login";
+  const gate = document.getElementById("auth-gate");
+  const form = document.getElementById("auth-gate-form");
+  const emailInput = document.getElementById("auth-gate-email");
+  const passInput = document.getElementById("auth-gate-password");
+  const feedback = document.getElementById("auth-gate-feedback");
+  const submitBtn = document.getElementById("btn-auth-gate-submit");
+  const guestBtn = document.getElementById("btn-auth-gate-guest");
+  const tabBtns = document.querySelectorAll(".auth-gate-tab");
+
+  if (!gate || !form) return;
+
+  function hideGate() {
+    gate.classList.add("hidden");
+  }
+  function showGate() {
+    gate.classList.remove("hidden");
+  }
+
+  tabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      gateMode = btn.dataset.authMode === "signup" ? "signup" : "login";
+      tabBtns.forEach((b) => b.classList.toggle("active", b === btn));
+      if (submitBtn) {
+        submitBtn.textContent = gateMode === "signup" ? "Créer mon compte" : "Se connecter";
+      }
+      if (passInput) {
+        passInput.autocomplete = gateMode === "signup" ? "new-password" : "current-password";
+      }
+      if (feedback) feedback.textContent = "";
+    });
+  });
+
+  guestBtn?.addEventListener("click", () => {
+    sessionStorage.setItem("omq_guest_mode", "1");
+    hideGate();
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = emailInput?.value.trim() || "";
+    const password = passInput?.value || "";
+    if (!email || !password) return;
+
+    if (typeof sb === "undefined" || !sb) {
+      if (feedback) feedback.textContent = "Connexion cloud indisponible — mode local activé.";
+      setTimeout(() => hideGate(), 600);
+      return;
+    }
+
+    if (submitBtn) submitBtn.disabled = true;
+    if (feedback) feedback.textContent = gateMode === "signup" ? "Création du compte..." : "Connexion...";
+
+    try {
+      const res = gateMode === "signup"
+        ? await sb.auth.signUp({ email, password })
+        : await sb.auth.signInWithPassword({ email, password });
+
+      if (res.error) {
+        if (feedback) feedback.textContent = res.error.message;
+      } else {
+        if (feedback) {
+          feedback.textContent = gateMode === "signup"
+            ? "Compte créé ! Vérifiez votre boîte mail si besoin."
+            : "Connecté !";
+        }
+        if (typeof refreshAuthUI === "function") await refreshAuthUI();
+        setTimeout(() => hideGate(), 400);
+      }
+    } catch (err) {
+      if (feedback) feedback.textContent = err?.message || "Erreur de connexion.";
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+
+  // Check session on startup
+  window.addEventListener("DOMContentLoaded", async () => {
+    if (sessionStorage.getItem("omq_guest_mode") === "1") {
+      hideGate();
+      return;
+    }
+    if (typeof sb !== "undefined" && sb) {
+      try {
+        const { data } = await sb.auth.getSession();
+        if (data?.session?.user) {
+          hideGate();
+          return;
+        }
+      } catch (_) {}
+    }
+    showGate();
+  });
+})();
