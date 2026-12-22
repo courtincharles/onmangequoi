@@ -1435,31 +1435,26 @@ body {
 }
 .omq-logo-card {
   position: relative;
-  background: #fffdf9;
-  border: 1.5px solid #ede2cf;
-  border-radius: 20px;
-  padding: 10px 26px 8px;
-  box-shadow: 0 6px 18px rgba(105, 62, 32, 0.08);
+  background: url("omq-bubble.png") center / 100% 100% no-repeat;
+  border: none;
+  border-radius: 0;
+  padding: 18px 44px 32px;
+  box-shadow: none;
+  filter: drop-shadow(0 6px 14px rgba(105, 62, 32, 0.09));
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 240px;
 }
 .omq-logo-card::after {
-  content: "";
-  position: absolute;
-  bottom: -8px;
-  left: 50%;
-  transform: translateX(-50%) rotate(45deg);
-  width: 14px;
-  height: 14px;
-  background: #fffdf9;
-  border-right: 1.5px solid #ede2cf;
-  border-bottom: 1.5px solid #ede2cf;
+  display: none;
 }
 .omq-logo-img {
-  height: 52px;
+  height: 62px;
   width: auto;
   display: block;
+  position: relative;
+  z-index: 1;
 }
 .auth-gate-logo {
   display: flex;
