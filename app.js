@@ -1814,7 +1814,7 @@ document.addEventListener("error", (e) => {
   const el = e.target;
   if (el && el.tagName === "IMG" && !el.dataset.fallbackApplied) {
     el.dataset.fallbackApplied = "1";
-    el.src = "assets/recipes/01.svg";
+    el.src = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><rect width="240" height="240" rx="28" fill="#efe9df"/><circle cx="120" cy="120" r="56" fill="#dce6dd"/><circle cx="120" cy="120" r="18" fill="#2f5233"/></svg>');
   }
 }, true);
 

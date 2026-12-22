@@ -1,18 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
-  <defs>
-    <linearGradient id="g07" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#e7efe9"/>
-      <stop offset="100%" stop-color="#fffdf9"/>
-    </linearGradient>
-  </defs>
-  <rect width="800" height="500" fill="url(#g07)"/>
-  <circle cx="640" cy="95" r="140" fill="#c3d7cb" opacity="0.45"/>
-  <circle cx="150" cy="430" r="170" fill="#c3d7cb" opacity="0.35"/>
-  <circle cx="400" cy="220" r="126" fill="#fffdf9" stroke="#2b4f3f" stroke-width="3" opacity="0.95"/>
-  <circle cx="400" cy="220" r="96" fill="none" stroke="#c3d7cb" stroke-width="10"/>
-  <path d="M342 220 Q400 165 458 220 Q400 275 342 220 Z" fill="#2b4f3f" opacity="0.14"/>
-  <circle cx="400" cy="220" r="34" fill="#2b4f3f" opacity="0.88"/>
-  <circle cx="388" cy="208" r="9" fill="#fffdf9" opacity="0.55"/>
-  <text x="400" y="395" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="700" fill="#2b4f3f">Salade & wrap</text>
-  <text x="400" y="432" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="15" letter-spacing="2.5" fill="#6b645c">ON MANGE QUOI · PLANCHE 07</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <rect width="240" height="240" rx="28" fill="#efe9df"/>
+  <circle cx="120" cy="120" r="68" fill="#dce6dd"/>
+  <circle cx="120" cy="120" r="44" fill="#2f5233" opacity="0.14"/>
+  <path d="M84 126c10-22 62-22 72 0-8 20-64 20-72 0z" fill="#2f5233"/>
+  <circle cx="120" cy="96" r="10" fill="#c97a3a"/>
 </svg>
