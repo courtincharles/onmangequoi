@@ -2072,3 +2072,53 @@ input, select, textarea {
     border-bottom-right-radius: 38px !important;
   }
 }
+
+
+/* === V10.6 Fix: iPad / Tablet / DevTools bottom-nav button reset === */
+.bottom-nav .bottom-tab,
+.device-screen .bottom-nav .bottom-tab,
+nav.bottom-nav > button.bottom-tab {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--muted) !important;
+  font-family: inherit !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  padding: 5px 4px !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  cursor: pointer !important;
+  position: relative !important;
+  min-width: 0 !important;
+}
+
+.bottom-nav .bottom-tab.active,
+.device-screen .bottom-nav .bottom-tab.active,
+nav.bottom-nav > button.bottom-tab.active {
+  color: var(--accent) !important;
+  font-weight: 700 !important;
+  background: transparent !important;
+}
+
+.bottom-nav .bottom-tab.active::after,
+.device-screen .bottom-nav .bottom-tab.active::after {
+  content: "" !important;
+  width: 5px !important;
+  height: 5px !important;
+  border-radius: 50% !important;
+  background: var(--accent) !important;
+  margin-top: 1px !important;
+}
+
+.bottom-nav .bottom-tab svg {
+  flex-shrink: 0 !important;
+  display: block !important;
+}
