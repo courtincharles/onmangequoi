@@ -1191,3 +1191,100 @@ body {
     z-index: 45;
   }
 }
+
+
+/* --- V10.1 Fixes: Dedicated Collections tab, no clipped buttons, Public/Private badge --- */
+.catalog-actions {
+  flex-wrap: wrap !important;
+  overflow-x: visible !important;
+  gap: 8px;
+}
+
+.form-grid select {
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  background: #fff;
+  color: var(--ink);
+}
+
+.collections-page-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.collection-row-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.collection-row-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+}
+.collection-row-card.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.collection-row-info {
+  flex: 1;
+  min-width: 0;
+}
+.collection-row-info h3 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 1.05rem;
+}
+.collection-row-info p {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.collection-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.visibility-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.visibility-badge.private {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.bottom-nav,
+.device-screen .bottom-nav {
+  grid-template-columns: repeat(5, 1fr) !important;
+}
+.device-screen .bottom-tab {
+  font-size: 0.63rem !important;
+}
+
+
+/* --- V10.2: Auth button state & hidden helper --- */
+.hidden { display: none !important; }
+#btn-header-auth.logged-in {
+  background: var(--accent-soft);
+  color: var(--accent);
+}

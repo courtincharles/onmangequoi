@@ -1,3 +1,82 @@
+// --- V10.2 CONFIGURATION SUPABASE ---
+// Remplacez ces deux valeurs par celles de votre projet Supabase (Settings -> API)
+const SUPABASE_URL = "https://trbgswxptptjexkcjpgl.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_CYvAG2LS7gPb34-0ARoXFg_AX8ln0cl";
+
+const isSupabaseConfigured =
+  Boolean(window.supabase) &&
+  SUPABASE_URL.startsWith("https://") &&
+  !SUPABASE_URL.includes("TON-PROJET") &&
+  !SUPABASE_ANON_KEY.includes("TON-ANON");
+
+const sb = isSupabaseConfigured
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+
+let currentUser = null;
+
+function mapDbRecipeToLocal(row) {
+  return {
+    id: row.id,
+    owner_id: row.owner_id,
+    title: row.title,
+    level: row.level || "Facile",
+    servings: row.servings || "2 personnes",
+    prepTime: row.prep_time || "15 min",
+    restTime: row.rest_time || "0 min",
+    cookTime: row.cook_time || "15 min",
+    totalTime: row.total_time || "30 min",
+    image: row.image_url || "assets/recipes/01.svg",
+    visibility: row.visibility || "public",
+    ingredients: Array.isArray(row.ingredients) ? row.ingredients : [],
+    steps: Array.isArray(row.steps) ? row.steps : [],
+    isRemote: true
+  };
+}
+
+function canEditOrDeleteRecipe(r) {
+  if (!r) return false;
+  if (r.isRemote && r.owner_id) {
+    return Boolean(currentUser && r.owner_id === currentUser.id);
+  }
+  return true;
+}
+
+async function refreshAuthUI() {
+  const authBtn = document.getElementById("btn-header-auth");
+  const outEl = document.getElementById("auth-logged-out");
+  const inEl = document.getElementById("auth-logged-in");
+  const emailEl = document.getElementById("auth-user-email");
+
+  if (authBtn) {
+    authBtn.classList.toggle("logged-in", Boolean(currentUser));
+    authBtn.title = currentUser ? `Connecté : ${currentUser.email}` : "Mon compte";
+  }
+  if (outEl) outEl.classList.toggle("hidden", Boolean(currentUser));
+  if (inEl) inEl.classList.toggle("hidden", !currentUser);
+  if (emailEl) emailEl.textContent = currentUser ? currentUser.email : "";
+}
+
+async function syncFromSupabase() {
+  if (!sb) return;
+  try {
+    const { data: sessionData } = await sb.auth.getSession();
+    currentUser = sessionData?.session?.user || null;
+    await refreshAuthUI();
+
+    const { data, error } = await sb.from("recipes").select("*").order("created_at", { ascending: false });
+    if (error || !Array.isArray(data)) return;
+
+    const remoteRecipes = data.map(mapDbRecipeToLocal).filter(r => isVegetarianRecipe(r));
+    const remoteIds = new Set(remoteRecipes.map(r => r.id));
+    const localOnly = state.recipes.filter(r => !r.isRemote && !remoteIds.has(r.id));
+    state.recipes = [...remoteRecipes, ...localOnly].filter(r => !state.deletedRecipeIds.includes(r.id));
+    saveState();
+    renderAll();
+  } catch (_) {}
+}
+
+
 const DAYS = ["Jour 1", "Jour 2", "Jour 3"];
 const MEALS = ["midi", "soir"];
 const FORBIDDEN_NON_VEG = [
@@ -358,6 +437,8 @@ function switchTab(tabName) {
   document.querySelectorAll(".panel").forEach(p => {
     p.classList.toggle("active", p.id === `tab-${tabName}`);
   });
+  if (tabName === "collections") renderCollectionsPage();
+  if (tabName === "catalog") renderCatalog();
   if (tabName === "shopping") renderShopping();
 }
 
@@ -620,18 +701,19 @@ function renderCatalog() {
         <p class="recipe-meta-line">⏱ ${totalLabel} · ${r.servings || "2 pers."}${excludedFlag ? " · ⚠ Exclu" : ""}</p>
         <div class="recipe-footer-row">
           <span class="protein-pill">💪 ${prot.perServing} g prot. / pers.</span>
-          <div class="card-actions-inline">
+          <span class="visibility-badge${r.visibility === "private" ? " private" : ""}">${r.visibility === "private" ? "🔒 Privée" : "🌍 Publique"}</span>
+          ${canEditOrDeleteRecipe(r) ? `<div class="card-actions-inline">
             <button type="button" class="card-icon-btn recipe-edit-btn" title="Modifier cette recette" aria-label="Modifier ${r.title}">&#9998;</button>
             <button type="button" class="card-icon-btn danger recipe-delete-btn" title="Supprimer cette recette" aria-label="Supprimer ${r.title}">&times;</button>
-          </div>
+          </div>` : `<span class="muted-label" style="font-size:0.72rem;">Lecture seule</span>`}
         </div>
       </div>
     `;
-    card.querySelector(".recipe-edit-btn").addEventListener("click", (e) => {
+    card.querySelector(".recipe-edit-btn")?.addEventListener("click", (e) => {
       e.stopPropagation();
       openEditRecipeModal(r.id);
     });
-    card.querySelector(".recipe-delete-btn").addEventListener("click", (e) => {
+    card.querySelector(".recipe-delete-btn")?.addEventListener("click", (e) => {
       e.stopPropagation();
       openDeleteRecipeModal(r.id);
     });
@@ -1304,6 +1386,7 @@ function setupAddRecipe() {
       totalTime: formatDuration(totalMin),
       image: imageUrl,
       ingredients,
+      visibility: document.getElementById("new-visibility")?.value || "public",
       steps,
       isCustom: true
     };
@@ -1313,6 +1396,26 @@ function setupAddRecipe() {
       return;
     }
 
+    if (sb && currentUser) {
+      try {
+        const { data, error } = await sb.from("recipes").insert({
+          title: newRecipe.title,
+          level: newRecipe.level,
+          servings: newRecipe.servings,
+          prep_time: newRecipe.prepTime,
+          rest_time: newRecipe.restTime,
+          cook_time: newRecipe.cookTime,
+          total_time: newRecipe.totalTime,
+          image_url: newRecipe.image,
+          visibility: newRecipe.visibility,
+          ingredients: newRecipe.ingredients,
+          steps: newRecipe.steps
+        }).select().single();
+        if (!error && data) {
+          Object.assign(newRecipe, mapDbRecipeToLocal(data));
+        }
+      } catch (_) {}
+    }
     state.recipes.push(newRecipe);
     saveState();
     modal.classList.add("hidden");
@@ -1405,6 +1508,7 @@ function renderAll() {
   setupAddRecipe();
   await loadRecipes();
   renderAll();
+  await syncFromSupabase();
 })();
 
 function openDeleteRecipeModal(id) {
@@ -1427,7 +1531,9 @@ function confirmDeleteRecipe() {
   if (!recipeIdToDelete) return;
   const id = recipeIdToDelete;
   const target = state.recipes.find(r => r.id === id);
-  if (target && !target.isCustom && !state.deletedRecipeIds.includes(id)) {
+  if (sb && currentUser && target && target.isRemote && target.owner_id === currentUser.id) {
+    sb.from("recipes").delete().eq("id", id).then(() => {});
+  } else if (target && !target.isCustom && !state.deletedRecipeIds.includes(id)) {
     state.deletedRecipeIds.push(id);
   }
   state.recipes = state.recipes.filter(r => r.id !== id);
@@ -1531,6 +1637,8 @@ function openEditRecipeModal(id) {
   document.getElementById("edit-ingredients").value = (r.ingredients || [])
     .map(i => `${i.qty || ""} | ${i.unit || ""} | ${i.name || ""}`.trim()).join("\n");
   document.getElementById("edit-steps").value = (r.steps || []).join("\n");
+  const visEl = document.getElementById("edit-visibility");
+  if (visEl) visEl.value = r.visibility || "public";
 
   const fileInput = document.getElementById("edit-image-file");
   if (fileInput) fileInput.value = "";
@@ -1664,6 +1772,7 @@ function setupEditRecipe() {
       cookTime: formatDuration(cookMin),
       totalTime: formatDuration(totalMin),
       image: imageUrl,
+      visibility: document.getElementById("edit-visibility")?.value || "public",
       ingredients,
       steps
     };
@@ -1674,7 +1783,21 @@ function setupEditRecipe() {
     }
 
     state.recipes[idx] = updated;
-    if (!updated.isCustom) {
+    if (sb && currentUser && updated.isRemote && updated.owner_id === currentUser.id) {
+      sb.from("recipes").update({
+        title: updated.title,
+        level: updated.level,
+        servings: updated.servings,
+        prep_time: updated.prepTime,
+        rest_time: updated.restTime,
+        cook_time: updated.cookTime,
+        total_time: updated.totalTime,
+        image_url: updated.image,
+        visibility: updated.visibility,
+        ingredients: updated.ingredients,
+        steps: updated.steps
+      }).eq("id", updated.id).then(() => {});
+    } else if (!updated.isCustom) {
       state.editedRecipes[id] = updated;
     }
     saveState();
@@ -1718,8 +1841,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (colBtn) {
     colBtn.addEventListener("click", () => {
-      switchTab("catalog");
-      document.getElementById("collections-bar")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      switchTab("collections");
     });
   }
 });
@@ -1752,5 +1874,146 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   document.getElementById("btn-quick-other")?.addEventListener("click", () => {
     document.getElementById("exclude-input")?.focus();
+  });
+});
+
+
+function renderCollectionsPage() {
+  const listEl = document.getElementById("collections-page-list");
+  if (!listEl) return;
+  listEl.innerHTML = "";
+
+  const allCard = document.createElement("div");
+  allCard.className = `collection-row-card${state.activeCollectionId === "all" ? " active" : ""}`;
+  allCard.innerHTML = `
+    <div class="collection-row-info">
+      <h3>Toutes les recettes</h3>
+      <p>${state.recipes.length} recette${state.recipes.length > 1 ? "s" : ""} dans le catalogue</p>
+    </div>
+    <span class="btn btn-compact">Ouvrir</span>
+  `;
+  allCard.addEventListener("click", () => {
+    state.activeCollectionId = "all";
+    saveState();
+    switchTab("catalog");
+  });
+  listEl.appendChild(allCard);
+
+  for (const col of state.collections) {
+    const count = (col.recipeIds || []).filter(id => state.recipes.some(r => r.id === id)).length;
+    const card = document.createElement("div");
+    card.className = `collection-row-card${state.activeCollectionId === col.id ? " active" : ""}`;
+    card.innerHTML = `
+      <div class="collection-row-info">
+        <h3>${col.name}</h3>
+        <p>${count} recette${count > 1 ? "s" : ""}</p>
+      </div>
+      <div class="collection-row-actions">
+        <button type="button" class="btn btn-compact btn-rename">✎</button>
+        <button type="button" class="btn btn-compact btn-delete">×</button>
+      </div>
+    `;
+    card.addEventListener("click", () => {
+      state.activeCollectionId = col.id;
+      saveState();
+      switchTab("catalog");
+    });
+    card.querySelector(".btn-rename").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const nextName = prompt("Nouveau nom de la collection :", col.name);
+      if (nextName && nextName.trim()) {
+        col.name = nextName.trim();
+        saveState();
+        renderCollectionsPage();
+      }
+    });
+    card.querySelector(".btn-delete").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!confirm(`Supprimer la collection « ${col.name} » ? (Les recettes restent dans le catalogue)`)) return;
+      state.collections = state.collections.filter(c => c.id !== col.id);
+      if (state.activeCollectionId === col.id) state.activeCollectionId = "all";
+      saveState();
+      renderCollectionsPage();
+    });
+    listEl.appendChild(card);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("btn-create-collection-page")?.addEventListener("click", () => {
+    const name = prompt("Nom de la nouvelle collection :");
+    if (!name || !name.trim()) return;
+    const col = { id: "col-" + Date.now(), name: name.trim(), recipeIds: [] };
+    state.collections.push(col);
+    state.activeCollectionId = col.id;
+    saveState();
+    renderCollectionsPage();
+  });
+});
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  const modal = document.getElementById("auth-modal");
+  const form = document.getElementById("auth-form");
+  const feedback = document.getElementById("auth-feedback");
+  const setFeedback = (msg, isErr = false) => {
+    if (!feedback) return;
+    feedback.textContent = msg;
+    feedback.style.color = isErr ? "#b91c1c" : "#2c4c3b";
+  };
+
+  document.getElementById("btn-header-auth")?.addEventListener("click", () => {
+    refreshAuthUI();
+    if (!sb) setFeedback("Configurez SUPABASE_URL et SUPABASE_ANON_KEY dans app.js.", true);
+    else setFeedback("");
+    modal?.classList.remove("hidden");
+  });
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!sb) { setFeedback("Supabase non configuré dans app.js.", true); return; }
+    const email = document.getElementById("auth-email").value.trim();
+    const password = document.getElementById("auth-password").value;
+    setFeedback("Connexion...");
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) { setFeedback(error.message, true); return; }
+    currentUser = data.user;
+    setFeedback("Connecté !");
+    await syncFromSupabase();
+    modal?.classList.add("hidden");
+  });
+
+  document.getElementById("btn-auth-signup")?.addEventListener("click", async () => {
+    if (!sb) { setFeedback("Supabase non configuré dans app.js.", true); return; }
+    const email = document.getElementById("auth-email").value.trim();
+    const password = document.getElementById("auth-password").value;
+    if (!email || password.length < 6) {
+      setFeedback("Renseignez un email valide et un mot de passe (6 car. min).", true);
+      return;
+    }
+    setFeedback("Création du compte...");
+    const { data, error } = await sb.auth.signUp({ email, password });
+    if (error) { setFeedback(error.message, true); return; }
+    if (data?.user && data?.session) {
+      currentUser = data.user;
+      setFeedback("Compte créé et connecté !");
+      await syncFromSupabase();
+      modal?.classList.add("hidden");
+    } else {
+      setFeedback("Compte créé ! Vérifiez votre email pour confirmer.");
+    }
+  });
+
+  document.getElementById("btn-auth-logout")?.addEventListener("click", async () => {
+    if (sb) await sb.auth.signOut();
+    currentUser = null;
+    await refreshAuthUI();
+    modal?.classList.add("hidden");
+    await syncFromSupabase();
+  });
+
+  document.getElementById("btn-auth-sync")?.addEventListener("click", async () => {
+    await syncFromSupabase();
+    modal?.classList.add("hidden");
   });
 });

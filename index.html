@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>On Mange Quoi ? — V10.0</title>
+  <title>On Mange Quoi ? — V10.2</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="desktop-phone-mode">
@@ -13,7 +13,7 @@
       <div class="device-screen">
   <header class="topbar">
     <div class="brand">
-      <h1>On Mange Quoi ? <span class="badge">v10.0</span></h1>
+      <h1>On Mange Quoi ? <span class="badge">v10.2</span></h1>
     </div>
     <div class="topbar-actions" aria-label="Raccourcis">
       <button type="button" class="icon-btn" id="btn-header-search" title="Rechercher une recette" aria-label="Rechercher">
@@ -22,11 +22,15 @@
       <button type="button" class="icon-btn" id="btn-header-collections" title="Voir mes collections" aria-label="Collections">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
       </button>
+      <button type="button" class="icon-btn" id="btn-header-auth" title="Mon compte" aria-label="Compte">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      </button>
     </div>
     <nav class="tabs" role="tablist">
       <button class="tab active" data-tab="exclusions" role="tab">Accueil &amp; Exclusions</button>
       <button class="tab" data-tab="week" role="tab">Mes repas (3 jours)</button>
       <button class="tab" data-tab="catalog" role="tab">Catalogue</button>
+      <button class="tab" data-tab="collections" role="tab">Collections</button>
       <button class="tab" data-tab="shopping" role="tab">Courses</button>
     </nav>
   </header>
@@ -127,9 +131,7 @@
         <button class="diet-btn" data-diet="sans-gluten">Sans gluten</button>
         <button class="diet-btn" data-diet="rapide">Rapide</button>
       </div>
-      <div class="collections-section">
-        <div class="section-label">Mes Collections</div>
-        <div class="collections-bar" id="collections-bar" aria-label="Collections personnalisées"></div>
+<div class="collections-bar" id="collections-bar" aria-label="Collections personnalisées"></div>
       </div>
       <div class="catalog-search-wrap hidden" id="catalog-search-wrap">
         <input type="search" id="catalog-search-input" placeholder="Rechercher une recette ou un ingrédient..." autocomplete="off" />
@@ -142,20 +144,29 @@
         <div class="actions catalog-actions">
           <button id="btn-open-add-recipe" class="btn primary btn-compact">+ Ajouter</button>
           <button id="btn-toggle-select" class="btn btn-compact btn-soft" type="button">Sélectionner</button>
-          <button id="btn-import-json-trigger" class="btn btn-compact btn-soft" type="button">Importer .json</button>
-          <button id="btn-share-collection" class="btn btn-compact btn-soft" type="button">Partager</button>
-          <input type="file" id="import-json-file" accept=".json,application/json" style="display:none;" />
-        </div>
+</div>
       </div>
       <div id="selection-bar" class="selection-bar hidden">
         <span id="selection-count">0 sélectionnée</span>
         <div class="actions">
           <button id="btn-bulk-assign" class="btn" type="button">Ranger dans une collection</button>
-          <button id="btn-bulk-share" class="btn primary" type="button">Partager la sélection</button>
-          <button id="btn-bulk-cancel" class="btn" type="button">Annuler</button>
+<button id="btn-bulk-cancel" class="btn" type="button">Annuler</button>
         </div>
       </div>
       <div id="catalog-grid" class="catalog-grid"></div>
+    </section>
+
+
+    <!-- ONGLET MES COLLECTIONS -->
+    <section id="tab-collections" class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Mes Collections</h2>
+          <p class="muted-label">Organisez vos recettes dans des listes personnalisées.</p>
+        </div>
+        <button id="btn-create-collection-page" class="btn primary" type="button">+ Nouvelle collection</button>
+      </div>
+      <div id="collections-page-list" class="collections-page-grid"></div>
     </section>
 
     <!-- ONGLET COURSES -->
@@ -230,6 +241,12 @@
         </label>
         <label>Préparation (1 étape par ligne)
           <textarea id="new-steps" rows="5" required placeholder="Laver et couper les blettes.&#10;Disposer dans un plat avec le fromage.&#10;Enfourner 20 min à 190 °C."></textarea>
+        </label>
+        <label>Visibilité de la recette
+          <select id="new-visibility">
+            <option value="public">🌍 Publique (catalogue commun)</option>
+            <option value="private">🔒 Privée (visible uniquement par moi)</option>
+          </select>
         </label>
         <div class="form-actions">
           <button type="submit" class="btn primary">Enregistrer</button>
@@ -318,6 +335,12 @@
         <label>Préparation (1 étape par ligne)
           <textarea id="edit-steps" rows="5" required></textarea>
         </label>
+        <label>Visibilité de la recette
+          <select id="edit-visibility">
+            <option value="public">🌍 Publique (catalogue commun)</option>
+            <option value="private">🔒 Privée (visible uniquement par moi)</option>
+          </select>
+        </label>
         <div class="form-actions">
           <button type="button" class="btn" data-close="edit-recipe-modal">Annuler</button>
           <button type="submit" class="btn primary">Enregistrer les modifications</button>
@@ -344,55 +367,44 @@
       </div>
     </div>
   </div>
-
-  <!-- MODALE PARTAGE RECETTES / COLLECTION -->
-  <div id="share-modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-backdrop" data-close="share-modal"></div>
-    <div class="modal-card" style="max-width:540px;">
-      <button class="modal-close" data-close="share-modal" aria-label="Fermer">✕</button>
-      <h3>Partager des recettes</h3>
-      <p id="share-summary" class="muted-label"></p>
-      <div class="form-grid" style="margin-top:12px;">
-        <label>Nom de collection proposé à l'import
-          <input type="text" id="share-col-name" placeholder="Ex. Océane" />
-        </label>
-        <div id="share-size-warning" class="share-warning hidden"></div>
-        <label>Lien d'import direct (sans serveur)
-          <textarea id="share-link-box" rows="3" readonly></textarea>
-        </label>
-        <div class="actions share-actions">
-          <button type="button" id="btn-share-json" class="btn primary">Envoyer / Télécharger .json</button>
-          <button type="button" id="btn-share-native" class="btn">Partager (téléphone)</button>
-          <button type="button" id="btn-share-copy-link" class="btn">Copier le lien</button>
-          <button type="button" id="btn-share-wa" class="btn">WhatsApp</button>
-          <button type="button" id="btn-share-sms" class="btn">SMS</button>
-          <button type="button" id="btn-share-mail" class="btn">Mail</button>
-        </div>
-        <p class="muted-label" style="margin-top:6px;">Astuce : les photos recadrées locales ne sont pas glissées dans le lien pour éviter de le casser ; la personne pourra ajouter/recadrer la sienne en éditant la recette.</p>
-      </div>
-    </div>
+</div>
   </div>
 
-  <!-- MODALE IMPORT RECETTES REÇUES -->
-  <div id="import-modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-backdrop" data-close="import-modal"></div>
-    <div class="modal-card" style="max-width:520px;">
-      <button class="modal-close" data-close="import-modal" aria-label="Fermer">✕</button>
-      <h3>Importer des recettes partagées</h3>
-      <p id="import-summary" class="muted-label"></p>
-      <div id="import-preview-list" class="import-preview-list"></div>
-      <div class="form-grid" style="margin-top:12px;">
-        <label>Importer dans la collection
-          <input type="text" id="import-col-name" placeholder="Ex. Océane" />
-        </label>
-        <div class="form-actions">
-          <button type="button" id="btn-import-cancel" class="btn">Annuler</button>
-          <button type="button" id="btn-import-confirm" class="btn primary">Importer dans mes collections</button>
+
+
+  <!-- MODALE COMPTE / CONNEXION SUPABASE -->
+  <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-backdrop" data-close="auth-modal"></div>
+    <div class="modal-card delete-modal-card" style="text-align:left;max-width:400px;">
+      <button class="modal-close" data-close="auth-modal" aria-label="Fermer">✕</button>
+      <h3 id="auth-modal-title">Mon compte</h3>
+      <div id="auth-logged-out">
+        <p class="muted-label" style="margin-bottom:12px;">Connectez-vous pour synchroniser vos recettes et gérer votre visibilité Publique / Privée.</p>
+        <form id="auth-form" class="form-grid">
+          <label>Email
+            <input type="email" id="auth-email" required placeholder="vous@exemple.com" autocomplete="email" />
+          </label>
+          <label>Mot de passe
+            <input type="password" id="auth-password" required minlength="6" placeholder="••••••••" autocomplete="current-password" />
+          </label>
+          <p id="auth-feedback" class="muted-label" style="min-height:1.1em;margin:0;"></p>
+          <div class="form-actions" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <button type="button" id="btn-auth-signup" class="btn">Créer un compte</button>
+            <button type="submit" id="btn-auth-login" class="btn primary">Se connecter</button>
+          </div>
+        </form>
+      </div>
+      <div id="auth-logged-in" class="hidden">
+        <p style="margin:0 0 8px;">Connecté en tant que :</p>
+        <p><strong id="auth-user-email"></strong></p>
+        <p class="muted-label" style="margin-bottom:14px;">Vos recettes privées ne sont visibles que par vous (protégées par Supabase RLS).</p>
+        <div class="form-actions" style="justify-content:space-between;">
+          <button type="button" id="btn-auth-sync" class="btn">↻ Synchroniser</button>
+          <button type="button" id="btn-auth-logout" class="btn btn-danger">Se déconnecter</button>
         </div>
       </div>
     </div>
   </div>
-
 
   <nav class="bottom-nav" id="bottom-nav" aria-label="Navigation rapide">
     <button class="bottom-tab active" data-tab="exclusions" type="button">
@@ -407,6 +419,10 @@
       <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
       <span>Catalogue</span>
     </button>
+    <button class="bottom-tab" data-tab="collections" type="button">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      <span>Collections</span>
+    </button>
     <button class="bottom-tab" data-tab="shopping" type="button">
       <span class="nav-icon-wrap">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
@@ -420,6 +436,7 @@
       <div class="device-home-bar" aria-hidden="true"></div>
     </div><!-- /.device-frame -->
   </div><!-- /.device-shell-outer -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
 </body>
 </html>
