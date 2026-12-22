@@ -1567,3 +1567,130 @@ button[type="submit"].primary:hover {
   background: var(--accent) !important;
   color: #fff !important;
 }
+
+
+/* ===== EXACT MOCKUP OVERRIDES (OPTION 2 — QUEUE MANCHE DE POÊLE) ===== */
+.omq-logo-card {
+  background: #fdfcf7 !important;
+  border-radius: 22px !important;
+  padding: 6px 14px !important;
+  box-shadow: 0 6px 20px rgba(45, 74, 58, 0.08) !important;
+  position: relative;
+}
+.omq-logo-img {
+  display: block;
+  width: 210px !important;
+  max-width: 100%;
+  height: auto !important;
+  object-fit: contain;
+  border-radius: 12px;
+}
+.omq-logo-img-sm {
+  display: block;
+  width: 150px !important;
+  max-width: 100%;
+  height: auto !important;
+  object-fit: contain;
+  border-radius: 10px;
+  margin: 0 auto;
+}
+
+/* Keep topbar on a single crisp horizontal line */
+.topbar {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  padding: 10px 14px !important;
+}
+.topbar .brand {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.brand-tricolor {
+  font-size: 1.32rem !important;
+  line-height: 1.15 !important;
+  white-space: nowrap !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  margin: 0 !important;
+}
+.topbar-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  flex-shrink: 0 !important;
+}
+.topbar-actions .icon-btn {
+  width: 34px !important;
+  height: 34px !important;
+  padding: 0 !important;
+}
+
+/* Dark forest green "+ Ajouter à la base" button matching the mockup */
+#btn-add-ingredient-db {
+  background: #2d4a3a !important;
+  border-color: #2d4a3a !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+}
+#btn-add-ingredient-db:hover {
+  background: #233a2d !important;
+}
+#btn-add-exclusion {
+  border-radius: 999px !important;
+}
+
+/* Warm soft pill chips with icons */
+.quick-exclusions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+.quick-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  background: #f5efe4 !important;
+  border: 1px solid #e5dac8 !important;
+  color: #2c2621 !important;
+  border-radius: 999px !important;
+  padding: 7px 12px !important;
+  font-size: 0.86rem !important;
+  font-weight: 500 !important;
+}
+.quick-chip-add {
+  background: #ffffff !important;
+  border: 1px dashed #c8bcae !important;
+}
+
+/* 4 diet pills fitting cleanly on one row */
+#home-diet-bar {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  overflow: visible !important;
+}
+#home-diet-bar .diet-btn {
+  padding: 8px 4px !important;
+  font-size: 0.78rem !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  border-radius: 999px !important;
+}
+#home-diet-bar .diet-btn.active {
+  background: #2d4a3a !important;
+  border-color: #2d4a3a !important;
+  color: #ffffff !important;
+}
+
+/* Main CTA terracotta pill */
+#btn-validate-home {
+  background: #c85a32 !important;
+  border-color: #c85a32 !important;
+  border-radius: 999px !important;
+  margin-top: 12px !important;
+}
