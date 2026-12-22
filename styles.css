@@ -1101,3 +1101,39 @@ body {
     pointer-events: none;
   }
 }
+
+
+/* --- V9.9 Fix: Clip rounded screen corners cleanly & hide scrollbar --- */
+@media (min-width: 681px) {
+  .device-frame {
+    isolation: isolate;
+  }
+
+  .device-screen {
+    border-radius: 38px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    clip-path: inset(0 round 38px);
+    -webkit-mask-image: -webkit-radial-gradient(white, black);
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .device-screen::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .device-screen .topbar {
+    border-top-left-radius: 38px;
+    border-top-right-radius: 38px;
+    overflow: hidden;
+  }
+
+  .device-screen .bottom-nav {
+    border-bottom-left-radius: 38px;
+    border-bottom-right-radius: 38px;
+    overflow: hidden;
+  }
+}
