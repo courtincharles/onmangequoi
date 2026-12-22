@@ -573,7 +573,7 @@ body {
 
 /* Modales */
 .modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
-.modal.hidden { display: none; }
+.modal.hidden { display: none !important; pointer-events: none !important; }
 .modal-backdrop { position: fixed; inset: 0; background: rgba(20, 18, 15, 0.54); backdrop-filter: blur(3px); }
 .modal-card {
   position: relative;
@@ -1302,6 +1302,7 @@ body {
 }
 .auth-gate.hidden {
   display: none !important;
+  pointer-events: none !important;
 }
 .device-screen .auth-gate {
   position: absolute;
