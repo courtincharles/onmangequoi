@@ -2124,3 +2124,47 @@ document.addEventListener("DOMContentLoaded", () => {
     showGate();
   });
 })();
+
+
+// === Anti-zoom lock (except crop canvas) ===
+(function lockAppZoom() {
+  if (typeof window === "undefined" || window.__omqZoomLocked) return;
+  window.__omqZoomLocked = true;
+
+  const isCropTarget = (target) =>
+    target && typeof target.closest === "function" && !!target.closest("#edit-crop-canvas");
+
+  document.addEventListener("dblclick", (e) => {
+    if (isCropTarget(e.target)) return;
+    e.preventDefault();
+  }, { passive: false });
+
+  let lastTouchEnd = 0;
+  document.addEventListener("touchend", (e) => {
+    if (isCropTarget(e.target)) return;
+    const now = Date.now();
+    if (now - lastTouchEnd <= 300) {
+      e.preventDefault();
+    }
+    lastTouchEnd = now;
+  }, { passive: false });
+
+  document.addEventListener("touchmove", (e) => {
+    if (isCropTarget(e.target)) return;
+    if (e.touches && e.touches.length > 1) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  window.addEventListener("wheel", (e) => {
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  ["gesturestart", "gesturechange", "gestureend"].forEach((evt) => {
+    document.addEventListener(evt, (e) => {
+      e.preventDefault();
+    }, { passive: false });
+  });
+})();
