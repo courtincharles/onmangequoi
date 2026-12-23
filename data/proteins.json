@@ -1,0 +1,825 @@
+[
+  {
+    "name": "Artichauts crus",
+    "category": "",
+    "protein_per_100g": 2.5,
+    "protein_per_portion": 1.8,
+    "portion_desc": "plat d’accompagnement",
+    "portion_g": 70.0,
+    "aliases": [
+      "artichaut",
+      "artichauts"
+    ]
+  },
+  {
+    "name": "Avocat",
+    "category": "",
+    "protein_per_100g": 2.2,
+    "protein_per_portion": 2.2,
+    "portion_desc": "morceau",
+    "portion_g": 100.0,
+    "aliases": [
+      "avocat",
+      "avocats"
+    ]
+  },
+  {
+    "name": "Brocoli bouilli",
+    "category": "",
+    "protein_per_100g": 3.4,
+    "protein_per_portion": 6.7,
+    "portion_desc": "4 cuillères de service",
+    "portion_g": 200.0,
+    "aliases": [
+      "brocoli",
+      "brocolis"
+    ]
+  },
+  {
+    "name": "Carottes bouillies",
+    "category": "",
+    "protein_per_100g": 0.7,
+    "protein_per_portion": 1.4,
+    "portion_desc": "4 cuillères de service",
+    "portion_g": 200.0,
+    "aliases": [
+      "carotte cuite",
+      "carottes cuites"
+    ]
+  },
+  {
+    "name": "Carottes crues",
+    "category": "",
+    "protein_per_100g": 0.9,
+    "protein_per_portion": 0.6,
+    "portion_desc": "plat d’accompagnement",
+    "portion_g": 70.0,
+    "aliases": [
+      "carotte",
+      "carottes"
+    ]
+  },
+  {
+    "name": "Chou-fleur bouilli",
+    "category": "",
+    "protein_per_100g": 2.5,
+    "protein_per_portion": 4.9,
+    "portion_desc": "4 cuillères de service",
+    "portion_g": 200.0,
+    "aliases": [
+      "chou-fleur",
+      "chou fleur"
+    ]
+  },
+  {
+    "name": "Haricots verts bouillis",
+    "category": "",
+    "protein_per_100g": 2.0,
+    "protein_per_portion": 4.0,
+    "portion_desc": "4 cuillères de service",
+    "portion_g": 200.0,
+    "aliases": [
+      "haricot vert",
+      "haricots verts"
+    ]
+  },
+  {
+    "name": "Petits pois bouillis",
+    "category": "",
+    "protein_per_100g": 6.4,
+    "protein_per_portion": 12.9,
+    "portion_desc": "4 cuillères de service",
+    "portion_g": 200.0,
+    "aliases": [
+      "petit pois",
+      "petits pois"
+    ]
+  },
+  {
+    "name": "Laitue",
+    "category": "",
+    "protein_per_100g": 1.3,
+    "protein_per_portion": 0.5,
+    "portion_desc": "plat d’accompagnement",
+    "portion_g": 35.0,
+    "aliases": [
+      "laitue",
+      "salade"
+    ]
+  },
+  {
+    "name": "Champignons cuits",
+    "category": "",
+    "protein_per_100g": 4.4,
+    "protein_per_portion": 8.8,
+    "portion_desc": "4 cuillères de service",
+    "portion_g": 200.0,
+    "aliases": [
+      "champignon",
+      "champignons",
+      "champignons de paris",
+      "cepes",
+      "chanterelles"
+    ]
+  },
+  {
+    "name": "Oignon cru",
+    "category": "",
+    "protein_per_100g": 1.2,
+    "protein_per_portion": 0.8,
+    "portion_desc": "plat d’accompagnement",
+    "portion_g": 70.0,
+    "aliases": [
+      "oignon",
+      "oignons",
+      "oignon rouge",
+      "oignon nouveau"
+    ]
+  },
+  {
+    "name": "Pommes de terre bouillies",
+    "category": "",
+    "protein_per_100g": 1.9,
+    "protein_per_portion": 3.9,
+    "portion_desc": "4 cuillères de service",
+    "portion_g": 200.0,
+    "aliases": [
+      "pomme de terre",
+      "pommes de terre",
+      "patate",
+      "patates"
+    ]
+  },
+  {
+    "name": "Chou rouge bouilli",
+    "category": "",
+    "protein_per_100g": 1.4,
+    "protein_per_portion": 2.8,
+    "portion_desc": "4 cuillères de service",
+    "portion_g": 200.0,
+    "aliases": [
+      "chou rouge"
+    ]
+  },
+  {
+    "name": "Épinards crus",
+    "category": "",
+    "protein_per_100g": 2.8,
+    "protein_per_portion": 1.0,
+    "portion_desc": "plat d’accompagnement",
+    "portion_g": 35.0,
+    "aliases": [
+      "epinard",
+      "epinards"
+    ]
+  },
+  {
+    "name": "Piment doux cru",
+    "category": "",
+    "protein_per_100g": 1.0,
+    "protein_per_portion": 0.7,
+    "portion_desc": "plat d’accompagnement",
+    "portion_g": 70.0,
+    "aliases": [
+      "poivron",
+      "poivrons",
+      "poivron rouge",
+      "poivron jaune",
+      "poivron vert",
+      "piment doux"
+    ]
+  },
+  {
+    "name": "Tomates bouillies",
+    "category": "",
+    "protein_per_100g": 0.9,
+    "protein_per_portion": 1.8,
+    "portion_desc": "4 cuillères de service",
+    "portion_g": 200.0,
+    "aliases": [
+      "tomate cuite",
+      "tomates cuites",
+      "coulis de tomate",
+      "sauce tomate",
+      "tomate pelee"
+    ]
+  },
+  {
+    "name": "Tomates crues",
+    "category": "",
+    "protein_per_100g": 0.8,
+    "protein_per_portion": 0.6,
+    "portion_desc": "plat d’accompagnement",
+    "portion_g": 70.0,
+    "aliases": [
+      "tomate",
+      "tomates",
+      "tomate cerise"
+    ]
+  },
+  {
+    "name": "Courgettes bouillies",
+    "category": "",
+    "protein_per_100g": 1.3,
+    "protein_per_portion": 2.6,
+    "portion_desc": "4 cuillères de service",
+    "portion_g": 200.0,
+    "aliases": [
+      "courgette",
+      "courgettes"
+    ]
+  },
+  {
+    "name": "Pomme",
+    "category": "",
+    "protein_per_100g": 0.3,
+    "protein_per_portion": 0.3,
+    "portion_desc": "morceau",
+    "portion_g": 100.0,
+    "aliases": [
+      "pomme",
+      "pommes"
+    ]
+  },
+  {
+    "name": "Banane",
+    "category": "",
+    "protein_per_100g": 1.1,
+    "protein_per_portion": 1.1,
+    "portion_desc": "morceau",
+    "portion_g": 100.0,
+    "aliases": [
+      "banane",
+      "bananes"
+    ]
+  },
+  {
+    "name": "Raisins",
+    "category": "",
+    "protein_per_100g": 0.6,
+    "protein_per_portion": 0.5,
+    "portion_desc": "poignée",
+    "portion_g": 75.0,
+    "aliases": [
+      "raisin",
+      "raisins"
+    ]
+  },
+  {
+    "name": "Citron",
+    "category": "",
+    "protein_per_100g": 0.7,
+    "protein_per_portion": 0.7,
+    "portion_desc": "morceau",
+    "portion_g": 100.0,
+    "aliases": [
+      "citron",
+      "citrons"
+    ]
+  },
+  {
+    "name": "Melon miel",
+    "category": "",
+    "protein_per_100g": 0.6,
+    "protein_per_portion": 0.6,
+    "portion_desc": "morceau",
+    "portion_g": 100.0,
+    "aliases": [
+      "melon"
+    ]
+  },
+  {
+    "name": "Orange",
+    "category": "",
+    "protein_per_100g": 0.9,
+    "protein_per_portion": 0.9,
+    "portion_desc": "morceau",
+    "portion_g": 100.0,
+    "aliases": [
+      "orange",
+      "oranges"
+    ]
+  },
+  {
+    "name": "Pêche",
+    "category": "",
+    "protein_per_100g": 0.9,
+    "protein_per_portion": 0.9,
+    "portion_desc": "morceau",
+    "portion_g": 100.0,
+    "aliases": [
+      "peche",
+      "peches"
+    ]
+  },
+  {
+    "name": "Poire",
+    "category": "",
+    "protein_per_100g": 0.3,
+    "protein_per_portion": 0.3,
+    "portion_desc": "morceau",
+    "portion_g": 100.0,
+    "aliases": [
+      "poire",
+      "poires"
+    ]
+  },
+  {
+    "name": "Prune",
+    "category": "",
+    "protein_per_100g": 0.7,
+    "protein_per_portion": 0.7,
+    "portion_desc": "morceau",
+    "portion_g": 100.0,
+    "aliases": [
+      "prune",
+      "prunes"
+    ]
+  },
+  {
+    "name": "Fraise",
+    "category": "",
+    "protein_per_100g": 0.7,
+    "protein_per_portion": 0.5,
+    "portion_desc": "poignée",
+    "portion_g": 75.0,
+    "aliases": [
+      "fraise",
+      "fraises"
+    ]
+  },
+  {
+    "name": "Houmous",
+    "category": "",
+    "protein_per_100g": 7.0,
+    "protein_per_portion": 1.1,
+    "portion_desc": "1 cuillère à soupe",
+    "portion_g": 15.0,
+    "aliases": [
+      "houmous",
+      "hummus"
+    ]
+  },
+  {
+    "name": "Lentilles (vertes/brunes), bouillies",
+    "category": "",
+    "protein_per_100g": 8.4,
+    "protein_per_portion": 20.1,
+    "portion_desc": "4 cuillères de service",
+    "portion_g": 240.0,
+    "aliases": [
+      "lentille",
+      "lentilles",
+      "lentilles vertes",
+      "lentilles blondes",
+      "lentilles corail"
+    ]
+  },
+  {
+    "name": "Graines de soja bouillies",
+    "category": "",
+    "protein_per_100g": 16.8,
+    "protein_per_portion": 40.4,
+    "portion_desc": "4 cuillères de service",
+    "portion_g": 240.0,
+    "aliases": [
+      "soja",
+      "edamame",
+      "graines de soja"
+    ]
+  },
+  {
+    "name": "Tempeh",
+    "category": "",
+    "protein_per_100g": 16.5,
+    "protein_per_portion": 12.3,
+    "portion_desc": "tranche",
+    "portion_g": 75.0,
+    "aliases": [
+      "tempeh"
+    ]
+  },
+  {
+    "name": "Tofu / Tahoe / caillé de soja",
+    "category": "",
+    "protein_per_100g": 10.7,
+    "protein_per_portion": 8.0,
+    "portion_desc": "tranche",
+    "portion_g": 75.0,
+    "aliases": [
+      "tofu",
+      "tofu fume",
+      "tofu soyeux"
+    ]
+  },
+  {
+    "name": "Burger végétarien (moyen)",
+    "category": "",
+    "protein_per_100g": 16.4,
+    "protein_per_portion": 16.4,
+    "portion_desc": "morceau",
+    "portion_g": 100.0,
+    "aliases": [
+      "burger vegetarien",
+      "steak vegetarien"
+    ]
+  },
+  {
+    "name": "Noix de cajou grillées à sec",
+    "category": "",
+    "protein_per_100g": 17.9,
+    "protein_per_portion": 4.5,
+    "portion_desc": "Poignée",
+    "portion_g": 25.0,
+    "aliases": [
+      "noix de cajou",
+      "cajou"
+    ]
+  },
+  {
+    "name": "Cacahuètes",
+    "category": "",
+    "protein_per_100g": 25.5,
+    "protein_per_portion": 6.4,
+    "portion_desc": "Poignée",
+    "portion_g": 25.0,
+    "aliases": [
+      "cacahuete",
+      "cacahuetes",
+      "arachide",
+      "arachides"
+    ]
+  },
+  {
+    "name": "Pistaches grillées à sec",
+    "category": "",
+    "protein_per_100g": 21.0,
+    "protein_per_portion": 5.3,
+    "portion_desc": "Poignée",
+    "portion_g": 25.0,
+    "aliases": [
+      "pistache",
+      "pistaches"
+    ]
+  },
+  {
+    "name": "Noix séchées",
+    "category": "",
+    "protein_per_100g": 15.0,
+    "protein_per_portion": 3.8,
+    "portion_desc": "Poignée",
+    "portion_g": 25.0,
+    "aliases": [
+      "noix"
+    ]
+  },
+  {
+    "name": "Pain (complet)",
+    "category": "Céréales et",
+    "protein_per_100g": 8.7,
+    "protein_per_portion": 3.1,
+    "portion_desc": "tranche",
+    "portion_g": 35.0,
+    "aliases": [
+      "pain",
+      "pain complet",
+      "baguette"
+    ]
+  },
+  {
+    "name": "Céréales pour petit-déjeuner, flocons (de maïs)",
+    "category": "Céréales et",
+    "protein_per_100g": 7.2,
+    "protein_per_portion": 2.9,
+    "portion_desc": "3 poignées",
+    "portion_g": 40.0,
+    "aliases": [
+      "corn flakes",
+      "flocons de mais"
+    ]
+  },
+  {
+    "name": "Muesli aux fruits",
+    "category": "Céréales et",
+    "protein_per_100g": 9.4,
+    "protein_per_portion": 3.8,
+    "portion_desc": "4 cuillères à soupe",
+    "portion_g": 40.0,
+    "aliases": [
+      "muesli"
+    ]
+  },
+  {
+    "name": "Flocons d’avoine",
+    "category": "Céréales et",
+    "protein_per_100g": 11.8,
+    "protein_per_portion": 2.4,
+    "portion_desc": "4 cuillères à soupe",
+    "portion_g": 20.0,
+    "aliases": []
+  },
+  {
+    "name": "Pâtes cuites",
+    "category": "Céréales et",
+    "protein_per_100g": 4.3,
+    "protein_per_portion": 5.8,
+    "portion_desc": "3 cuillères de service",
+    "portion_g": 135.0,
+    "aliases": [
+      "pates",
+      "pate",
+      "penne",
+      "spaghetti",
+      "tagliatelle",
+      "fusilli",
+      "macaroni"
+    ]
+  },
+  {
+    "name": "Riz cuit",
+    "category": "Céréales et",
+    "protein_per_100g": 2.6,
+    "protein_per_portion": 4.2,
+    "portion_desc": "3 cuillères de service",
+    "portion_g": 165.0,
+    "aliases": [
+      "riz",
+      "riz basmati",
+      "riz complet",
+      "riz jasmin",
+      "riz arborio"
+    ]
+  },
+  {
+    "name": "Beurre",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 0.6,
+    "protein_per_portion": 0.1,
+    "portion_desc": "pour 3 tranches de pain",
+    "portion_g": 15.0,
+    "aliases": [
+      "beurre",
+      "beurre demi-sel"
+    ]
+  },
+  {
+    "name": "Camembert 45+",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 21.6,
+    "protein_per_portion": 6.5,
+    "portion_desc": "portion",
+    "portion_g": 30.0,
+    "aliases": [
+      "camembert"
+    ]
+  },
+  {
+    "name": "Fromage blanc",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 14.3,
+    "protein_per_portion": 21.4,
+    "portion_desc": "bol",
+    "portion_g": 150.0,
+    "aliases": [
+      "fromage blanc"
+    ]
+  },
+  {
+    "name": "Œuf",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 12.4,
+    "protein_per_portion": 6.2,
+    "portion_desc": "morceau",
+    "portion_g": 50.0,
+    "aliases": [
+      "oeuf",
+      "oeufs"
+    ]
+  },
+  {
+    "name": "Gouda",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 23.9,
+    "protein_per_portion": 7.2,
+    "portion_desc": "tranche",
+    "portion_g": 30.0,
+    "aliases": [
+      "gouda"
+    ]
+  },
+  {
+    "name": "Gouda, râpé",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 23.9,
+    "protein_per_portion": 2.4,
+    "portion_desc": "1 cuillère à soupe",
+    "portion_g": 10.0,
+    "aliases": [
+      "fromage rape",
+      "gouda rape"
+    ]
+  },
+  {
+    "name": "Gruyère",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 29.2,
+    "protein_per_portion": 8.7,
+    "portion_desc": "tranche",
+    "portion_g": 30.0,
+    "aliases": [
+      "gruyere",
+      "emmental",
+      "comte"
+    ]
+  },
+  {
+    "name": "Margarine (80% de matières grasses) à tartiner",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 0.2,
+    "protein_per_portion": 0.0,
+    "portion_desc": "1 cuillère à soupe",
+    "portion_g": 15.0,
+    "aliases": [
+      "margarine"
+    ]
+  },
+  {
+    "name": "Lait",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 3.3,
+    "protein_per_portion": 6.7,
+    "portion_desc": "verre",
+    "portion_g": 200.0,
+    "aliases": [
+      "lait",
+      "lait de soja",
+      "lait d'amande",
+      "lait d'avoine"
+    ]
+  },
+  {
+    "name": "Mozzarella",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 19.8,
+    "protein_per_portion": 5.0,
+    "portion_desc": "tranche",
+    "portion_g": 25.0,
+    "aliases": [
+      "mozzarella",
+      "burrata"
+    ]
+  },
+  {
+    "name": "Parmesan",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 34.5,
+    "protein_per_portion": 10.4,
+    "portion_desc": "portion",
+    "portion_g": 30.0,
+    "aliases": [
+      "parmesan",
+      "pecorino"
+    ]
+  },
+  {
+    "name": "Parmesan râpé",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 34.5,
+    "protein_per_portion": 3.5,
+    "portion_desc": "1 cuillère à soupe",
+    "portion_g": 10.0,
+    "aliases": [
+      "parmesan rape"
+    ]
+  },
+  {
+    "name": "Yaourt",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 4.0,
+    "protein_per_portion": 6.1,
+    "portion_desc": "bol",
+    "portion_g": 150.0,
+    "aliases": [
+      "yaourt",
+      "yaourt grec",
+      "yaourt vegetal"
+    ]
+  },
+  {
+    "name": "17.6",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 14.1,
+    "protein_per_portion": 4.0,
+    "portion_desc": "cuillères à soupe",
+    "portion_g": 80.0,
+    "aliases": []
+  },
+  {
+    "name": "Bœuf cuit",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 27.5,
+    "protein_per_portion": 27.5,
+    "portion_desc": "portion",
+    "portion_g": 100.0,
+    "aliases": []
+  },
+  {
+    "name": "Blanc de poulet grillé",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 28.8,
+    "protein_per_portion": 28.8,
+    "portion_desc": "portion",
+    "portion_g": 100.0,
+    "aliases": []
+  },
+  {
+    "name": "Blanc de poulet transformé",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 19.9,
+    "protein_per_portion": 3.0,
+    "portion_desc": "tranche",
+    "portion_g": 15.0,
+    "aliases": []
+  },
+  {
+    "name": "Jambon bouilli",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 18.2,
+    "protein_per_portion": 2.7,
+    "portion_desc": "tranche",
+    "portion_g": 15.0,
+    "aliases": []
+  },
+  {
+    "name": "Jambon cru fumé",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 24.8,
+    "protein_per_portion": 3.7,
+    "portion_desc": "tranche",
+    "portion_g": 15.0,
+    "aliases": []
+  },
+  {
+    "name": "Hot-dog / Frankfurter",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 12.5,
+    "protein_per_portion": 5.0,
+    "portion_desc": "portion",
+    "portion_g": 40.0,
+    "aliases": []
+  },
+  {
+    "name": "Foie",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 25.8,
+    "protein_per_portion": 25.8,
+    "portion_desc": "portion",
+    "portion_g": 100.0,
+    "aliases": []
+  },
+  {
+    "name": "Saucisse de porc, grillée",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 18.4,
+    "protein_per_portion": 13.8,
+    "portion_desc": "portion",
+    "portion_g": 75.0,
+    "aliases": []
+  },
+  {
+    "name": "Pâté, foie",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 12.8,
+    "protein_per_portion": 1.9,
+    "portion_desc": "portion",
+    "portion_g": 15.0,
+    "aliases": []
+  },
+  {
+    "name": "Porc cuit",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 28.0,
+    "protein_per_portion": 28.0,
+    "portion_desc": "portion",
+    "portion_g": 100.0,
+    "aliases": []
+  },
+  {
+    "name": "Rôti de bœuf",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 26.4,
+    "protein_per_portion": 4.0,
+    "portion_desc": "tranche",
+    "portion_g": 15.0,
+    "aliases": []
+  },
+  {
+    "name": "Saucisson (par exemple, salami/chorizo)",
+    "category": "Produits laitiers/",
+    "protein_per_100g": 20.8,
+    "protein_per_portion": 3.1,
+    "portion_desc": "tranche",
+    "portion_g": 15.0,
+    "aliases": []
+  }
+]

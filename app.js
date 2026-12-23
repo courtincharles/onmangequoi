@@ -270,7 +270,66 @@ const PROTEIN_PER_100G = {
   "cacao": 20, "chocolat noir": 8, "moutarde": 4
 };
 
+
+// --- TABLE CACHÉE DE PROTÉINES (table_2_FR_France.pdf -> data/proteins.json) ---
+let HIDDEN_PROTEIN_TABLE = [];
+let HIDDEN_PROTEIN_INDEX = null;
+
+function buildHiddenProteinIndex(entries) {
+  const idx = [];
+  for (const row of (entries || [])) {
+    const p100 = Number(row.protein_per_100g);
+    if (isNaN(p100)) continue;
+    const names = [row.name, ...(Array.isArray(row.aliases) ? row.aliases : [])]
+      .map(s => normalize(s))
+      .filter(Boolean);
+    for (const n of names) {
+      idx.push({
+        key: n,
+        proteinPer100g: p100,
+        portionG: row.portion_g ? Number(row.portion_g) : null,
+        canonicalName: row.name
+      });
+    }
+  }
+  idx.sort((a, b) => b.key.length - a.key.length);
+  return idx;
+}
+
+async function loadHiddenProteinTable() {
+  try {
+    const res = await fetch("data/proteins.json", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data) && data.length) {
+      HIDDEN_PROTEIN_TABLE = data;
+      HIDDEN_PROTEIN_INDEX = buildHiddenProteinIndex(data);
+      if (typeof renderAll === "function") renderAll();
+    }
+  } catch (_) {}
+}
+
+function matchHiddenProtein(ingredientName) {
+  if (!HIDDEN_PROTEIN_INDEX || !HIDDEN_PROTEIN_INDEX.length) return null;
+  const norm = normalize(ingredientName).replace(/\b(bio|frais|fraiche|de france|en boite)\b/g, " ").replace(/\s+/g, " ").trim();
+  if (!norm) return null;
+  // 1. Exact match
+  for (const item of HIDDEN_PROTEIN_INDEX) {
+    if (item.key === norm) return item;
+  }
+  // 2. Word-boundary match on longest alias
+  for (const item of HIDDEN_PROTEIN_INDEX) {
+    const escaped = item.key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp("(^|\\s)" + escaped + "(\\s|$)");
+    if (re.test(norm)) return item;
+  }
+  return null;
+}
+
 function getProteinPer100g(ingredientName) {
+  const hidden = matchHiddenProtein(ingredientName);
+  if (hidden) return hidden.proteinPer100g;
+
   const n = normalize(ingredientName);
   if (PROTEIN_PER_100G[n] !== undefined) return PROTEIN_PER_100G[n];
   let bestMatch = null;
@@ -338,7 +397,14 @@ function calculateRecipeProtein(recipe) {
   const servings = getServingsCount(recipe.servings);
   const totalRounded = Math.round(total);
   const perServing = Math.round(total / servings);
-  return { total: totalRounded, perServing, servings };
+  let recognized = 0;
+  const list = recipe.ingredients || [];
+  for (const ing of list) {
+    if (matchHiddenProtein(ing.name) || PROTEIN_PER_100G[normalize(ing.name)] !== undefined) {
+      recognized++;
+    }
+  }
+  return { total: totalRounded, perServing, servings, recognized, totalIngredients: list.length };
 }
 
 
@@ -1407,7 +1473,7 @@ function openRecipeSheet(id) {
       <div><strong>Préparation</strong>${prepLabel}</div>
       <div><strong>Repos</strong>${restLabel}</div>
       <div><strong>Cuisson / Total</strong>${cookLabel} (${totalLabel})</div>
-      <div><strong>Protéines (est.)</strong>${prot.perServing} g / pers. (${prot.total} g total)</div>
+      <div><strong>Protéines (est.)</strong>${prot.perServing} g / pers. (${prot.total} g total${prot.totalIngredients ? ` · ${prot.recognized}/${prot.totalIngredients} réf.` : ``})</div>
     </div>
     <div class="sheet-section">
       <h4>Ingrédients</h4>
@@ -1728,7 +1794,7 @@ function renderAll() {
   setupDietButtons();
   setupExclusions();
   setupAddRecipe();
-  await loadRecipes();
+  await Promise.all([loadRecipes(), loadHiddenProteinTable()]);
   renderAll();
   if (sb) {
     try {
