@@ -2197,3 +2197,45 @@ button.protein-pill:hover {
   color: var(--muted);
   line-height: 1.4;
 }
+
+
+/* === V10.12 No sucre sub-filters (Sucres ajoutés / Low sugar / Strict) === */
+.sugar-subfilter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 12px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #f4f1ea;
+  border: 1px solid var(--border, #e4ddd1);
+}
+.sugar-subfilter-bar.hidden {
+  display: none;
+}
+.sugar-subfilter-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted, #6c665d);
+  margin-right: 2px;
+}
+.sugar-mode-btn {
+  border: 1px solid rgba(44, 76, 59, 0.2);
+  background: #fffdf9;
+  color: var(--ink, #24211d);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.sugar-mode-btn:hover {
+  border-color: var(--accent, #2c4c3b);
+}
+.sugar-mode-btn.active {
+  background: var(--accent, #2c4c3b);
+  color: #fff;
+  border-color: var(--accent, #2c4c3b);
+}

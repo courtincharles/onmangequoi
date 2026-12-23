@@ -198,6 +198,7 @@ const INGREDIENT_DB = [
 const RECIPE_IDS = [];
 
 let activeDiet = "vegetarien";
+let sugarMode = "ajoutes"; // "ajoutes" | "low-sugar" | "strict"
 let recipeIdToDelete = null;
 let state = {
   recipes: [],
@@ -461,6 +462,50 @@ function matchesDiet(recipe, diet) {
   if (diet === "rapide") {
     return isVegetarianRecipe(recipe) && parseMinutes(recipe.totalTime) <= 25;
   }
+  if (diet === "no-sucre") {
+    if (!isVegetarianRecipe(recipe)) return false;
+
+    const addedSugarTerms = [
+      "sucre", "sucre roux", "sucre glace", "cassonade", "vergeoise",
+      "miel", "sirop d'erable", "sirop d'agave", "caramel", "confiture",
+      "chocolat", "cacao", "nutella", "pate a tartiner", "biscuit", "gateau",
+      "brioche", "viennoiserie", "compote", "sorbet", "glace", "melasse"
+    ];
+    if (addedSugarTerms.some(term => hay.includes(normalize(term)))) return false;
+
+    const mode = sugarMode || "ajoutes";
+    if (mode === "ajoutes") {
+      // Garde les fruits frais (fructose naturel), exclut uniquement sucres ajoutés / desserts
+      return true;
+    }
+
+    const driedOrSweetFruitTerms = [
+      "datte", "figue seche", "figues seches", "raisin sec", "raisins secs",
+      "pruneau", "abricot sec", "cranberry", "jus de fruit", "nectar",
+      "banane", "mangue", "ananas", "raisin", "cerise", "figue"
+    ];
+
+    let sugarsPerServing = null;
+    if (typeof CIQUAL_INDEX !== "undefined" && Array.isArray(CIQUAL_INDEX) && CIQUAL_INDEX.length && typeof calculateRecipeNutrition === "function") {
+      const nut = calculateRecipeNutrition(recipe);
+      if (nut && nut.perServing && typeof nut.perServing.sugars === "number") {
+        sugarsPerServing = nut.perServing.sugars;
+      }
+    }
+
+    if (mode === "low-sugar") {
+      if (sugarsPerServing !== null && sugarsPerServing > 10) return false;
+      return true;
+    }
+
+    if (mode === "strict") {
+      if (driedOrSweetFruitTerms.some(term => hay.includes(normalize(term)))) return false;
+      if (sugarsPerServing !== null && sugarsPerServing > 5) return false;
+      return true;
+    }
+
+    return true;
+  }
   return true;
 }
 
@@ -502,6 +547,7 @@ function saveState() {
     collections: state.collections,
     activeCollectionId: state.activeCollectionId,
     activeDiet,
+    sugarMode,
     customRecipes: state.recipes.filter(r => r.isCustom)
   }));
 }
@@ -529,6 +575,7 @@ async function loadRecipes() {
   state.checkedShopping = saved.checkedShopping && typeof saved.checkedShopping === "object" ? saved.checkedShopping : {};
   state.week = saved.week && Object.keys(saved.week).length ? saved.week : {};
   if (saved.activeDiet) activeDiet = saved.activeDiet;
+  if (saved.sugarMode) sugarMode = saved.sugarMode;
 
   // Vérifier que les clés de state.week correspondent aux 3 jours
   const hasAllDays = DAYS.every(d => state.week[d]);
@@ -551,16 +598,36 @@ function switchTab(tabName) {
   if (tabName === "shopping") renderShopping();
 }
 
+function syncSugarSubfilterUI() {
+  const show = activeDiet === "no-sucre";
+  document.querySelectorAll("[data-sugar-subbar]").forEach(bar => {
+    bar.classList.toggle("hidden", !show);
+    bar.querySelectorAll(".sugar-mode-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.sugarMode === sugarMode);
+    });
+  });
+}
+
 function syncDietButtons() {
   document.querySelectorAll(".diet-btn").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.diet === activeDiet);
   });
+  syncSugarSubfilterUI();
 }
 
 function setupDietButtons() {
   document.querySelectorAll(".diet-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       activeDiet = btn.dataset.diet;
+      syncDietButtons();
+      saveState();
+      renderCatalog();
+      renderWeek();
+    });
+  });
+  document.querySelectorAll(".sugar-mode-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      sugarMode = btn.dataset.sugarMode || "ajoutes";
       syncDietButtons();
       saveState();
       renderCatalog();
