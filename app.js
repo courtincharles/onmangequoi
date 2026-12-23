@@ -809,7 +809,7 @@ function renderCatalog() {
         <h3>${r.title}</h3>
         <p class="recipe-meta-line">⏱ ${totalLabel} · ${r.servings || "2 pers."}${excludedFlag ? " · ⚠ Exclu" : ""}</p>
         <div class="recipe-footer-row">
-          <span class="protein-pill">💪 ${prot.perServing} g prot. / pers.</span>
+          <button type="button" class="protein-pill" data-nut-id="${r.id}" title="Voir les informations nutritionnelles (CIQUAL 2025)">💪 ${prot.perServing} g prot. / pers.</button>
           <span class="visibility-badge${r.visibility === "private" ? " private" : ""}">${r.visibility === "private" ? "🔒 Privée" : "🌍 Publique"}</span>
           ${canEditOrDeleteRecipe(r) ? `<div class="card-actions-inline">
             <button type="button" class="card-icon-btn recipe-edit-btn" title="Modifier cette recette" aria-label="Modifier ${r.title}">&#9998;</button>
@@ -825,6 +825,10 @@ function renderCatalog() {
     card.querySelector(".recipe-delete-btn")?.addEventListener("click", (e) => {
       e.stopPropagation();
       openDeleteRecipeModal(r.id);
+    });
+    card.querySelector("[data-nut-id]")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openNutritionModal(r.id);
     });
     card.querySelector(".recipe-col-btn").addEventListener("click", (e) => {
       e.stopPropagation();
@@ -1794,7 +1798,7 @@ function renderAll() {
   setupDietButtons();
   setupExclusions();
   setupAddRecipe();
-  await Promise.all([loadRecipes(), loadHiddenProteinTable()]);
+  await Promise.all([loadRecipes(), loadHiddenProteinTable(), loadCiqualTable()]);
   renderAll();
   if (sb) {
     try {
@@ -2470,3 +2474,158 @@ document.addEventListener("DOMContentLoaded", () => {
     }, { passive: false });
   });
 })();
+
+
+// --- V10.9 CIQUAL 2025 COMPLETE NUTRITION TABLE ---
+let CIQUAL_DATA = [];
+let CIQUAL_INDEX = null;
+
+async function loadCiqualTable() {
+  try {
+    const res = await fetch("data/ciqual_nutrition.json", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data) && data.length) {
+      CIQUAL_DATA = data;
+      CIQUAL_INDEX = data.map(row => ({
+        norm: normalize(row.n),
+        row
+      }));
+      if (typeof renderAll === "function") renderAll();
+    }
+  } catch (_) {}
+}
+
+function matchCiqualFood(ingredientName) {
+  if (!CIQUAL_INDEX || !CIQUAL_INDEX.length) return null;
+  const q = normalize(ingredientName)
+    .replace(/\b(bio|frais|fraiche|de france|en boite|emince|emincee|cisele|ciselee|rape|rapee|hache|hachee)\b/g, " ")
+    .replace(/\s+/g, " ").trim();
+  if (!q) return null;
+  // 1. Exact match
+  let best = CIQUAL_INDEX.find(it => it.norm === q);
+  if (best) return best.row;
+  // 2. Starts with ingredient name (prefer shorter CIQUAL names, e.g. "Courgette, crue")
+  const starts = CIQUAL_INDEX.filter(it => it.norm.startsWith(q + ",") || it.norm.startsWith(q + " ") || it.norm === q);
+  if (starts.length) {
+    starts.sort((a, b) => a.norm.length - b.norm.length);
+    return starts[0].row;
+  }
+  // 3. Contains ingredient name
+  const contains = CIQUAL_INDEX.filter(it => it.norm.includes(q));
+  if (contains.length) {
+    contains.sort((a, b) => a.norm.length - b.norm.length);
+    return contains[0].row;
+  }
+  // 4. First word fallback if meaningful (>= 4 chars)
+  const firstWord = q.split(" ")[0];
+  if (firstWord && firstWord.length >= 4) {
+    const fwMatches = CIQUAL_INDEX.filter(it => it.norm.startsWith(firstWord));
+    if (fwMatches.length) {
+      fwMatches.sort((a, b) => a.norm.length - b.norm.length);
+      return fwMatches[0].row;
+    }
+  }
+  return null;
+}
+
+function calculateRecipeNutrition(recipe) {
+  const totals = {
+    kcal: 0, carbs: 0, prot: 0, fat: 0, sat_fat: 0,
+    poly_fat: 0, mono_fat: 0, chol: 0, sodium: 0,
+    potassium: 0, fiber: 0, sugars: 0,
+    vit_a: 0, vit_c: 0, vit_d: 0, vit_e: 0,
+    calcium: 0, iron: 0
+  };
+  let matchedCount = 0;
+  const list = recipe.ingredients || [];
+  for (const ing of list) {
+    const grams = estimateGrams(ing.qty, ing.unit, ing.name);
+    if (!grams) continue;
+    const row = matchCiqualFood(ing.name);
+    if (row) {
+      matchedCount++;
+      const factor = grams / 100;
+      totals.kcal += (row.k || 0) * factor;
+      totals.carbs += (row.c || 0) * factor;
+      totals.prot += (row.p || 0) * factor;
+      totals.fat += (row.f || 0) * factor;
+      totals.sat_fat += (row.sa || 0) * factor;
+      totals.poly_fat += (row.po || 0) * factor;
+      totals.mono_fat += (row.mo || 0) * factor;
+      totals.chol += (row.ch || 0) * factor;
+      totals.sodium += (row.na || 0) * factor;
+      totals.potassium += (row.ka || 0) * factor;
+      totals.fiber += (row.fi || 0) * factor;
+      totals.sugars += (row.su || 0) * factor;
+      totals.vit_a += (row.va || 0) * factor;
+      totals.vit_c += (row.vc || 0) * factor;
+      totals.vit_d += (row.vd || 0) * factor;
+      totals.vit_e += (row.ve || 0) * factor;
+      totals.calcium += (row.ca || 0) * factor;
+      totals.iron += (row.fe || 0) * factor;
+    } else {
+      const p100 = getProteinPer100g(ing.name);
+      totals.prot += (grams * p100) / 100;
+    }
+  }
+  const servings = getServingsCount(recipe.servings);
+  const per = {};
+  for (const k of Object.keys(totals)) {
+    per[k] = totals[k] / servings;
+  }
+  return { total: totals, perServing: per, servings, matchedCount, totalIngredients: list.length };
+}
+
+function openNutritionModal(recipeId) {
+  const recipe = state.recipes.find(r => r.id === recipeId);
+  if (!recipe) return;
+  const modal = document.getElementById("nutrition-modal");
+  const titleEl = document.getElementById("nutrition-modal-title");
+  const subEl = document.getElementById("nutrition-modal-subtitle");
+  const rowsEl = document.getElementById("nutrition-rows");
+  if (!modal || !rowsEl) return;
+
+  const nut = calculateRecipeNutrition(recipe);
+  const p = nut.perServing;
+  if (titleEl) titleEl.textContent = recipe.title;
+  if (subEl) {
+    subEl.textContent = `Par personne (${nut.servings} pers.) · ${nut.matchedCount}/${nut.totalIngredients} ingrédient(s) trouvés dans CIQUAL 2025`;
+  }
+
+  const fmt = (v, d = 0) => {
+    if (!v || isNaN(v)) return "0";
+    return d > 0 ? v.toFixed(d).replace(".", ",") : String(Math.round(v));
+  };
+  const pct = (v, ref) => (ref > 0 ? ` <span class="nutrition-pct">(${Math.round((v / ref) * 100)}%)</span>` : "");
+
+  const rows = [
+    { label: "Calories", val: `${fmt(p.kcal)} kcal`, pct: pct(p.kcal, 2000) },
+    { label: "Glucides", val: `${fmt(p.carbs, 1)} g`, pct: pct(p.carbs, 260) },
+    { label: "Protéines", val: `${fmt(p.prot, 1)} g`, pct: pct(p.prot, 50) },
+    { label: "Lipides", val: `${fmt(p.fat, 1)} g`, pct: pct(p.fat, 70) },
+    { label: "Lipides saturés", val: `${fmt(p.sat_fat, 1)} g`, pct: pct(p.sat_fat, 20), sub: true },
+    { label: "Graisses polyinsaturées", val: `${fmt(p.poly_fat, 1)} g`, pct: "", sub: true },
+    { label: "Graisses monoinsaturées", val: `${fmt(p.mono_fat, 1)} g`, pct: "", sub: true },
+    { label: "Cholestérol", val: `${fmt(p.chol)} mg`, pct: pct(p.chol, 300) },
+    { label: "Sodium", val: `${fmt(p.sodium)} mg`, pct: pct(p.sodium, 2400) },
+    { label: "Potassium", val: `${fmt(p.potassium)} mg`, pct: pct(p.potassium, 3500) },
+    { label: "Fibres", val: `${fmt(p.fiber, 1)} g`, pct: pct(p.fiber, 25) },
+    { label: "Sucres", val: `${fmt(p.sugars, 1)} g`, pct: pct(p.sugars, 90) },
+    { label: "Vitamine A", val: `${fmt(p.vit_a)} µg`, pct: pct(p.vit_a, 800) },
+    { label: "Vitamine C", val: `${fmt(p.vit_c, 1)} mg`, pct: pct(p.vit_c, 80) },
+    { label: "Vitamine D", val: `${fmt(p.vit_d, 1)} µg`, pct: pct(p.vit_d, 5) },
+    { label: "Vitamine E", val: `${fmt(p.vit_e, 1)} mg`, pct: pct(p.vit_e, 12) },
+    { label: "Calcium", val: `${fmt(p.calcium)} mg`, pct: pct(p.calcium, 800) },
+    { label: "Fer", val: `${fmt(p.iron, 1)} mg`, pct: pct(p.iron, 14) },
+  ];
+
+  rowsEl.innerHTML = rows.map(r => `
+    <div class="nutrition-row${r.sub ? " is-sub" : ""}">
+      <span class="nutrition-label">${r.label}</span>
+      <span class="nutrition-val">${r.val}${r.pct}</span>
+    </div>
+  `).join("");
+
+  modal.classList.remove("hidden");
+}

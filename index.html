@@ -250,6 +250,20 @@
     </section>
   </main>
 
+  
+  <!-- MODALE INFORMATIONS NUTRITIONNELLES (CIQUAL 2025) -->
+  <div id="nutrition-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="nutrition-modal-title">
+    <div class="modal-backdrop" data-close="nutrition-modal"></div>
+    <div class="modal-card nutrition-modal-card">
+      <button class="modal-close" data-close="nutrition-modal" aria-label="Fermer">✕</button>
+      <div class="nutrition-banner">INFORMATIONS NUTRITIONNELLES</div>
+      <h3 id="nutrition-modal-title" class="nutrition-recipe-title"></h3>
+      <p id="nutrition-modal-subtitle" class="muted-label" style="margin:0 0 12px;"></p>
+      <div id="nutrition-rows" class="nutrition-rows"></div>
+      <p class="nutrition-footnote">Les informations nutritionnelles sont données pour 1 personne, sur la base d'un apport de 2 000 kcal par jour (source : Table CIQUAL 2025, Anses).</p>
+    </div>
+  </div>
+
   <!-- MODALE FICHE RECETTE -->
   <div id="recipe-modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-backdrop" data-close="recipe-modal"></div>
