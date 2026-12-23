@@ -2292,3 +2292,5 @@ button.protein-pill:hover {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
 }
+
+.scan-recipe-status { margin-top: 6px; min-height: 1.2em; display: block; }

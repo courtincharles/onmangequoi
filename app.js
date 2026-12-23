@@ -2870,90 +2870,122 @@ function parseRawRecipeTextLocal(rawText) {
 }
 
 (function initRecipePhotoScanner() {
-  const fileInput = document.getElementById("scan-recipe-file");
-  const runBtn = document.getElementById("btn-scan-recipe-run");
-  const parseBtn = document.getElementById("btn-parse-raw-text");
-  const previewWrap = document.getElementById("scan-recipe-preview-wrap");
-  const previewImg = document.getElementById("scan-recipe-preview");
-  const keyInput = document.getElementById("scan-gemini-key");
-  const rawTextEl = document.getElementById("scan-raw-text");
-  const statusEl = document.getElementById("scan-recipe-status");
-  if (!fileInput || !runBtn) return;
+  const setup = () => {
+    const fileInput = document.getElementById("scan-recipe-file");
+    const runBtn = document.getElementById("btn-scan-recipe-run");
+    const parseBtn = document.getElementById("btn-parse-raw-text");
+    const previewWrap = document.getElementById("scan-recipe-preview-wrap");
+    const previewImg = document.getElementById("scan-recipe-preview");
+    const keyInput = document.getElementById("scan-gemini-key");
+    const rawTextEl = document.getElementById("scan-raw-text");
+    const statusEl = document.getElementById("scan-recipe-status");
+    if (!fileInput || !runBtn) return;
 
-  const KEY_STORAGE = "omq_gemini_scan_key_v1";
-  let scannedPayload = null;
+    const setStatus = (msg) => {
+      if (statusEl) statusEl.textContent = msg;
+    };
 
-  if (keyInput) {
-    try { keyInput.value = localStorage.getItem(KEY_STORAGE) || ""; } catch (_) {}
-    keyInput.addEventListener("change", () => {
-      try { localStorage.setItem(KEY_STORAGE, keyInput.value.trim()); } catch (_) {}
+    const KEY_STORAGE = "omq_gemini_scan_key_v1";
+    let scannedPayload = null;
+
+    if (keyInput) {
+      try { keyInput.value = localStorage.getItem(KEY_STORAGE) || ""; } catch (_) {}
+      const saveKey = () => {
+        try { localStorage.setItem(KEY_STORAGE, keyInput.value.trim()); } catch (_) {}
+      };
+      keyInput.addEventListener("change", saveKey);
+      keyInput.addEventListener("input", saveKey);
+    }
+
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      setStatus("Compression de l'image...");
+      runBtn.disabled = true;
+      try {
+        scannedPayload = await compressRecipeImageFile(file);
+        if (previewImg) previewImg.src = scannedPayload.dataUrl;
+        if (previewWrap) previewWrap.classList.remove("hidden");
+        runBtn.disabled = false;
+        setStatus("Photo prête. Renseigne ta clé API Gemini puis clique sur « Analyser la photo ».");
+      } catch (err) {
+        console.error("[OMQ scan] image read error:", err);
+        setStatus("Impossible de lire cette photo (format non supporté ?).");
+      }
     });
-  }
 
-  fileInput.addEventListener("change", async () => {
-    const file = fileInput.files && fileInput.files[0];
-    if (!file) return;
-    statusEl.textContent = "Compression de l'image...";
-    try {
-      scannedPayload = await compressRecipeImageFile(file);
-      previewImg.src = scannedPayload.dataUrl;
-      previewWrap.classList.remove("hidden");
-      runBtn.disabled = false;
-      statusEl.textContent = "Photo prête.";
-    } catch (_) {
-      statusEl.textContent = "Impossible de lire cette photo.";
-    }
-  });
-
-  parseBtn?.addEventListener("click", () => {
-    const parsed = parseRawRecipeTextLocal(rawTextEl?.value || "");
-    if (!parsed) {
-      statusEl.textContent = "Colle d'abord du texte à découper.";
-      return;
-    }
-    applyParsedRecipeToForm(parsed);
-    statusEl.textContent = "Formulaire pré-rempli (vérifie avant d'enregistrer).";
-  });
-
-  runBtn.addEventListener("click", async () => {
-    if (!scannedPayload?.base64) return;
-    const apiKey = (keyInput?.value || "").trim();
-    if (!apiKey) {
-      statusEl.textContent = "Ajoute une clé API Gemini (ou colle du texte ci-dessus).";
-      return;
-    }
-    runBtn.disabled = true;
-    statusEl.textContent = "Analyse en cours...";
-    try {
-      const prompt = [
-        "Extrais cette recette en JSON strict sans markdown :",
-        '{"title":"","prep_minutes":0,"cook_minutes":0,"ingredients":[{"quantity":"","unit":"","name":""}],"steps":[""]}'
-      ].join("\n");
-      const resp = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: "image/jpeg", data: scannedPayload.base64 } }
-              ]
-            }],
-            generationConfig: { responseMimeType: "application/json" }
-          })
-        }
-      );
-      const json = await resp.json();
-      const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      const parsed = JSON.parse(raw);
+    parseBtn?.addEventListener("click", () => {
+      const parsed = parseRawRecipeTextLocal(rawTextEl?.value || "");
+      if (!parsed) {
+        setStatus("Colle d'abord du texte à découper.");
+        return;
+      }
       applyParsedRecipeToForm(parsed);
-      statusEl.textContent = "Recette extraite ! Vérifie et clique sur Enregistrer.";
-    } catch (_) {
-      statusEl.textContent = "Erreur d'analyse (vérifie la clé ou la connexion).";
-    } finally {
-      runBtn.disabled = false;
-    }
-  });
+      setStatus("Formulaire pré-rempli (vérifie avant d'enregistrer).");
+    });
+
+    runBtn.addEventListener("click", async () => {
+      if (!scannedPayload?.base64) {
+        setStatus("Prends ou choisis d'abord une photo.");
+        return;
+      }
+      const apiKey = (keyInput?.value || "").trim();
+      if (!apiKey) {
+        if (previewWrap) previewWrap.classList.remove("hidden");
+        keyInput?.focus();
+        setStatus("Ajoute ta clé API Gemini ci-dessous (ou colle du texte OCR).");
+        return;
+      }
+      runBtn.disabled = true;
+      setStatus("Analyse en cours...");
+      try {
+        const prompt = [
+          "Extrais cette recette en JSON strict sans markdown :",
+          '{"title":"","prep_minutes":0,"cook_minutes":0,"ingredients":[{"quantity":"","unit":"","name":""}],"steps":[""]}'
+        ].join("\n");
+        const resp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: prompt },
+                  { inline_data: { mime_type: "image/jpeg", data: scannedPayload.base64 } }
+                ]
+              }],
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          }
+        );
+        const json = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          const apiMsg = json?.error?.message || `HTTP ${resp.status}`;
+          setStatus(`Erreur API Gemini : ${apiMsg}`);
+          return;
+        }
+        let raw = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        raw = raw.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim();
+        if (!raw) {
+          setStatus("Réponse vide de Gemini. Réessaie avec une photo plus nette.");
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        applyParsedRecipeToForm(parsed);
+        setStatus("Recette extraite ! Vérifie et clique sur Enregistrer.");
+      } catch (err) {
+        console.error("[OMQ scan] analyze error:", err);
+        setStatus(`Erreur d'analyse : ${err?.message || "vérifie la clé ou la connexion."}`);
+      } finally {
+        runBtn.disabled = false;
+      }
+    });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setup);
+  } else {
+    setup();
+  }
 })();
