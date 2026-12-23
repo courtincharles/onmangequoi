@@ -2870,13 +2870,14 @@ function parseRawRecipeTextLocal(rawText) {
 }
 
 (function initRecipePhotoScanner() {
+  const SCAN_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/scan-recipe`;
+
   const setup = () => {
     const fileInput = document.getElementById("scan-recipe-file");
     const runBtn = document.getElementById("btn-scan-recipe-run");
     const parseBtn = document.getElementById("btn-parse-raw-text");
     const previewWrap = document.getElementById("scan-recipe-preview-wrap");
     const previewImg = document.getElementById("scan-recipe-preview");
-    const keyInput = document.getElementById("scan-gemini-key");
     const rawTextEl = document.getElementById("scan-raw-text");
     const statusEl = document.getElementById("scan-recipe-status");
     if (!fileInput || !runBtn) return;
@@ -2885,17 +2886,7 @@ function parseRawRecipeTextLocal(rawText) {
       if (statusEl) statusEl.textContent = msg;
     };
 
-    const KEY_STORAGE = "omq_gemini_scan_key_v1";
     let scannedPayload = null;
-
-    if (keyInput) {
-      try { keyInput.value = localStorage.getItem(KEY_STORAGE) || ""; } catch (_) {}
-      const saveKey = () => {
-        try { localStorage.setItem(KEY_STORAGE, keyInput.value.trim()); } catch (_) {}
-      };
-      keyInput.addEventListener("change", saveKey);
-      keyInput.addEventListener("input", saveKey);
-    }
 
     fileInput.addEventListener("change", async () => {
       const file = fileInput.files && fileInput.files[0];
@@ -2907,7 +2898,7 @@ function parseRawRecipeTextLocal(rawText) {
         if (previewImg) previewImg.src = scannedPayload.dataUrl;
         if (previewWrap) previewWrap.classList.remove("hidden");
         runBtn.disabled = false;
-        setStatus("Photo prête. Renseigne ta clé API Gemini puis clique sur « Analyser la photo ».");
+        setStatus("Photo prête. Clique sur « Analyser la photo ».");
       } catch (err) {
         console.error("[OMQ scan] image read error:", err);
         setStatus("Impossible de lire cette photo (format non supporté ?).");
@@ -2929,54 +2920,37 @@ function parseRawRecipeTextLocal(rawText) {
         setStatus("Prends ou choisis d'abord une photo.");
         return;
       }
-      const apiKey = (keyInput?.value || "").trim();
-      if (!apiKey) {
-        if (previewWrap) previewWrap.classList.remove("hidden");
-        keyInput?.focus();
-        setStatus("Ajoute ta clé API Gemini ci-dessous (ou colle du texte OCR).");
-        return;
-      }
       runBtn.disabled = true;
       setStatus("Analyse en cours...");
       try {
-        const prompt = [
-          "Extrais cette recette en JSON strict sans markdown :",
-          '{"title":"","prep_minutes":0,"cook_minutes":0,"ingredients":[{"quantity":"","unit":"","name":""}],"steps":[""]}'
-        ].join("\n");
-        const resp = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { text: prompt },
-                  { inline_data: { mime_type: "image/jpeg", data: scannedPayload.base64 } }
-                ]
-              }],
-              generationConfig: { responseMimeType: "application/json" }
-            })
-          }
-        );
+        const resp = await fetch(SCAN_FUNCTION_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({
+            imageBase64: scannedPayload.base64,
+            mimeType: "image/jpeg"
+          })
+        });
         const json = await resp.json().catch(() => ({}));
         if (!resp.ok) {
-          const apiMsg = json?.error?.message || `HTTP ${resp.status}`;
-          setStatus(`Erreur API Gemini : ${apiMsg}`);
+          const apiMsg = json?.error || json?.message || `HTTP ${resp.status}`;
+          setStatus(`Erreur serveur : ${apiMsg}`);
           return;
         }
-        let raw = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        raw = raw.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim();
-        if (!raw) {
-          setStatus("Réponse vide de Gemini. Réessaie avec une photo plus nette.");
+        const parsed = json?.recipe && typeof json.recipe === "object" ? json.recipe : json;
+        if (!parsed || typeof parsed !== "object") {
+          setStatus("Réponse invalide du serveur.");
           return;
         }
-        const parsed = JSON.parse(raw);
         applyParsedRecipeToForm(parsed);
         setStatus("Recette extraite ! Vérifie et clique sur Enregistrer.");
       } catch (err) {
-        console.error("[OMQ scan] analyze error:", err);
-        setStatus(`Erreur d'analyse : ${err?.message || "vérifie la clé ou la connexion."}`);
+        console.error("[OMQ scan] proxy error:", err);
+        setStatus("Service de scan indisponible (vérifie la Edge Function Supabase ou colle le texte).");
       } finally {
         runBtn.disabled = false;
       }
