@@ -2239,3 +2239,56 @@ button.protein-pill:hover {
   color: #fff;
   border-color: var(--accent, #2c4c3b);
 }
+
+/* --- SCAN PHOTO RECETTE (V10.15) --- */
+.scan-recipe-box {
+  border: 1px dashed var(--border, #d5d9e0);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 14px;
+  background: var(--surface-alt, rgba(0, 0, 0, 0.02));
+}
+.scan-recipe-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.scan-recipe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.scan-recipe-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+.scan-recipe-preview img {
+  max-height: 180px;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.scan-recipe-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.scan-recipe-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}

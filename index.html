@@ -306,6 +306,30 @@
     <div class="modal-card">
       <button class="modal-close" data-close="add-recipe-modal" aria-label="Fermer">✕</button>
       <h3>Ajouter une recette</h3>
+      
+      <div class="scan-recipe-box">
+        <div class="scan-recipe-header">
+          <strong>📷 Scanner une photo de recette</strong>
+          <span class="muted-label">Pré-remplit le formulaire automatiquement</span>
+        </div>
+        <div class="scan-recipe-actions">
+          <label class="btn btn-compact" for="scan-recipe-file">Prendre / choisir une photo</label>
+          <input type="file" id="scan-recipe-file" accept="image/*" capture="environment" class="sr-only" />
+          <button type="button" id="btn-scan-recipe-run" class="btn primary btn-compact" disabled>Analyser la photo</button>
+        </div>
+        <div id="scan-recipe-preview-wrap" class="scan-recipe-preview hidden">
+          <img id="scan-recipe-preview" alt="Aperçu de la recette scannée" />
+          <div class="scan-recipe-meta">
+            <input type="password" id="scan-gemini-key" placeholder="Clé API Gemini (optionnel, gardée sur l'appareil)" autocomplete="off" />
+            <textarea id="scan-raw-text" rows="3" placeholder="Ou colle ici le texte copié / OCR de la recette pour le découper automatiquement..."></textarea>
+            <div class="scan-recipe-btns">
+              <button type="button" id="btn-parse-raw-text" class="btn btn-compact">Découper le texte</button>
+              <span id="scan-recipe-status" class="muted-label"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <form id="add-recipe-form" class="form-grid">
         <label>Titre de la recette
           <input type="text" id="new-title" required placeholder="Ex. Gratin de blettes au chèvre" />

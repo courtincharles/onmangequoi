@@ -2770,3 +2770,190 @@ async function openNutritionModal(recipeId) {
 
   modal.classList.remove("hidden");
 }
+
+
+// --- SCAN PHOTO DE RECETTE (V10.15) ---
+function compressRecipeImageFile(file, maxSide = 1400, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL("image/jpeg", quality);
+        resolve({ dataUrl, base64: dataUrl.split(",")[1] || "" });
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function applyParsedRecipeToForm(data) {
+  if (!data || typeof data !== "object") return;
+  const titleEl = document.getElementById("new-title");
+  if (titleEl && data.title) titleEl.value = String(data.title).trim();
+
+  const prepTotal = Number(data.prep_minutes || 0);
+  const cookTotal = Number(data.cook_minutes || 0);
+  const prepH = document.getElementById("new-prep-h");
+  const prepM = document.getElementById("new-prep-m");
+  const cookH = document.getElementById("new-cook-h");
+  const cookM = document.getElementById("new-cook-m");
+  if (prepH && prepM && prepTotal > 0) {
+    prepH.value = Math.floor(prepTotal / 60);
+    prepM.value = prepTotal % 60;
+  }
+  if (cookH && cookM && cookTotal > 0) {
+    cookH.value = Math.floor(cookTotal / 60);
+    cookM.value = cookTotal % 60;
+  }
+
+  const ingEl = document.getElementById("new-ingredients");
+  if (ingEl && Array.isArray(data.ingredients) && data.ingredients.length) {
+    ingEl.value = data.ingredients.map(item => {
+      if (typeof item === "string") return item;
+      const qty = item.quantity ?? item.qty ?? "1";
+      const unit = item.unit ?? "portion";
+      const name = item.name ?? "";
+      return `${qty} | ${unit} | ${name}`;
+    }).join("\n");
+  }
+
+  const stepsEl = document.getElementById("new-steps");
+  if (stepsEl && Array.isArray(data.steps) && data.steps.length) {
+    stepsEl.value = data.steps.map(s => String(s).trim()).filter(Boolean).join("\n");
+  }
+}
+
+function parseRawRecipeTextLocal(rawText) {
+  const lines = String(rawText || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (!lines.length) return null;
+  const title = lines[0].replace(/^#+\s*/, "").slice(0, 120);
+  const prepMatch = rawText.match(/pr[ée]paration[^0-9]*(\d+)\s*min/i);
+  const cookMatch = rawText.match(/cuisson[^0-9]*(\d+)\s*min/i);
+  const ingredients = [];
+  const steps = [];
+  for (const line of lines.slice(1)) {
+    const stepMatch = line.match(/^(\d+)[.)\s]+(.+)/);
+    if (stepMatch) {
+      steps.push(stepMatch[2].trim());
+      continue;
+    }
+    const qtyMatch = line.match(/^(\d+(?:[.,]\d+)?)\s*(g|kg|ml|cl|l|cuill[èe]res?[^\s]*|pi[èe]ces?|carr[ée]s?|gousses?|botte|bouquet)?\s+(?:de |d'|du |des )?(.+)$/i);
+    if (qtyMatch) {
+      ingredients.push({
+        quantity: qtyMatch[1].replace(",", "."),
+        unit: (qtyMatch[2] || "pièce").trim(),
+        name: qtyMatch[3].trim()
+      });
+    } else if (line.length < 90) {
+      ingredients.push({ quantity: "1", unit: "portion", name: line });
+    } else {
+      steps.push(line);
+    }
+  }
+  return {
+    title,
+    prep_minutes: prepMatch ? Number(prepMatch[1]) : 0,
+    cook_minutes: cookMatch ? Number(cookMatch[1]) : 0,
+    ingredients,
+    steps
+  };
+}
+
+(function initRecipePhotoScanner() {
+  const fileInput = document.getElementById("scan-recipe-file");
+  const runBtn = document.getElementById("btn-scan-recipe-run");
+  const parseBtn = document.getElementById("btn-parse-raw-text");
+  const previewWrap = document.getElementById("scan-recipe-preview-wrap");
+  const previewImg = document.getElementById("scan-recipe-preview");
+  const keyInput = document.getElementById("scan-gemini-key");
+  const rawTextEl = document.getElementById("scan-raw-text");
+  const statusEl = document.getElementById("scan-recipe-status");
+  if (!fileInput || !runBtn) return;
+
+  const KEY_STORAGE = "omq_gemini_scan_key_v1";
+  let scannedPayload = null;
+
+  if (keyInput) {
+    try { keyInput.value = localStorage.getItem(KEY_STORAGE) || ""; } catch (_) {}
+    keyInput.addEventListener("change", () => {
+      try { localStorage.setItem(KEY_STORAGE, keyInput.value.trim()); } catch (_) {}
+    });
+  }
+
+  fileInput.addEventListener("change", async () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    statusEl.textContent = "Compression de l'image...";
+    try {
+      scannedPayload = await compressRecipeImageFile(file);
+      previewImg.src = scannedPayload.dataUrl;
+      previewWrap.classList.remove("hidden");
+      runBtn.disabled = false;
+      statusEl.textContent = "Photo prête.";
+    } catch (_) {
+      statusEl.textContent = "Impossible de lire cette photo.";
+    }
+  });
+
+  parseBtn?.addEventListener("click", () => {
+    const parsed = parseRawRecipeTextLocal(rawTextEl?.value || "");
+    if (!parsed) {
+      statusEl.textContent = "Colle d'abord du texte à découper.";
+      return;
+    }
+    applyParsedRecipeToForm(parsed);
+    statusEl.textContent = "Formulaire pré-rempli (vérifie avant d'enregistrer).";
+  });
+
+  runBtn.addEventListener("click", async () => {
+    if (!scannedPayload?.base64) return;
+    const apiKey = (keyInput?.value || "").trim();
+    if (!apiKey) {
+      statusEl.textContent = "Ajoute une clé API Gemini (ou colle du texte ci-dessus).";
+      return;
+    }
+    runBtn.disabled = true;
+    statusEl.textContent = "Analyse en cours...";
+    try {
+      const prompt = [
+        "Extrais cette recette en JSON strict sans markdown :",
+        '{"title":"","prep_minutes":0,"cook_minutes":0,"ingredients":[{"quantity":"","unit":"","name":""}],"steps":[""]}'
+      ].join("\n");
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: "image/jpeg", data: scannedPayload.base64 } }
+              ]
+            }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        }
+      );
+      const json = await resp.json();
+      const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const parsed = JSON.parse(raw);
+      applyParsedRecipeToForm(parsed);
+      statusEl.textContent = "Recette extraite ! Vérifie et clique sur Enregistrer.";
+    } catch (_) {
+      statusEl.textContent = "Erreur d'analyse (vérifie la clé ou la connexion).";
+    } finally {
+      runBtn.disabled = false;
+    }
+  });
+})();
