@@ -2476,54 +2476,119 @@ document.addEventListener("DOMContentLoaded", () => {
 })();
 
 
-// --- V10.9 CIQUAL 2025 COMPLETE NUTRITION TABLE ---
+// --- V10.10 CIQUAL 2025 COMPLETE NUTRITION TABLE (FIXED) ---
 let CIQUAL_DATA = [];
 let CIQUAL_INDEX = null;
+let CIQUAL_LOAD_ERROR = null;
+let CIQUAL_LOADING_PROMISE = null;
+
+function ciqualSingularizeWord(w) {
+  if (!w || w.length < 4) return w;
+  if (w.endsWith("eaux")) return w.slice(0, -1); // poireaux -> poireau
+  if (w.endsWith("aux")) return w.slice(0, -3) + "al";
+  if (w.endsWith("s") && !w.endsWith("us") && !w.endsWith("is") && !w.endsWith("os")) return w.slice(0, -1);
+  if (w.endsWith("x") && w.length >= 5) return w.slice(0, -1);
+  return w;
+}
+
+function cleanCiqualQuery(name) {
+  const raw = normalize(name || "")
+    .replace(/['’]/g, "'")
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/\b(bio|frais|fraiche|fraiches|de france|en boite|emince|emincee|eminces|emincees|cisele|ciselee|rape|rapee|hache|hachee|coupe|coupee|coupes|coupees|tranche|tranchee|ecrase|ecrasee|grille|grillee|roti|rotie|rotis|roties|moulu|moulue|entier|entiere|sec|seche|sechee|surgele|surgelee|cuit|cuite|cru|crue|nature|doux|douce|fort|forte|petit|petite|petits|petites|gros|grosse|grosses|moyen|moyenne|belle|beau|jeune|jeunes|noir|noire|blanc|blanche|rouge|vert|verte|verts|vertes|jaune|jaunes|d|de|du|des|le|la|les|au|aux|a|et|en|avec|sans)\b/g, " ")
+    .replace(/[,;:.\/\-+]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return raw;
+}
 
 async function loadCiqualTable() {
-  try {
-    const res = await fetch("data/ciqual_nutrition.json", { cache: "no-store" });
-    if (!res.ok) return;
-    const data = await res.json();
-    if (Array.isArray(data) && data.length) {
-      CIQUAL_DATA = data;
-      CIQUAL_INDEX = data.map(row => ({
-        norm: normalize(row.n),
-        row
-      }));
-      if (typeof renderAll === "function") renderAll();
+  if (CIQUAL_INDEX && CIQUAL_INDEX.length) return true;
+  if (CIQUAL_LOADING_PROMISE) return CIQUAL_LOADING_PROMISE;
+
+  CIQUAL_LOADING_PROMISE = (async () => {
+    try {
+      CIQUAL_LOAD_ERROR = null;
+      const res = await fetch("./data/ciqual_nutrition.json?v=10.10", { cache: "no-store" });
+      if (!res.ok) {
+        CIQUAL_LOAD_ERROR = `HTTP ${res.status} lors du chargement de data/ciqual_nutrition.json`;
+        return false;
+      }
+      const data = await res.json();
+      if (Array.isArray(data) && data.length) {
+        CIQUAL_DATA = data;
+        CIQUAL_INDEX = data.map(row => {
+          const norm = normalize(row.n);
+          const head = norm.split(",")[0].trim();
+          const headWords = head.split(/\s+/).map(ciqualSingularizeWord);
+          return { norm, head, headWords, row };
+        });
+        if (typeof renderAll === "function") renderAll();
+        return true;
+      }
+      CIQUAL_LOAD_ERROR = "Le fichier data/ciqual_nutrition.json est vide ou invalide.";
+      return false;
+    } catch (err) {
+      CIQUAL_LOAD_ERROR = "Impossible de charger data/ciqual_nutrition.json (vérifiez que le fichier est bien présent sur le serveur / GitHub Pages).";
+      return false;
+    } finally {
+      CIQUAL_LOADING_PROMISE = null;
     }
-  } catch (_) {}
+  })();
+
+  return CIQUAL_LOADING_PROMISE;
 }
 
 function matchCiqualFood(ingredientName) {
   if (!CIQUAL_INDEX || !CIQUAL_INDEX.length) return null;
-  const q = normalize(ingredientName)
-    .replace(/\b(bio|frais|fraiche|de france|en boite|emince|emincee|cisele|ciselee|rape|rapee|hache|hachee)\b/g, " ")
-    .replace(/\s+/g, " ").trim();
-  if (!q) return null;
-  // 1. Exact match
-  let best = CIQUAL_INDEX.find(it => it.norm === q);
-  if (best) return best.row;
-  // 2. Starts with ingredient name (prefer shorter CIQUAL names, e.g. "Courgette, crue")
-  const starts = CIQUAL_INDEX.filter(it => it.norm.startsWith(q + ",") || it.norm.startsWith(q + " ") || it.norm === q);
-  if (starts.length) {
-    starts.sort((a, b) => a.norm.length - b.norm.length);
-    return starts[0].row;
+  const fullNorm = normalize(ingredientName).replace(/['’]/g, "'").replace(/\s+/g, " ").trim();
+  const q = cleanCiqualQuery(ingredientName);
+  const candidates = [];
+  if (fullNorm) candidates.push(fullNorm);
+  if (q && q !== fullNorm) candidates.push(q);
+  const singQ = q.split(" ").map(ciqualSingularizeWord).join(" ").trim();
+  if (singQ && !candidates.includes(singQ)) candidates.push(singQ);
+
+  for (const cand of candidates) {
+    if (!cand) continue;
+    // 1. Exact match on full name or head (before comma)
+    let exact = CIQUAL_INDEX.find(it => it.norm === cand || it.head === cand);
+    if (exact) return exact.row;
+
+    // 2. Starts with ingredient name (prefer shorter CIQUAL names, e.g. "Aubergine, crue")
+    const starts = CIQUAL_INDEX.filter(it =>
+      it.head.startsWith(cand + " ") || it.norm.startsWith(cand + ",") || it.norm.startsWith(cand + " ")
+    );
+    if (starts.length) {
+      starts.sort((a, b) => a.norm.length - b.norm.length);
+      return starts[0].row;
+    }
   }
-  // 3. Contains ingredient name
-  const contains = CIQUAL_INDEX.filter(it => it.norm.includes(q));
-  if (contains.length) {
-    contains.sort((a, b) => a.norm.length - b.norm.length);
-    return contains[0].row;
-  }
-  // 4. First word fallback if meaningful (>= 4 chars)
-  const firstWord = q.split(" ")[0];
-  if (firstWord && firstWord.length >= 4) {
-    const fwMatches = CIQUAL_INDEX.filter(it => it.norm.startsWith(firstWord));
-    if (fwMatches.length) {
-      fwMatches.sort((a, b) => a.norm.length - b.norm.length);
-      return fwMatches[0].row;
+
+  // 3. Contains query (prefer head match, then shortest name)
+  const qWords = singQ.split(" ").filter(w => w.length >= 3);
+  if (qWords.length) {
+    const allInHead = CIQUAL_INDEX.filter(it =>
+      qWords.every(w => it.headWords.includes(w) || it.head.includes(w))
+    );
+    if (allInHead.length) {
+      allInHead.sort((a, b) => a.norm.length - b.norm.length);
+      return allInHead[0].row;
+    }
+
+    // 4. First meaningful word fallback (prefer exact head word match)
+    const fw = qWords[0];
+    if (fw && fw.length >= 3) {
+      const fwHead = CIQUAL_INDEX.filter(it => it.headWords[0] === fw || it.head.startsWith(fw + " ") || it.head === fw);
+      if (fwHead.length) {
+        fwHead.sort((a, b) => a.norm.length - b.norm.length);
+        return fwHead[0].row;
+      }
+      const fwAny = CIQUAL_INDEX.filter(it => it.norm.includes(fw));
+      if (fwAny.length) {
+        fwAny.sort((a, b) => a.norm.length - b.norm.length);
+        return fwAny[0].row;
+      }
     }
   }
   return null;
@@ -2577,7 +2642,7 @@ function calculateRecipeNutrition(recipe) {
   return { total: totals, perServing: per, servings, matchedCount, totalIngredients: list.length };
 }
 
-function openNutritionModal(recipeId) {
+async function openNutritionModal(recipeId) {
   const recipe = state.recipes.find(r => r.id === recipeId);
   if (!recipe) return;
   const modal = document.getElementById("nutrition-modal");
@@ -2586,11 +2651,20 @@ function openNutritionModal(recipeId) {
   const rowsEl = document.getElementById("nutrition-rows");
   if (!modal || !rowsEl) return;
 
+  if (!CIQUAL_INDEX || !CIQUAL_INDEX.length) {
+    if (subEl) subEl.textContent = "Chargement de la base CIQUAL 2025...";
+    await loadCiqualTable();
+  }
+
   const nut = calculateRecipeNutrition(recipe);
   const p = nut.perServing;
   if (titleEl) titleEl.textContent = recipe.title;
   if (subEl) {
-    subEl.textContent = `Par personne (${nut.servings} pers.) · ${nut.matchedCount}/${nut.totalIngredients} ingrédient(s) trouvés dans CIQUAL 2025`;
+    if (CIQUAL_LOAD_ERROR && nut.matchedCount === 0) {
+      subEl.textContent = `Par personne (${nut.servings} pers.) · ⚠️ ${CIQUAL_LOAD_ERROR}`;
+    } else {
+      subEl.textContent = `Par personne (${nut.servings} pers.) · ${nut.matchedCount}/${nut.totalIngredients} ingrédient(s) trouvés dans CIQUAL 2025`;
+    }
   }
 
   const fmt = (v, d = 0) => {
