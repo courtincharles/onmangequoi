@@ -459,7 +459,13 @@ function matchesDiet(recipe, diet) {
   );
   if (diet === "tous" || diet === "vegetarien") return isVegetarianRecipe(recipe);
   if (diet === "vegetalien") {
-    const animal = ["oeuf", "œuf", "fromage", "parmesan", "mozzarella", "chevre", "chèvre", "beurre", "creme", "crème", "lait"];
+    const animal = [
+      "oeuf", "œuf", "fromage", "parmesan", "mozzarella", "chevre", "chèvre",
+      "brie", "burrata", "camembert", "cheddar", "comte", "comté", "emmental",
+      "feta", "gorgonzola", "gouda", "gruyere", "gruyère", "halloumi",
+      "mascarpone", "pecorino", "reblochon", "ricotta", "roquefort", "yaourt",
+      "beurre", "creme", "crème", "lait", "miel"
+    ];
     return isVegetarianRecipe(recipe) && !animal.some(a => hay.includes(normalize(a)));
   }
   if (diet === "sans-gluten") {
@@ -646,7 +652,11 @@ function setupDietButtons() {
 
 function generateWeek(showAlert = true) {
   const usedIds = [];
-  const pool = getAvailableRecipes().length ? getAvailableRecipes() : state.recipes.filter(r => !recipeHasExcluded(r));
+  const pool = getAvailableRecipes();
+  if (!pool.length) {
+    if (showAlert) alert("Aucune recette ne correspond au filtre actif et à tes exclusions.");
+    return;
+  }
   const nextWeek = {};
   for (const day of DAYS) {
     nextWeek[day] = {};
