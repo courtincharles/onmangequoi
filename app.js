@@ -48,13 +48,20 @@ async function refreshAuthUI() {
   const inEl = document.getElementById("auth-logged-in");
   const emailEl = document.getElementById("auth-user-email");
 
+  const isLoggedIn = Boolean(currentUser);
   if (authBtn) {
-    authBtn.classList.toggle("logged-in", Boolean(currentUser));
-    authBtn.title = currentUser ? `Connecté : ${currentUser.email}` : "Mon compte";
+    authBtn.classList.toggle("logged-in", isLoggedIn);
+    authBtn.classList.toggle("logged-out", !isLoggedIn);
+    authBtn.dataset.authState = isLoggedIn ? "online" : "local";
+    authBtn.title = isLoggedIn
+      ? `Connecté au catalogue (${currentUser.email || "compte actif"})`
+      : "Mode local (non connecté au catalogue)";
+    authBtn.setAttribute("aria-label", authBtn.title);
   }
-  if (outEl) outEl.classList.toggle("hidden", Boolean(currentUser));
-  if (inEl) inEl.classList.toggle("hidden", !currentUser);
-  if (emailEl) emailEl.textContent = currentUser ? currentUser.email : "";
+
+  if (outEl) outEl.classList.toggle("hidden", isLoggedIn);
+  if (inEl) inEl.classList.toggle("hidden", !isLoggedIn);
+  if (emailEl && isLoggedIn) emailEl.textContent = currentUser.email || "";
 }
 
 
@@ -1742,11 +1749,6 @@ function setupAddRecipe() {
       steps,
       isCustom: true
     };
-
-    if (!isVegetarianRecipe(newRecipe)) {
-      alert("Cette recette contient de la viande, du poisson ou des fruits de mer : refusée en mode végétarien.");
-      return;
-    }
 
     if (sb && currentUser) {
       try {
