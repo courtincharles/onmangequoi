@@ -506,27 +506,35 @@ function recipeTextHaystack(recipe) {
   );
 }
 
+function hasNormalizedTerm(hay, term) {
+  const cleanTerm = normalize(term);
+  if (!cleanTerm) return false;
+  const escaped = cleanTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const rx = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`);
+  return rx.test(hay);
+}
+
 function hasFishOrSeafood(recipe) {
   const hay = recipeTextHaystack(recipe);
-  return FISH_SEAFOOD_TERMS.some(t => hay.includes(normalize(t)));
+  return FISH_SEAFOOD_TERMS.some(t => hasNormalizedTerm(hay, t));
 }
 
 function hasMeat(recipe) {
   const hay = recipeTextHaystack(recipe);
-  return MEAT_TERMS.some(t => hay.includes(normalize(t)));
+  return MEAT_TERMS.some(t => hasNormalizedTerm(hay, t));
 }
 
 function isGlutenFreeRecipe(recipe) {
   const hay = recipeTextHaystack(recipe);
   // Autorise explicitement les mentions "sans gluten"
   const cleaned = hay.replace(/sans\s+gluten/g, "");
-  return !GLUTEN_TERMS.some(term => cleaned.includes(normalize(term)));
+  return !GLUTEN_TERMS.some(term => hasNormalizedTerm(cleaned, term));
 }
 
 function isVeganRecipe(recipe) {
   if (!isVegetarianRecipe(recipe)) return false;
   const hay = recipeTextHaystack(recipe);
-  return !DAIRY_EGG_ANIMAL_TERMS.some(a => hay.includes(normalize(a)));
+  return !DAIRY_EGG_ANIMAL_TERMS.some(a => hasNormalizedTerm(hay, a));
 }
 
 function getRecipeSugarLevel(recipe) {
@@ -588,10 +596,8 @@ function renderRecipeDietaryBadges(recipe) {
 }
 
 function isVegetarianRecipe(recipe) {
-  const hay = normalize(
-    recipe.title + " " + (recipe.ingredients || []).map(i => i.name).join(" ")
-  );
-  return !FORBIDDEN_NON_VEG.some(term => hay.includes(normalize(term)));
+  const hay = recipeTextHaystack(recipe);
+  return !FORBIDDEN_NON_VEG.some(term => hasNormalizedTerm(hay, term));
 }
 
 function matchesDiet(recipe, diet) {
