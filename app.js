@@ -2987,103 +2987,51 @@ document.addEventListener("DOMContentLoaded", () => {
     if (submitBtn) submitBtn.disabled = true;
     if (feedback) feedback.textContent = gateMode === "signup" ? "Création du compte..." : "Connexion...";
 
-    try {
-      const res = gateMode === "signup"
-        ? await sb.auth.signUp({ email, password })
-        : await sb.auth.signInWithPassword({ email, password });
+    const withTimeout = (promise, ms = 12000) => Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error("Délai dépassé (réseau ou Supabase lent).")), ms))
+    ]);
 
-      if (res.error) {
+    try {
+      const res = await withTimeout(
+        gateMode === "signup"
+          ? sb.auth.signUp({ email, password })
+          : sb.auth.signInWithPassword({ email, password }),
+        12000
+      );
+
+      if (res?.error) {
         if (feedback) feedback.textContent = res.error.message;
       } else if (gateMode === "signup") {
-        // Forcer la déconnexion si Supabase a créé une session automatique
-        if (res.data?.session) {
-          await sb.auth.signOut();
+        if (res?.data?.session) {
+          try { await withTimeout(sb.auth.signOut(), 5000); } catch (_) {}
         }
         currentUser = null;
-        if (typeof refreshAuthUI === "function") await refreshAuthUI();
-        gateMode = "login";
-        if (typeof setGateMode === "function") setGateMode("login");
-        if (passInput) passInput.value = "";
-        if (feedback) {
-          feedback.textContent = "Votre compte a été créé, veuillez vous connecter.";
+        if (typeof refreshAuthUI === "function") {
+          try { await withTimeout(refreshAuthUI(), 5000); } catch (_) {}
         }
+        if (feedback) feedback.textContent = "Compte créé. Connectez-vous maintenant.";
+        const loginTab = document.querySelector('.auth-gate-tab[data-auth-mode="login"]');
+        loginTab?.click();
       } else {
-        if (feedback) feedback.textContent = "Connecté !";
-        if (typeof refreshAuthUI === "function") await refreshAuthUI();
-        setTimeout(() => hideGate(), 400);
+        currentUser = res?.data?.user || res?.data?.session?.user || null;
+        try { sessionStorage.removeItem("omq_guest_mode"); } catch (_) {}
+        try { localStorage.removeItem("omq_guest_mode"); } catch (_) {}
+        if (typeof refreshAuthUI === "function") {
+          try { await withTimeout(refreshAuthUI(), 5000); } catch (_) {}
+        }
+        hideGate();
+        if (typeof syncFromSupabase === "function") {
+          syncFromSupabase({ forceRetry: true }).catch(() => {});
+        }
       }
     } catch (err) {
-      if (feedback) feedback.textContent = err?.message || "Erreur de connexion.";
+      if (feedback) {
+        feedback.textContent = (err && err.message) ? err.message : "Connexion impossible. Réessayez.";
+      }
     } finally {
       if (submitBtn) submitBtn.disabled = false;
     }
-  });
-
-  // Check session on startup (and keep auth-gate non-blocking if user clicked guest/local)
-  const checkStartupAuth = async () => {
-    if (sessionStorage.getItem("omq_guest_mode") === "1" || localStorage.getItem("omq_guest_mode") === "1") {
-      hideGate();
-      return;
-    }
-    if (typeof sb !== "undefined" && sb) {
-      try {
-        const { data } = await sb.auth.getSession();
-        if (data?.session?.user) {
-          hideGate();
-          return;
-        }
-      } catch (_) {}
-    }
-    showGate();
-  };
-  if (document.readyState === "loading") {
-    window.addEventListener("DOMContentLoaded", checkStartupAuth, { once: true });
-  } else {
-    checkStartupAuth();
-  }
-})();
-
-
-// === Anti-zoom lock (except crop canvas) ===
-(function lockAppZoom() {
-  if (typeof window === "undefined" || window.__omqZoomLocked) return;
-  window.__omqZoomLocked = true;
-
-  const isCropTarget = (target) =>
-    target && typeof target.closest === "function" && !!target.closest("#edit-crop-canvas");
-
-  document.addEventListener("dblclick", (e) => {
-    if (isCropTarget(e.target)) return;
-    e.preventDefault();
-  }, { passive: false });
-
-  let lastTouchEnd = 0;
-  document.addEventListener("touchend", (e) => {
-    if (isCropTarget(e.target)) return;
-    const now = Date.now();
-    if (now - lastTouchEnd <= 300) {
-      e.preventDefault();
-    }
-    lastTouchEnd = now;
-  }, { passive: false });
-
-  document.addEventListener("touchmove", (e) => {
-    if (isCropTarget(e.target)) return;
-    if (e.touches && e.touches.length > 1) {
-      e.preventDefault();
-    }
-  }, { passive: false });
-
-  window.addEventListener("wheel", (e) => {
-    if (e.ctrlKey || e.metaKey) {
-      e.preventDefault();
-    }
-  }, { passive: false });
-
-  ["gesturestart", "gesturechange", "gestureend"].forEach((evt) => {
-    document.addEventListener(evt, (e) => {
-      e.preventDefault();
-    }, { passive: false });
   });
 })();
 
