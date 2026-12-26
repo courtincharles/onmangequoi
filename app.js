@@ -942,9 +942,20 @@ function showDietToast(message) {
   }, 4200);
 }
 
-function generateWeek(showAlert = true) {
+async function generateWeek(showAlert = true) {
+  if (!state.recipes.length && typeof loadRecipes === "function") {
+    try { await loadRecipes(); } catch (_) {}
+  }
+  if (sb && !state.recipes.length && typeof syncFromSupabase === "function") {
+    try { await syncFromSupabase({ allowUnauth: true }); } catch (_) {}
+  }
   const usedIds = [];
-  const pool = getAvailableRecipes();
+  let pool = getAvailableRecipes();
+  if (!pool.length && state.recipes.length) {
+    // Fallback si les exclusions ou le filtre actif vident temporairement le catalogue
+    const dietOnly = state.recipes.filter(r => matchesDiet(r, activeDiet));
+    pool = dietOnly.length ? dietOnly : state.recipes.slice();
+  }
   if (!pool.length) {
     const emptyWeek = {};
     for (const day of DAYS) {
@@ -2175,12 +2186,14 @@ function setupTabsAndModals() {
     });
   });
 
-  document.getElementById("btn-validate-home").addEventListener("click", () => {
-    generateWeek(true);
+  document.getElementById("btn-validate-home").addEventListener("click", async () => {
+    await generateWeek(true);
     switchTab("week");
   });
 
-  document.getElementById("btn-generate-week").addEventListener("click", () => generateWeek(true));
+  document.getElementById("btn-generate-week").addEventListener("click", async () => {
+    await generateWeek(true);
+  });
 
   document.getElementById("btn-reset-shopping").addEventListener("click", () => {
     state.checkedShopping = {};
