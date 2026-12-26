@@ -573,9 +573,15 @@ function hasMeat(recipe) {
 }
 
 function isGlutenFreeRecipe(recipe) {
+  if (!isVegetarianRecipe(recipe)) return false;
   const hay = recipeTextHaystack(recipe);
-  // Autorise explicitement les mentions "sans gluten"
-  const cleaned = hay.replace(/sans\s+gluten/g, "");
+  // Neutralise les mentions explicitement sans gluten avant l'analyse
+  const cleaned = hay
+    .replace(/\bsans\s+gluten\b/g, " ")
+    .replace(/\bfarine\s+d[e'\s]+(riz|pois\s+chiche|mais|sarrasin|amande|amandes|coco|chataigne|lupin|manioc|tapioca|quinoa|millet|sorgho|teff)\b/g, " ")
+    .replace(/\bpates?\s+de\s+(riz|sarrasin|lentilles?|pois\s+chiches?|mais)\b/g, " ")
+    .replace(/\bnouilles?\s+de\s+(riz|soba\s+100%\s+sarrasin|konjac|patate\s+douce)\b/g, " ")
+    .replace(/\bsauce\s+soja\s+tamari\b/g, "tamari");
   return !GLUTEN_TERMS.some(term => hasNormalizedTerm(cleaned, term));
 }
 
@@ -598,10 +604,10 @@ function getRecipeSugarLevel(recipe) {
     "datte", "dattes", "figue", "figues", "raisin", "raisins", "pruneau", "pruneaux",
     "abricot", "banane", "mangue", "ananas", "cerise", "cerises", "cranberry", "pomme", "poire"
   ];
-  if (strictSugarTerms.some(t => hay.includes(normalize(t)))) {
+  if (strictSugarTerms.some(t => hasNormalizedTerm(hay, t))) {
     return "strict"; // Rouge : sucre ajouté / sucré
   }
-  if (sweetFruitTerms.some(t => hay.includes(normalize(t)))) {
+  if (sweetFruitTerms.some(t => hasNormalizedTerm(hay, t))) {
     return "low"; // Orange : low sugar (sucres naturels de fruits)
   }
   return "added-free"; // Vert : no sucre ajouté
@@ -722,7 +728,8 @@ function matchesDiet(recipe, diet) {
       "chocolat", "cacao", "nutella", "pate a tartiner", "biscuit", "gateau",
       "brioche", "viennoiserie", "compote", "sorbet", "glace", "melasse"
     ];
-    if (addedSugarTerms.some(term => hay.includes(normalize(term)))) return false;
+    const cleanedSugarHay = hay.replace(/\bsans\s+sucre(s)?(\s+ajoute(s)?)?\b/g, " ");
+    if (addedSugarTerms.some(term => hasNormalizedTerm(cleanedSugarHay, term))) return false;
 
     const mode = sugarMode || "ajoutes";
     if (mode === "ajoutes") {
