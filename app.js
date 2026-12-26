@@ -598,11 +598,14 @@ const OMQ_AVATAR_STORAGE_KEY = "omq_user_avatar_v1";
 
 function getUserAvatarUrl(userId = null) {
   try {
+    // 1. Priorité à l'avatar synchronisé sur le compte Supabase
+    if ((!userId || userId === currentUser?.id) && currentUser?.user_metadata?.avatar_url) {
+      return currentUser.user_metadata.avatar_url;
+    }
     const raw = localStorage.getItem(OMQ_AVATAR_STORAGE_KEY);
     const map = raw ? JSON.parse(raw) : {};
     if (userId && map[userId]) return map[userId];
     if (currentUser?.id && map[currentUser.id]) return map[currentUser.id];
-    if (currentUser?.user_metadata?.avatar_url) return currentUser.user_metadata.avatar_url;
     if (map._default) return map._default;
   } catch (_) {}
   return "";
@@ -2749,27 +2752,101 @@ document.addEventListener("DOMContentLoaded", () => {
   
   const avatarInput = document.getElementById("auth-avatar-input");
   const avatarClearBtn = document.getElementById("btn-auth-avatar-clear");
+  async function compressAvatarBlob(file, maxSize = 256, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          let w = img.naturalWidth || maxSize;
+          let h = img.naturalHeight || maxSize;
+          const scale = Math.min(1, maxSize / Math.max(w, h));
+          w = Math.max(1, Math.round(w * scale));
+          h = Math.max(1, Math.round(h * scale));
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          canvas.toBlob((blob) => {
+            if (blob) resolve({ blob, dataUrl: canvas.toDataURL("image/jpeg", quality) });
+            else reject(new Error("Compression impossible"));
+          }, "image/jpeg", quality);
+        } catch (err) {
+          reject(err);
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      };
+      img.onerror = (err) => {
+        URL.revokeObjectURL(url);
+        reject(err);
+      };
+      img.src = url;
+    });
+  }
+
+  async function uploadAvatarToStorage(blob, userId) {
+    if (!sb?.storage || !userId) return null;
+    const path = `${userId}/avatar.jpg`;
+    const { error: upErr } = await sb.storage
+      .from("avatars")
+      .upload(path, blob, { contentType: "image/jpeg", upsert: true });
+    if (upErr) throw upErr;
+    const { data } = sb.storage.from("avatars").getPublicUrl(path);
+    const publicUrl = data?.publicUrl ? `${data.publicUrl}?t=${Date.now()}` : "";
+    return publicUrl || null;
+  }
+
   avatarInput?.addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const dataUrl = String(reader.result || "");
-      setUserAvatarUrl(dataUrl, currentUser?.id);
-      if (sb && currentUser?.auth?.updateUser) {
-        try { await sb.auth.updateUser({ data: { avatar_url: dataUrl } }); } catch (_) {}
+    try {
+      const { blob, dataUrl } = await compressAvatarBlob(file, 256, 0.82);
+      let finalUrl = dataUrl;
+      let uploadedToCloud = false;
+
+      if (sb && currentUser?.id) {
+        try {
+          const storageUrl = await uploadAvatarToStorage(blob, currentUser.id);
+          if (storageUrl) {
+            finalUrl = storageUrl;
+            uploadedToCloud = true;
+          }
+        } catch (err) {
+          console.warn("Upload avatars bucket échoué, repli metadata:", err?.message || err);
+        }
+        try {
+          const { data, error } = await sb.auth.updateUser({ data: { avatar_url: finalUrl } });
+          if (!error && data?.user) {
+            currentUser = data.user;
+          }
+        } catch (_) {}
       }
+
+      setUserAvatarUrl(finalUrl, currentUser?.id);
       await refreshAuthUI();
       renderCatalog();
-      if (typeof showDietToast === "function") showDietToast("Photo de profil mise à jour.");
-    };
-    reader.readAsDataURL(file);
+      if (typeof showDietToast === "function") {
+        showDietToast(uploadedToCloud ? "Photo envoyée sur Supabase Storage." : "Photo de profil mise à jour.");
+      }
+    } catch (_) {
+      if (typeof showDietToast === "function") showDietToast("Impossible de lire cette image.");
+    }
   });
   avatarClearBtn?.addEventListener("click", async () => {
     setUserAvatarUrl("", currentUser?.id);
     if (avatarInput) avatarInput.value = "";
-    if (sb && currentUser?.auth?.updateUser) {
-      try { await sb.auth.updateUser({ data: { avatar_url: "" } }); } catch (_) {}
+    if (sb && currentUser?.id) {
+      try {
+        await sb.storage.from("avatars").remove([`${currentUser.id}/avatar.jpg`]);
+      } catch (_) {}
+      try {
+        const { data, error } = await sb.auth.updateUser({ data: { avatar_url: "" } });
+        if (!error && data?.user) {
+          currentUser = data.user;
+        }
+      } catch (_) {}
     }
     await refreshAuthUI();
     renderCatalog();
