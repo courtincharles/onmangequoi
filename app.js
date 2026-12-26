@@ -3072,7 +3072,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // --- V10.10 CIQUAL 2025 COMPLETE NUTRITION TABLE (FIXED) ---
 let CIQUAL_DATA = [];
-let CIQUAL_INDEX = null;
+var CIQUAL_INDEX = null;
 let CIQUAL_LOAD_ERROR = null;
 let CIQUAL_LOADING_PROMISE = null;
 
