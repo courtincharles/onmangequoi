@@ -512,15 +512,47 @@ function formatTimeString(val) {
 
 
 const GLUTEN_TERMS = [
-  "gluten", "ble", "blé", "farine", "pate", "pâte", "pates", "pâtes",
-  "spaghetti", "tagliatelle", "penne", "fusilli", "macaroni", "coquillette", "coquillettes",
-  "nouille", "nouilles", "ramen", "udon", "gnocchi", "gnocchis",
-  "pain", "baguette", "chapelure", "crouton", "croutons", "toast", "brioche",
-  "croissant", "viennoiserie", "feuilletage", "pate feuilletee", "pâte feuilletée",
-  "pate brisee", "pâte brisée", "pate sucree", "pâte sucrée",
-  "tortilla", "tortillas", "wrap", "naan", "pita", "couscous", "semoule", "boulgour", "bulgur",
-  "orge", "seigle", "epeautre", "épeautre", "kamut", "malt", "biere", "bière",
-  "sauce soja", "soja sauce", "seitan", "biscuit", "gateau", "gâteau", "tarte"
+  // Base & gluten explicite
+  "gluten", "ble", "blé", "farine", "farine de ble", "farine de blé", "amidon de ble", "amidon de blé",
+  "son de ble", "son de blé", "germe de ble", "germe de blé", "gluten de ble", "gluten de blé",
+
+  // Pâtes alimentaires & dérivés
+  "pate", "pâte", "pates", "pâtes", "spaghetti", "spaghettis", "tagliatelle", "tagliatelles",
+  "penne", "fusilli", "macaroni", "macaronis", "coquillette", "coquillettes", "rigatoni", "farfalle",
+  "linguine", "pappardelle", "fettuccine", "lasagne", "lasagnes", "cannelloni", "ravioli", "raviolis",
+  "tortellini", "tortellinis", "vermicelle", "vermicelles", "orzo", "reginette", "nouille", "nouilles",
+  "ramen", "udon", "soba", "gnocchi", "gnocchis",
+
+  // Pains, viennoiseries & boulangerie
+  "pain", "pains", "baguette", "baguettes", "pain de mie", "pain complet", "pain blanc", "pain campagne",
+  "pain de campagne", "pain suedois", "pain suédois", "pain pita", "pain burger", "pain a burger", "pain à burger",
+  "pain hot dog", "pain a hot dog", "pain à hot dog", "pain d'epices", "pain d'épices", "pain perdu",
+  "bagel", "bagels", "bun", "buns", "focaccia", "ciabatta", "chapelure", "panko", "crouton", "croutons",
+  "toast", "toasts", "brioche", "brioches", "croissant", "croissants", "pain au chocolat", "chocolatine",
+  "pain aux raisins", "viennoiserie", "viennoiseries", "feuilletage", "pate feuilletee", "pâte feuilletée",
+  "pate brisee", "pâte brisée", "pate sucree", "pâte sucrée", "pate sablee", "pâte sablée",
+  "pate a choux", "pâte à choux", "pate a pizza", "pâte à pizza", "fond de tarte", "pate a tarte", "pâte à tarte",
+  "tortilla", "tortillas", "wrap", "wraps", "naan", "naans", "pita", "pitas", "gaufre", "gaufres", "crepe", "crêpe",
+  "crepes", "crêpes", "pancake", "pancakes", "beignet", "beignets", "donut", "donuts", "muffin", "muffins",
+  "cookie", "cookies", "biscuit", "biscuits", "sable", "sablés", "sablier", "gateau", "gâteau", "gateaux", "gâteaux",
+  "tarte", "tartes", "tartelette", "tartelettes", "génoise", "genoise", "financiers", "madeleine", "madeleines",
+  "chouquette", "chouquettes", "eclair", "éclair", "mille-feuille", "cake", "cakes", "brownie", "brownies",
+  "crumbles", "crumble",
+
+  // Céréales à gluten & dérivés
+  "couscous", "semoule", "semoule de ble", "semoule de blé", "boulgour", "bulgur", "freekeh",
+  "orge", "orge perle", "orge perlé", "seigle", "farine de seigle", "epeautre", "épeautre",
+  "grand epeautre", "grand épeautre", "petit epeautre", "petit épeautre", "engrain", "kamut",
+  "triticale", "avoine", "flocons d'avoine", "son d'avoine", "farine d'avoine",
+
+  // Malt, boissons & sauces
+  "malt", "extrait de malt", "orge maltee", "orge maltée", "biere", "bière", "bieres", "bières",
+  "vinaigre de malt", "sauce soja", "soja sauce", "shoyu", "teriyaki", "sauce hoisin", "sauce huitre", "sauce huître",
+  "roux", "veloute", "velouté", "bechamel", "béchamel",
+
+  // Substituts protéinés à base de gluten
+  "seitan", "simili carne", "simili-carne", "steak de soja", "proteines de ble", "protéines de blé",
+  "proteines texturees de ble", "protéines texturées de blé"
 ];
 
 const FISH_SEAFOOD_TERMS = [
@@ -577,10 +609,12 @@ function isGlutenFreeRecipe(recipe) {
   const hay = recipeTextHaystack(recipe);
   // Neutralise les mentions explicitement sans gluten avant l'analyse
   const cleaned = hay
+    .replace(/\b(avoine|flocons?\s+d['\s]?avoine|farine\s+d['\s]?avoine)\s+(certifie[e]?\s+)?sans\s+gluten\b/g, " ")
     .replace(/\bsans\s+gluten\b/g, " ")
     .replace(/\bfarine\s+d[e'\s]+(riz|pois\s+chiche|mais|sarrasin|amande|amandes|coco|chataigne|lupin|manioc|tapioca|quinoa|millet|sorgho|teff)\b/g, " ")
     .replace(/\bpates?\s+de\s+(riz|sarrasin|lentilles?|pois\s+chiches?|mais)\b/g, " ")
-    .replace(/\bnouilles?\s+de\s+(riz|soba\s+100%\s+sarrasin|konjac|patate\s+douce)\b/g, " ")
+    .replace(/\bnouilles?\s+de\s+(riz|konjac|patate\s+douce)\b/g, " ")
+    .replace(/\bsoba\s+100%\s+sarrasin\b/g, " ")
     .replace(/\bsauce\s+soja\s+tamari\b/g, "tamari");
   return !GLUTEN_TERMS.some(term => hasNormalizedTerm(cleaned, term));
 }
