@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>On Mange Quoi ? — V10.2</title>
-  <link rel="stylesheet" href="styles.css?v=10.63" />
+  <link rel="stylesheet" href="styles.css?v=10.64" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="OMQ" />
@@ -596,7 +596,7 @@
     </div><!-- /.device-frame -->
   </div><!-- /.device-shell-outer -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=10.63"></script>
+  <script src="app.js?v=10.64"></script>
 
 <script>
 document.addEventListener("click", (e) => {
@@ -855,26 +855,44 @@ document.addEventListener("click", (e) => {
     }
   }
 
-  function onEnd(targetEl) {
+  let downTarget = null;
+  let lastSwipeAt = 0;
+
+  function onEnd(clientX, clientY, targetEl) {
     if (!tracking) return;
     tracking = false;
     pointerId = null;
     track.style.transition = "";
-    if (axisLocked === "x" && Math.abs(deltaX) > 42) {
+    const movedHoriz = axisLocked === "x" && Math.abs(deltaX) > 42;
+    if (movedHoriz) {
+      lastSwipeAt = Date.now();
       goTo(index + (deltaX < 0 ? 1 : -1));
     } else {
       goTo(index);
-      if (!axisLocked && Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10 && targetEl) {
-        const slide = targetEl.closest(".hero-slide[data-tip-slot]");
-        if (slide) openTipModal(Number(slide.getAttribute("data-tip-slot")));
+      if (Math.abs(deltaX) < 12 && Math.abs(deltaY) < 12) {
+        const el = downTarget || targetEl || (typeof clientX === "number" ? document.elementFromPoint(clientX, clientY) : null);
+        const slide = el && el.closest ? el.closest(".hero-slide[data-tip-slot]") : null;
+        if (slide) {
+          lastSwipeAt = Date.now();
+          openTipModal(Number(slide.getAttribute("data-tip-slot")));
+        }
       }
     }
     axisLocked = null;
+    downTarget = null;
   }
+
+  // Fallback click handler for browsers/accessibility clicks
+  track.addEventListener("click", (e) => {
+    if (Date.now() - lastSwipeAt < 350) return;
+    const slide = e.target && e.target.closest ? e.target.closest(".hero-slide[data-tip-slot]") : null;
+    if (slide) openTipModal(Number(slide.getAttribute("data-tip-slot")));
+  });
 
   if (window.PointerEvent) {
     track.addEventListener("pointerdown", (e) => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
+      downTarget = e.target;
       onStart(e.clientX, e.clientY, e.pointerId);
       try { track.setPointerCapture(e.pointerId); } catch (_) {}
     });
@@ -885,13 +903,23 @@ document.addEventListener("click", (e) => {
     track.addEventListener("pointerup", (e) => {
       if (!tracking || (pointerId !== null && e.pointerId !== pointerId)) return;
       try { track.releasePointerCapture(e.pointerId); } catch (_) {}
-      onEnd(e.target);
+      onEnd(e.clientX, e.clientY, e.target);
     });
-    track.addEventListener("pointercancel", () => onEnd(null));
+    track.addEventListener("pointercancel", () => {
+      tracking = false;
+      pointerId = null;
+      axisLocked = null;
+      downTarget = null;
+      track.style.transition = "";
+      goTo(index);
+    });
   } else {
     track.addEventListener("touchstart", (e) => {
       const t = e.touches[0];
-      if (t) onStart(t.clientX, t.clientY, null);
+      if (t) {
+        downTarget = e.target;
+        onStart(t.clientX, t.clientY, null);
+      }
     }, { passive: true });
     track.addEventListener("touchmove", (e) => {
       const t = e.touches[0];
@@ -900,9 +928,15 @@ document.addEventListener("click", (e) => {
     track.addEventListener("touchend", (e) => {
       const t = e.changedTouches[0];
       const el = t ? document.elementFromPoint(t.clientX, t.clientY) : null;
-      onEnd(el);
+      onEnd(t ? t.clientX : undefined, t ? t.clientY : undefined, el);
     });
-    track.addEventListener("touchcancel", () => onEnd(null));
+    track.addEventListener("touchcancel", () => {
+      tracking = false;
+      axisLocked = null;
+      downTarget = null;
+      track.style.transition = "";
+      goTo(index);
+    });
   }
 
   // Regenerate on load, auth/sync events, or explicit call
