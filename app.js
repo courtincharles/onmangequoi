@@ -610,13 +610,17 @@ function setUserAvatarUrl(dataUrl, userId = null) {
 
 function renderAuthorAvatarBadge(recipe) {
   const isDessert = inferRecipeCategory(recipe) === "dessert";
-  const avatarUrl = recipe.authorAvatar || (recipe.owner_id === currentUser?.id ? getUserAvatarUrl(recipe.owner_id) : "") || (!recipe.owner_id && recipe.isCustom ? getUserAvatarUrl() : "");
-  const initial = (recipe.authorName || currentUser?.email || "U").trim().charAt(0).toUpperCase() || "U";
+  const avatarUrl =
+    recipe.authorAvatar ||
+    (recipe.owner_id && recipe.owner_id === currentUser?.id ? getUserAvatarUrl(recipe.owner_id) : "") ||
+    (!recipe.owner_id && recipe.isCustom ? getUserAvatarUrl() : "") ||
+    (currentUser ? getUserAvatarUrl(currentUser.id) : "");
+  const label = recipe.authorName || currentUser?.email || "Auteur";
+  const initial = String(label).trim().charAt(0).toUpperCase() || "U";
   if (avatarUrl) {
-    return `<img class="recipe-author-avatar${isDessert ? " is-dessert" : ""}" src="${avatarUrl}" alt="Auteur de ${recipe.title}" title="Posté par ${recipe.authorName || currentUser?.email || "utilisateur"}" />`;
+    return `<img class="recipe-author-avatar${isDessert ? " is-dessert" : ""}" src="${avatarUrl}" alt="Photo de profil de ${label}" title="Posté par ${label}" />`;
   }
-  if (!isDessert) return "";
-  return `<span class="recipe-author-avatar recipe-author-avatar--fallback" title="Dessert — aucune photo de profil définie">${initial}</span>`;
+  return `<span class="recipe-author-avatar recipe-author-avatar--fallback" title="Posté par ${label}">${initial}</span>`;
 }
 
 function renderRecipeDietaryBadges(recipe) {
@@ -1201,7 +1205,7 @@ function renderCatalog() {
         <img src="${r.image || "assets/recipes/01.svg"}" alt="${r.title}" />
         <button type="button" class="recipe-col-btn" title="Ranger dans une collection">+ Collection${colNames.length ? ` (${colNames.length})` : ""}</button>
         ${selectMode ? `<input type="checkbox" class="recipe-select-check" ${isSel ? "checked" : ""} aria-label="Sélectionner ${r.title}" />` : ""}
-        ${inferRecipeCategory(r) === "dessert" ? renderAuthorAvatarBadge(r) : ""}
+        ${renderAuthorAvatarBadge(r)}
       </div>
       <div class="recipe-card-body">
         <h3>${r.title}</h3>

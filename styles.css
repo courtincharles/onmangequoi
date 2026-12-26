@@ -2565,15 +2565,18 @@ button.protein-pill:hover {
 }
 .recipe-author-avatar {
   position: absolute;
+  top: 10px;
   right: 10px;
-  bottom: 10px;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 999px;
   object-fit: cover;
   border: 2.5px solid #ffffff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  z-index: 2;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  z-index: 3;
+}
+.recipe-author-avatar.is-dessert {
+  border-color: #f59e0b;
 }
 .recipe-author-avatar--fallback {
   display: inline-flex;
