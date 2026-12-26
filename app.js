@@ -167,9 +167,23 @@ async function syncFromSupabase(options = {}) {
     if (!Array.isArray(data)) return;
 
     supabaseAuthBlocked = false;
-    const remoteRecipes = data.map(mapDbRecipeToLocal).filter(r => isVegetarianRecipe(r));
+    const remoteRecipes = data.map(row => {
+      const mapped = mapDbRecipeToLocal(row);
+      const localEdit = state.editedRecipes?.[mapped.id];
+      const hasDbCategory = Boolean(row.category || row.course);
+      if (!hasDbCategory && localEdit?.category) {
+        return { ...mapped, category: localEdit.category };
+      }
+      if (localEdit && localEdit._categoryUpdatedAt && (!row.updated_at || localEdit._categoryUpdatedAt > Date.parse(row.updated_at))) {
+        return { ...mapped, category: localEdit.category || mapped.category };
+      }
+      return mapped;
+    }).filter(r => isVegetarianRecipe(r));
     const remoteIds = new Set(remoteRecipes.map(r => r.id));
-    const localOnly = state.recipes.filter(r => !r.isRemote && !remoteIds.has(r.id));
+    const localOnly = state.recipes.filter(r => !r.isRemote && !remoteIds.has(r.id)).map(r => {
+      const localEdit = state.editedRecipes?.[r.id];
+      return localEdit?.category ? { ...r, category: localEdit.category } : r;
+    });
     state.recipes = [...remoteRecipes, ...localOnly].filter(r => !state.deletedRecipeIds.includes(r.id));
     saveState();
     renderAll();
@@ -2527,24 +2541,49 @@ function setupEditRecipe() {
       return;
     }
 
-    state.recipes[idx] = updated;
-    if (sb && currentUser && updated.isRemote && updated.owner_id === currentUser.id) {
-      sb.from("recipes").update({
-        title: updated.title,
-        level: updated.level,
-        servings: updated.servings,
-        prep_time: updated.prepTime,
-        rest_time: updated.restTime,
-        cook_time: updated.cookTime,
-        total_time: updated.totalTime,
-        image_url: updated.image,
-        category: updated.category,
-        visibility: updated.visibility,
-        ingredients: updated.ingredients,
-        steps: updated.steps
-      }).eq("id", updated.id).then(() => {});
-    } else if (!updated.isCustom) {
-      state.editedRecipes[id] = updated;
+    const updatedWithMeta = { ...updated, _categoryUpdatedAt: Date.now() };
+    state.recipes[idx] = updatedWithMeta;
+    state.editedRecipes[id] = {
+      ...(state.editedRecipes[id] || {}),
+      id,
+      category: updatedWithMeta.category,
+      _categoryUpdatedAt: updatedWithMeta._categoryUpdatedAt,
+      ...(updatedWithMeta.isCustom ? {} : {
+        title: updatedWithMeta.title,
+        level: updatedWithMeta.level,
+        servings: updatedWithMeta.servings,
+        prepTime: updatedWithMeta.prepTime,
+        restTime: updatedWithMeta.restTime,
+        cookTime: updatedWithMeta.cookTime,
+        totalTime: updatedWithMeta.totalTime,
+        image: updatedWithMeta.image,
+        visibility: updatedWithMeta.visibility,
+        ingredients: updatedWithMeta.ingredients,
+        steps: updatedWithMeta.steps
+      })
+    };
+    if (sb && currentUser && updatedWithMeta.isRemote && updatedWithMeta.owner_id === currentUser.id) {
+      const payload = {
+        title: updatedWithMeta.title,
+        level: updatedWithMeta.level,
+        servings: updatedWithMeta.servings,
+        prep_time: updatedWithMeta.prepTime,
+        rest_time: updatedWithMeta.restTime,
+        cook_time: updatedWithMeta.cookTime,
+        total_time: updatedWithMeta.totalTime,
+        image_url: updatedWithMeta.image,
+        category: updatedWithMeta.category,
+        visibility: updatedWithMeta.visibility,
+        ingredients: updatedWithMeta.ingredients,
+        steps: updatedWithMeta.steps
+      };
+      sb.from("recipes").update(payload).eq("id", updatedWithMeta.id).then(({ error }) => {
+        if (error && /category/i.test(error.message || "")) {
+          const fallbackPayload = { ...payload };
+          delete fallbackPayload.category;
+          sb.from("recipes").update(fallbackPayload).eq("id", updatedWithMeta.id).then(() => {});
+        }
+      });
     }
     saveState();
     modal.classList.add("hidden");
