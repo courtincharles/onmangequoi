@@ -974,7 +974,6 @@ function renderWeek() {
       });
       card.appendChild(slot);
     }
-    }
     grid.appendChild(card);
   }
 }
