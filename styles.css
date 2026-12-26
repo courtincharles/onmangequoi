@@ -2691,6 +2691,9 @@ button.protein-pill:hover {
   display: flex;
   transition: transform 0.28s ease;
   will-change: transform;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .hero-slide {
   flex: 0 0 100%;
