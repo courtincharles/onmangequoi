@@ -3071,10 +3071,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 // --- V10.10 CIQUAL 2025 COMPLETE NUTRITION TABLE (FIXED) ---
-let CIQUAL_DATA = [];
+var CIQUAL_DATA = [];
 var CIQUAL_INDEX = null;
-let CIQUAL_LOAD_ERROR = null;
-let CIQUAL_LOADING_PROMISE = null;
+var CIQUAL_LOAD_ERROR = null;
+var CIQUAL_LOADING_PROMISE = null;
 
 function ciqualSingularizeWord(w) {
   if (!w || w.length < 4) return w;
