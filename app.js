@@ -1175,6 +1175,7 @@ function updateSelectionBar() {
     });
   });
 
+let activeCategoryFilter = "all";
 function renderCatalog() {
   renderCollectionsBar();
   updateSelectionBar();
@@ -1186,9 +1187,10 @@ function renderCatalog() {
     const setIds = new Set(activeCol.recipeIds || []);
     list = list.filter(r => setIds.has(r.id));
   }
-  if (activeCategoryFilter === "plat") {
+  const _catFilter = (typeof activeCategoryFilter !== "undefined" ? activeCategoryFilter : "all");
+  if (_catFilter === "plat") {
     list = list.filter(r => inferRecipeCategory(r) !== "dessert");
-  } else if (activeCategoryFilter === "dessert") {
+  } else if (_catFilter === "dessert") {
     list = list.filter(r => inferRecipeCategory(r) === "dessert");
   }
   const searchInput = document.getElementById("catalog-search-input");
@@ -3046,7 +3048,7 @@ function cleanCiqualQuery(name) {
 }
 
 async function loadCiqualTable() {
-  if (CIQUAL_INDEX && CIQUAL_INDEX.length) return true;
+  if (typeof CIQUAL_INDEX !== "undefined" && Array.isArray(CIQUAL_INDEX) && CIQUAL_INDEX.length) return true;
   if (CIQUAL_LOADING_PROMISE) return CIQUAL_LOADING_PROMISE;
 
   CIQUAL_LOADING_PROMISE = (async () => {
