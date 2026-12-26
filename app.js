@@ -462,6 +462,131 @@ function formatTimeString(val) {
   return formatDuration(parseMinutes(val));
 }
 
+
+const GLUTEN_TERMS = [
+  "gluten", "ble", "blé", "farine", "pate", "pâte", "pates", "pâtes",
+  "spaghetti", "tagliatelle", "penne", "fusilli", "macaroni", "coquillette", "coquillettes",
+  "nouille", "nouilles", "ramen", "udon", "gnocchi", "gnocchis",
+  "pain", "baguette", "chapelure", "crouton", "croutons", "toast", "brioche",
+  "croissant", "viennoiserie", "feuilletage", "pate feuilletee", "pâte feuilletée",
+  "pate brisee", "pâte brisée", "pate sucree", "pâte sucrée",
+  "tortilla", "tortillas", "wrap", "naan", "pita", "couscous", "semoule", "boulgour", "bulgur",
+  "orge", "seigle", "epeautre", "épeautre", "kamut", "malt", "biere", "bière",
+  "sauce soja", "soja sauce", "seitan", "biscuit", "gateau", "gâteau", "tarte"
+];
+
+const FISH_SEAFOOD_TERMS = [
+  "poisson", "saumon", "thon", "cabillaud", "morue", "sardine", "sardines",
+  "maquereau", "anchois", "truite", "bar", "loup", "dorade", "daurade",
+  "lieu", "colin", "merlu", "sole", "flétan", "fletan", "hareng", "espadon",
+  "crevette", "crevettes", "Gambas", "moule", "moules", "huitre", "huître", "huîtres",
+  "calamar", "calamars", "encornet", "poulpe", "seiche", "crabe", "homard",
+  "langoustine", "saint-jacques", "fruits de mer", "surimi"
+];
+
+const MEAT_TERMS = [
+  "viande", "poulet", "boeuf", "bœuf", "porc", "veau", "agneau", "mouton",
+  "jambon", "lard", "lardon", "lardons", "bacon", "saucisse", "saucisses",
+  "merguez", "chipolata", "chorizo", "canard", "magret", "dinde", "lapin",
+  "charcuterie", "steak", "hache", "haché", "rôti", "roti", "côtelette", "cotelelettes"
+];
+
+const DAIRY_EGG_ANIMAL_TERMS = [
+  "oeuf", "œuf", "oeufs", "œufs", "fromage", "parmesan", "mozzarella",
+  "chevre", "chèvre", "brie", "burrata", "camembert", "cheddar", "comte", "comté",
+  "emmental", "feta", "gorgonzola", "gouda", "gruyere", "gruyère", "halloumi",
+  "mascarpone", "pecorino", "reblochon", "ricotta", "roquefort", "yaourt", "yogourt",
+  "beurre", "creme", "crème", "lait", "petit-suisse", "faisselle", "cancoillotte",
+  "miel", "gelatine", "gélatine"
+];
+
+function recipeTextHaystack(recipe) {
+  return normalize(
+    (recipe?.title || "") + " " + (recipe?.ingredients || []).map(i => i?.name || "").join(" ")
+  );
+}
+
+function hasFishOrSeafood(recipe) {
+  const hay = recipeTextHaystack(recipe);
+  return FISH_SEAFOOD_TERMS.some(t => hay.includes(normalize(t)));
+}
+
+function hasMeat(recipe) {
+  const hay = recipeTextHaystack(recipe);
+  return MEAT_TERMS.some(t => hay.includes(normalize(t)));
+}
+
+function isGlutenFreeRecipe(recipe) {
+  const hay = recipeTextHaystack(recipe);
+  // Autorise explicitement les mentions "sans gluten"
+  const cleaned = hay.replace(/sans\s+gluten/g, "");
+  return !GLUTEN_TERMS.some(term => cleaned.includes(normalize(term)));
+}
+
+function isVeganRecipe(recipe) {
+  if (!isVegetarianRecipe(recipe)) return false;
+  const hay = recipeTextHaystack(recipe);
+  return !DAIRY_EGG_ANIMAL_TERMS.some(a => hay.includes(normalize(a)));
+}
+
+function getRecipeSugarLevel(recipe) {
+  const hay = recipeTextHaystack(recipe);
+  const strictSugarTerms = [
+    "sucre", "sucre roux", "sucre glace", "cassonade", "vergeoise",
+    "miel", "sirop d'erable", "sirop d'érable", "sirop d'agave", "sirop",
+    "caramel", "confiture", "chocolat", "cacao", "nutella", "pate a tartiner",
+    "pâte à tartiner", "biscuit", "gateau", "gâteau", "brioche", "viennoiserie",
+    "compote", "sorbet", "glace", "melasse", "mélasse", "jus de fruit", "nectar"
+  ];
+  const sweetFruitTerms = [
+    "datte", "dattes", "figue", "figues", "raisin", "raisins", "pruneau", "pruneaux",
+    "abricot", "banane", "mangue", "ananas", "cerise", "cerises", "cranberry", "pomme", "poire"
+  ];
+  if (strictSugarTerms.some(t => hay.includes(normalize(t)))) {
+    return "strict"; // Rouge : sucre ajouté / sucré
+  }
+  if (sweetFruitTerms.some(t => hay.includes(normalize(t)))) {
+    return "low"; // Orange : low sugar (sucres naturels de fruits)
+  }
+  return "added-free"; // Vert : no sucre ajouté
+}
+
+function renderRecipeDietaryBadges(recipe) {
+  const badges = [];
+  const vegan = isVeganRecipe(recipe);
+  const veggie = isVegetarianRecipe(recipe);
+  const gf = isGlutenFreeRecipe(recipe);
+  const fish = hasFishOrSeafood(recipe);
+  const meat = hasMeat(recipe);
+  const sugar = getRecipeSugarLevel(recipe);
+
+  if (vegan) {
+    badges.push(`<span class="diet-badge diet-badge--vegan" title="Vegan (sans produit animal)">🌱 Vegan</span>`);
+  } else if (veggie) {
+    badges.push(`<span class="diet-badge diet-badge--veggie" title="Végétarien">🥕 Veggie</span>`);
+  }
+
+  if (meat) {
+    badges.push(`<span class="diet-badge diet-badge--meat" title="Contient de la viande">🥩 Viande</span>`);
+  }
+  if (fish) {
+    badges.push(`<span class="diet-badge diet-badge--fish" title="Contient du poisson ou des fruits de mer">🐟 Poisson</span>`);
+  }
+  if (gf) {
+    badges.push(`<span class="diet-badge diet-badge--gf" title="Sans gluten (Gluten friendly)">🌾 Sans gluten</span>`);
+  }
+
+  if (sugar === "added-free") {
+    badges.push(`<span class="diet-badge diet-badge--sugar-green" title="Sans sucre ajouté">🍬 No sucre ajouté</span>`);
+  } else if (sugar === "low") {
+    badges.push(`<span class="diet-badge diet-badge--sugar-orange" title="Low sugar (fruits / sucres naturels)">🍬 Low sugar</span>`);
+  } else {
+    badges.push(`<span class="diet-badge diet-badge--sugar-red" title="No sucre strict : non conforme (sucre/dessert détecté)">🍬 No sucre strict</span>`);
+  }
+
+  return `<div class="recipe-diet-badges" aria-label="Repères alimentaires">${badges.join("")}</div>`;
+}
+
 function isVegetarianRecipe(recipe) {
   const hay = normalize(
     recipe.title + " " + (recipe.ingredients || []).map(i => i.name).join(" ")
@@ -485,8 +610,7 @@ function matchesDiet(recipe, diet) {
     return isVegetarianRecipe(recipe) && !animal.some(a => hay.includes(normalize(a)));
   }
   if (diet === "sans-gluten") {
-    const gluten = ["pates", "pâtes", "gnocchis", "pate feuilletee", "pâte feuilletée", "nouilles", "tortillas", "farine", "ble", "blé"];
-    return isVegetarianRecipe(recipe) && !gluten.some(g => hay.includes(normalize(g)));
+    return isGlutenFreeRecipe(recipe);
   }
   if (diet === "rapide") {
     return isVegetarianRecipe(recipe) && parseMinutes(recipe.totalTime) <= 25;
@@ -691,6 +815,17 @@ function generateWeek(showAlert = true) {
   const usedIds = [];
   const pool = getAvailableRecipes();
   if (!pool.length) {
+    const emptyWeek = {};
+    for (const day of DAYS) {
+      emptyWeek[day] = {};
+      for (const meal of MEALS) {
+        emptyWeek[day][meal] = null;
+      }
+    }
+    state.week = emptyWeek;
+    saveState();
+    renderAll();
+    renderShopping();
     if (showAlert) {
       const dietLabels = {
         "vegetalien": "Végétalienne",
@@ -756,7 +891,8 @@ function renderWeek() {
     card.innerHTML = `<h3>${day}</h3>`;
     for (const meal of MEALS) {
       const id = state.week[day]?.[meal];
-      const recipe = state.recipes.find(r => r.id === id) || getAvailableRecipes()[0];
+      const rawRecipe = state.recipes.find(r => r.id === id);
+      const recipe = rawRecipe && matchesDiet(rawRecipe, activeDiet) && !recipeHasExcluded(rawRecipe) ? rawRecipe : null;
       const warn = recipe && recipeHasExcluded(recipe) ? ` <span style="color:#9c4221">⚠ exclu</span>` : "";
       const totalLabel = recipe ? formatTimeString(recipe.totalTime) : "";
       const prot = recipe ? calculateRecipeProtein(recipe) : null;
@@ -939,7 +1075,10 @@ function renderCatalog() {
       </div>
       <div class="recipe-card-body">
         <h3>${r.title}</h3>
-        <p class="recipe-meta-line">⏱ ${totalLabel} · ${r.servings || "2 pers."}${excludedFlag ? " · ⚠ Exclu" : ""}</p>
+        <div class="recipe-meta-row">
+          <p class="recipe-meta-line">⏱ ${totalLabel} · ${r.servings || "2 pers."}${excludedFlag ? " · ⚠ Exclu" : ""}</p>
+          ${renderRecipeDietaryBadges(r)}
+        </div>
         <div class="recipe-footer-row">
           <button type="button" class="protein-pill" data-nut-id="${r.id}" title="Voir les informations nutritionnelles (CIQUAL 2025)">💪 ${prot.perServing} g prot. / pers.</button>
           <span class="visibility-badge${r.visibility === "private" ? " private" : ""}">${r.visibility === "private" ? "🔒 Privée" : "🌍 Publique"}</span>

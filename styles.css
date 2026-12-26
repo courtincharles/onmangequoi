@@ -2420,3 +2420,76 @@ button.protein-pill:hover {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+
+
+/* --- Pastilles alimentaires à côté du temps / portions dans le catalogue --- */
+.recipe-meta-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.recipe-meta-row .recipe-meta-line {
+  margin: 0;
+  flex-shrink: 0;
+}
+.recipe-diet-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.diet-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.25;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.diet-badge--vegan {
+  background: #dcfce7;
+  color: #14532d;
+  border-color: #86efac;
+}
+.diet-badge--veggie {
+  background: #ecfccb;
+  color: #365314;
+  border-color: #bef264;
+}
+.diet-badge--gf {
+  background: #fef9c3;
+  color: #713f12;
+  border-color: #fde047;
+}
+.diet-badge--fish {
+  background: #e0f2fe;
+  color: #0c4a6e;
+  border-color: #7dd3fc;
+}
+.diet-badge--meat {
+  background: #fee2e2;
+  color: #7f1d1d;
+  border-color: #fca5a5;
+}
+.diet-badge--sugar-green {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #4ade80;
+}
+.diet-badge--sugar-orange {
+  background: #ffedd5;
+  color: #9a3412;
+  border-color: #fb923c;
+}
+.diet-badge--sugar-red {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #f87171;
+}
