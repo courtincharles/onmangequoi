@@ -2784,3 +2784,11 @@ button.protein-pill:hover {
   line-height: 1;
   cursor: pointer;
 }
+
+
+.tip-pepper-icon {
+  display: inline-block;
+  vertical-align: -0.18em;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
