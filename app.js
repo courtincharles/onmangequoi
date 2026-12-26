@@ -18,11 +18,15 @@ let currentUser = null;
 if (sb?.auth?.onAuthStateChange) {
   sb.auth.onAuthStateChange((event, session) => {
     currentUser = session?.user || null;
-    refreshAuthUI();
+    if (typeof refreshAuthUI === "function") {
+      Promise.resolve(refreshAuthUI()).catch(() => {});
+    }
     if (event === "SIGNED_IN" && currentUser) {
       setTimeout(() => {
-        syncFromSupabase({ forceRetry: true }).catch(() => {});
-      }, 0);
+        if (typeof syncFromSupabase === "function") {
+          syncFromSupabase({ forceRetry: true }).catch(() => {});
+        }
+      }, 50);
     }
   });
 }
@@ -973,6 +977,7 @@ function renderWeek() {
         if (recipe) openRecipeSheet(recipe.id);
       });
       card.appendChild(slot);
+    }
     }
     grid.appendChild(card);
   }
