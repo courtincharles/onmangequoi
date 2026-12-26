@@ -2332,3 +2332,63 @@ button.protein-pill:hover {
 #btn-header-auth.logged-in::after {
   background: #22c55e;
 }
+
+
+/* --- Barre Exclusions : champ raccourci + boutons compacts - / + à droite --- */
+.exclusion-search-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+.exclusion-search-wrap {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  position: relative !important;
+}
+.exclusion-btn-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+}
+#btn-add-exclusion.exclusion-action-minus {
+  width: 42px !important;
+  min-width: 42px !important;
+  height: 42px !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+  background: #dc2626 !important;
+  border: 2px solid #991b1b !important;
+  color: #ffffff !important;
+  font-size: 1.35rem !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25) !important;
+}
+#btn-add-exclusion.exclusion-action-minus:hover {
+  background: #b91c1c !important;
+}
+#btn-add-ingredient-db.exclusion-action-plus {
+  width: 42px !important;
+  min-width: 42px !important;
+  height: 42px !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+  background: transparent !important;
+  border: 1.5px solid var(--border, #d6cfc2) !important;
+  color: var(--muted, #57534e) !important;
+  font-size: 1.25rem !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: none !important;
+}
+#btn-add-ingredient-db.exclusion-action-plus:hover {
+  background: var(--soft-pill, #f3efe6) !important;
+  color: var(--ink, #1c1917) !important;
+}

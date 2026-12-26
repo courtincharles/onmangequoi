@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>On Mange Quoi ? — V10.2</title>
-  <link rel="stylesheet" href="styles.css?v=10.20" />
+  <link rel="stylesheet" href="styles.css?v=10.21" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="OMQ" />
@@ -131,8 +131,8 @@
           <div id="autocomplete-list" class="autocomplete-list hidden"></div>
         </div>
         <div class="exclusion-btn-row">
-          <button id="btn-add-exclusion" class="btn btn-soft-outline" type="button">+ Exclure</button>
-          <button id="btn-add-ingredient-db" class="btn primary" type="button" title="Ajouter cet aliment à la base de données">+ Ajouter à la base</button>
+          <button id="btn-add-exclusion" class="btn exclusion-action-minus" type="button" title="Exclure cet aliment" aria-label="Exclure cet aliment">−</button>
+          <button id="btn-add-ingredient-db" class="btn exclusion-action-plus" type="button" title="Ajouter cet aliment à la base de données" aria-label="Ajouter cet aliment à la base de données">+</button>
         </div>
       </div>
 
@@ -562,6 +562,6 @@
     </div><!-- /.device-frame -->
   </div><!-- /.device-shell-outer -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=10.20"></script>
+  <script src="app.js?v=10.21"></script>
 </body>
 </html>
