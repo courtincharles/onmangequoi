@@ -2517,3 +2517,8 @@ button.protein-pill:hover {
 .omq-badge-tooltip.is-visible {
   opacity: 1;
 }
+
+.slot-card--dessert {
+  border-left: 3px solid #d97706;
+  background: #fffbeb;
+}

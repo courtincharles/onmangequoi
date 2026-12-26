@@ -37,6 +37,7 @@ function mapDbRecipeToLocal(row) {
     cookTime: row.cook_time || "15 min",
     totalTime: row.total_time || "30 min",
     image: row.image_url || "assets/recipes/01.svg",
+    category: row.category || row.course || "plat",
     visibility: row.visibility || "public",
     ingredients: Array.isArray(row.ingredients) ? row.ingredients : [],
     steps: Array.isArray(row.steps) ? row.steps : [],
@@ -679,6 +680,39 @@ function recipeHasExcluded(recipe) {
   });
 }
 
+
+const DESSERT_KEYWORDS = [
+  "dessert", "gateau", "gâteau", "tarte", "tartelette", "fondant", "moelleux",
+  "mousse", "creme brulee", "crème brûlée", "tiramisu", "panna cotta", "flan",
+  "clafoutis", "crumbles", "crumble", "compote", "sorbet", "glace", "glacee",
+  "cookie", "cookies", "brownie", "macaron", "chouquette", "profiterole",
+  "crepe", "crêpe", "gaufre", "brioche", "riz au lait", "ile flottante", "île flottante"
+];
+
+function inferRecipeCategory(recipe) {
+  const explicit = normalize(recipe?.category || recipe?.course || "");
+  if (explicit === "dessert" || explicit === "desserts") return "dessert";
+  if (explicit === "plat" || explicit === "plats" || explicit === "meal" || explicit === "main") return "plat";
+  const titleHay = normalize(recipe?.title || "");
+  if (titleHay.includes("sale") || titleHay.includes("salé") || titleHay.includes("courgette") || titleHay.includes("saumon")) {
+    if (DESSERT_KEYWORDS.some(k => titleHay.includes(normalize(k))) && !titleHay.includes("sale")) {
+      return "dessert";
+    }
+    return "plat";
+  }
+  const hay = recipeTextHaystack(recipe);
+  return DESSERT_KEYWORDS.some(k => hasNormalizedTerm(hay, k)) ? "dessert" : "plat";
+}
+
+function getAvailableDesserts(excludeIds = []) {
+  return state.recipes.filter(r =>
+    inferRecipeCategory(r) === "dessert" &&
+    matchesDiet(r, activeDiet) &&
+    !recipeHasExcluded(r) &&
+    !excludeIds.includes(r.id)
+  );
+}
+
 function getAvailableRecipes(excludeIds = []) {
   return state.recipes.filter(r =>
     matchesDiet(r, activeDiet) && !recipeHasExcluded(r) && !excludeIds.includes(r.id)
@@ -846,16 +880,25 @@ function generateWeek(showAlert = true) {
     }
     return;
   }
+  const dishPool = pool.filter(r => inferRecipeCategory(r) !== "dessert");
+  const mealPool = dishPool.length ? dishPool : pool;
+  const dessertPool = getAvailableDesserts();
+  const usedDessertIds = [];
   const nextWeek = {};
   for (const day of DAYS) {
     nextWeek[day] = {};
     for (const meal of MEALS) {
-      let candidates = pool.filter(r => !usedIds.includes(r.id));
-      if (!candidates.length) candidates = pool;
-      const pick = candidates[Math.floor(Math.random() * candidates.length)] || state.recipes[0];
+      let candidates = mealPool.filter(r => !usedIds.includes(r.id));
+      if (!candidates.length) candidates = mealPool;
+      const pick = candidates[Math.floor(Math.random() * candidates.length)] || null;
       nextWeek[day][meal] = pick ? pick.id : null;
-      if (pick && usedIds.length < pool.length) usedIds.push(pick.id);
+      if (pick && usedIds.length < mealPool.length) usedIds.push(pick.id);
     }
+    let dCandidates = dessertPool.filter(r => !usedDessertIds.includes(r.id));
+    if (!dCandidates.length) dCandidates = dessertPool;
+    const dPick = dCandidates.length ? dCandidates[Math.floor(Math.random() * dCandidates.length)] : null;
+    nextWeek[day].dessert = dPick ? dPick.id : null;
+    if (dPick && usedDessertIds.length < dessertPool.length) usedDessertIds.push(dPick.id);
   }
   state.week = nextWeek;
   saveState();
@@ -864,28 +907,31 @@ function generateWeek(showAlert = true) {
 }
 
 function refreshSlot(day, meal) {
+  const isDessert = meal === "dessert";
   const currentWeekIds = [];
   for (const d of DAYS) {
-    for (const m of MEALS) {
+    for (const m of [...MEALS, "dessert"]) {
       if (d === day && m === meal) continue;
       const id = state.week[d]?.[m];
       if (id) currentWeekIds.push(id);
     }
   }
   const currentId = state.week[day]?.[meal];
-  let candidates = getAvailableRecipes([...currentWeekIds, currentId]);
+  const basePool = isDessert ? getAvailableDesserts : getAvailableRecipes;
+  let candidates = basePool([...currentWeekIds, currentId]);
   if (!candidates.length) {
-    candidates = getAvailableRecipes(currentWeekIds);
+    candidates = basePool(currentWeekIds);
   }
   if (!candidates.length) {
-    alert("Aucune autre recette compatible sans doublon pour ce régime.");
+    if (typeof showDietToast === "function") {
+      showDietToast(isDessert ? "Aucun dessert compatible dans votre catalogue." : "Aucune autre recette compatible sans doublon pour ce régime.");
+    }
     return;
   }
   const pick = candidates[Math.floor(Math.random() * candidates.length)];
   state.week[day][meal] = pick.id;
   saveState();
-  renderWeek();
-  renderShopping();
+  renderAll();
 }
 
 function renderWeek() {
@@ -895,32 +941,37 @@ function renderWeek() {
     const card = document.createElement("div");
     card.className = "day-card";
     card.innerHTML = `<h3>${day}</h3>`;
-    for (const meal of MEALS) {
+    for (const meal of [...MEALS, "dessert"]) {
+      const isDessert = meal === "dessert";
       const id = state.week[day]?.[meal];
       const rawRecipe = state.recipes.find(r => r.id === id);
-      const recipe = rawRecipe && matchesDiet(rawRecipe, activeDiet) && !recipeHasExcluded(rawRecipe) ? rawRecipe : null;
+      const matchesCat = rawRecipe ? (isDessert ? inferRecipeCategory(rawRecipe) === "dessert" : true) : false;
+      const recipe = rawRecipe && matchesCat && matchesDiet(rawRecipe, activeDiet) && !recipeHasExcluded(rawRecipe) ? rawRecipe : null;
       const warn = recipe && recipeHasExcluded(recipe) ? ` <span style="color:#9c4221">⚠ exclu</span>` : "";
       const totalLabel = recipe ? formatTimeString(recipe.totalTime) : "";
       const prot = recipe ? calculateRecipeProtein(recipe) : null;
       const slot = document.createElement("div");
-      slot.className = "slot-card";
+      slot.className = `slot-card${isDessert ? " slot-card--dessert" : ""}`;
       const imgSrc = recipe ? (recipe.image || "assets/recipes/01.svg") : "";
+      const slotLabel = meal === "midi" ? "Midi" : (meal === "soir" ? "Soir" : "🍰 Dessert");
       slot.innerHTML = `
         ${recipe ? `<img class="slot-thumb" src="${imgSrc}" alt="${recipe.title}" />` : ""}
         <div class="slot-info">
-          <div class="slot-meta">${meal === "midi" ? "Midi" : "Soir"}${warn}</div>
-          <div class="slot-title" data-id="${recipe?.id || ""}">${recipe ? recipe.title : "Aucune recette"}</div>
-          ${totalLabel ? `<div class="slot-time">⏱ ${totalLabel}${prot && prot.perServing > 0 ? ` · <span class="protein-pill">💪 ${prot.perServing} g prot./pers.</span>` : ""}</div>` : ""}
+          <div class="slot-meta">${slotLabel}${warn}</div>
+          <div class="slot-title" data-id="${recipe?.id || ""}">${recipe ? recipe.title : (isDessert ? "Aucun dessert compatible" : "Aucune recette")}</div>
+          ${totalLabel ? `<div class="slot-sub">${totalLabel}${prot ? ` · ${prot.perServing} g prot.` : ""}</div>` : ""}
         </div>
-        <button class="refresh-btn" title="Changer (sans doublon)" data-day="${day}" data-meal="${meal}">↻</button>
+        <button type="button" class="slot-refresh" title="${isDessert ? "Changer ce dessert" : "Changer ce repas"}">↻</button>
       `;
-      const thumbEl = slot.querySelector(".slot-thumb");
-      if (thumbEl && recipe) {
-        thumbEl.addEventListener("click", () => openRecipeSheet(recipe.id));
-      }
-      slot.querySelector(".slot-title").addEventListener("click", () => recipe && openRecipeSheet(recipe.id));
-      slot.querySelector(".refresh-btn").addEventListener("click", () => refreshSlot(day, meal));
+      slot.querySelector(".slot-refresh").addEventListener("click", (e) => {
+        e.stopPropagation();
+        refreshSlot(day, meal);
+      });
+      slot.addEventListener("click", () => {
+        if (recipe) openRecipeSheet(recipe.id);
+      });
       card.appendChild(slot);
+    }
     }
     grid.appendChild(card);
   }
@@ -1948,6 +1999,7 @@ function setupAddRecipe() {
       totalTime: formatDuration(totalMin),
       image: imageUrl,
       ingredients,
+      category: document.getElementById("new-category")?.value || "plat",
       visibility: document.getElementById("new-visibility")?.value || "public",
       steps,
       isCustom: true
