@@ -15,6 +15,16 @@ const sb = isSupabaseConfigured
 
 let currentUser = null;
 
+if (sb?.auth?.onAuthStateChange) {
+  sb.auth.onAuthStateChange(async (event, session) => {
+    currentUser = session?.user || null;
+    await refreshAuthUI();
+    if (event === "SIGNED_IN" && currentUser) {
+      try { await syncFromSupabase({ forceRetry: true }); } catch (_) {}
+    }
+  });
+}
+
 function mapDbRecipeToLocal(row) {
   return {
     id: row.id,
@@ -48,6 +58,13 @@ async function refreshAuthUI() {
   const inEl = document.getElementById("auth-logged-in");
   const emailEl = document.getElementById("auth-user-email");
 
+  if (!currentUser && sb?.auth?.getSession) {
+    try {
+      const { data } = await sb.auth.getSession();
+      if (data?.session?.user) currentUser = data.session.user;
+    } catch (_) {}
+  }
+
   const isLoggedIn = Boolean(currentUser);
   if (authBtn) {
     authBtn.classList.toggle("logged-in", isLoggedIn);
@@ -63,7 +80,6 @@ async function refreshAuthUI() {
   if (inEl) inEl.classList.toggle("hidden", !isLoggedIn);
   if (emailEl && isLoggedIn) emailEl.textContent = currentUser.email || "";
 }
-
 
 async function syncCatalogOnline(btn) {
   const targetBtn = btn || document.getElementById("btn-sync-catalog");
@@ -2353,10 +2369,11 @@ document.addEventListener("DOMContentLoaded", () => {
     setFeedback("Connexion...");
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) { setFeedback(error.message, true); return; }
-    currentUser = data.user;
+    currentUser = data?.session?.user || data?.user || null;
+    await refreshAuthUI();
     setFeedback("Connecté !");
-    await syncFromSupabase({ forceRetry: true });
     modal?.classList.add("hidden");
+    await syncFromSupabase({ forceRetry: true });
   });
 
   document.getElementById("btn-auth-signup")?.addEventListener("click", async () => {
