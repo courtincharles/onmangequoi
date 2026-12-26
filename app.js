@@ -561,30 +561,30 @@ function renderRecipeDietaryBadges(recipe) {
   const sugar = getRecipeSugarLevel(recipe);
 
   if (vegan) {
-    badges.push(`<span class="diet-badge diet-badge--vegan" title="Vegan (sans produit animal)">🌱 Vegan</span>`);
+    badges.push(`<button type="button" class="diet-icon-badge diet-badge--vegan" data-tip="Vegan : sans produit animal (ni viande, ni poisson, ni œuf, ni lait)" aria-label="Vegan">🌱</button>`);
   } else if (veggie) {
-    badges.push(`<span class="diet-badge diet-badge--veggie" title="Végétarien">🥕 Veggie</span>`);
+    badges.push(`<button type="button" class="diet-icon-badge diet-badge--veggie" data-tip="Végétarien : sans viande ni poisson" aria-label="Végétarien">🥕</button>`);
   }
 
   if (meat) {
-    badges.push(`<span class="diet-badge diet-badge--meat" title="Contient de la viande">🥩 Viande</span>`);
+    badges.push(`<button type="button" class="diet-icon-badge diet-badge--meat" data-tip="Viande détectée dans la recette" aria-label="Viande">🥩</button>`);
   }
   if (fish) {
-    badges.push(`<span class="diet-badge diet-badge--fish" title="Contient du poisson ou des fruits de mer">🐟 Poisson</span>`);
+    badges.push(`<button type="button" class="diet-icon-badge diet-badge--fish" data-tip="Poisson ou fruits de mer détectés" aria-label="Poisson">🐟</button>`);
   }
   if (gf) {
-    badges.push(`<span class="diet-badge diet-badge--gf" title="Sans gluten (Gluten friendly)">🌾 Sans gluten</span>`);
+    badges.push(`<button type="button" class="diet-icon-badge diet-badge--gf" data-tip="Sans gluten (gluten friendly)" aria-label="Sans gluten">🌾</button>`);
   }
 
   if (sugar === "added-free") {
-    badges.push(`<span class="diet-badge diet-badge--sugar-green" title="Sans sucre ajouté">🍬 No sucre ajouté</span>`);
+    badges.push(`<button type="button" class="diet-icon-badge diet-badge--sugar-green" data-tip="No sucre ajouté (vert) : pas de sucre ajouté ni dessert détecté" aria-label="No sucre ajouté">🍬</button>`);
   } else if (sugar === "low") {
-    badges.push(`<span class="diet-badge diet-badge--sugar-orange" title="Low sugar (fruits / sucres naturels)">🍬 Low sugar</span>`);
+    badges.push(`<button type="button" class="diet-icon-badge diet-badge--sugar-orange" data-tip="Low sugar (orange) : sucres naturels de fruits uniquement" aria-label="Low sugar">🍬</button>`);
   } else {
-    badges.push(`<span class="diet-badge diet-badge--sugar-red" title="No sucre strict : non conforme (sucre/dessert détecté)">🍬 No sucre strict</span>`);
+    badges.push(`<button type="button" class="diet-icon-badge diet-badge--sugar-red" data-tip="No sucre strict : non conforme (sucre, miel ou dessert détecté)" aria-label="No sucre strict">🍬</button>`);
   }
 
-  return `<div class="recipe-diet-badges" aria-label="Repères alimentaires">${badges.join("")}</div>`;
+  return `<div class="recipe-diet-badges" role="group" aria-label="Repères alimentaires">${badges.join("")}</div>`;
 }
 
 function isVegetarianRecipe(recipe) {
@@ -3162,4 +3162,76 @@ function parseRawRecipeTextLocal(rawText) {
   } else {
     setup();
   }
+})();
+
+
+(function setupDietBadgeTooltips() {
+  let bubble = null;
+  let hideTimer = null;
+
+  function ensureBubble() {
+    if (bubble) return bubble;
+    bubble = document.createElement("div");
+    bubble.id = "omq-badge-tooltip";
+    bubble.className = "omq-badge-tooltip";
+    bubble.setAttribute("role", "tooltip");
+    document.body.appendChild(bubble);
+    return bubble;
+  }
+
+  function showForBadge(btn) {
+    const text = btn?.dataset?.tip;
+    if (!text) return;
+    const el = ensureBubble();
+    el.textContent = text;
+    el.classList.add("is-visible");
+
+    const rect = btn.getBoundingClientRect();
+    const pad = 8;
+    el.style.left = "0px";
+    el.style.top = "0px";
+    const bRect = el.getBoundingClientRect();
+
+    let left = rect.left + rect.width / 2 - bRect.width / 2;
+    left = Math.max(pad, Math.min(window.innerWidth - bRect.width - pad, left));
+
+    let top = rect.top - bRect.height - 8;
+    if (top < pad) {
+      top = rect.bottom + 8;
+    }
+
+    el.style.left = `${Math.round(left)}px`;
+    el.style.top = `${Math.round(top)}px`;
+
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => {
+      el.classList.remove("is-visible");
+    }, 3200);
+  }
+
+  function hideBubble() {
+    clearTimeout(hideTimer);
+    bubble?.classList.remove("is-visible");
+  }
+
+  document.addEventListener("mouseover", (e) => {
+    const btn = e.target.closest?.(".diet-icon-badge");
+    if (btn) showForBadge(btn);
+  });
+
+  document.addEventListener("mouseout", (e) => {
+    const btn = e.target.closest?.(".diet-icon-badge");
+    if (btn && !btn.contains(e.relatedTarget)) hideBubble();
+  });
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest?.(".diet-icon-badge");
+    if (btn) {
+      e.preventDefault();
+      e.stopPropagation();
+      showForBadge(btn);
+      return;
+    }
+    hideBubble();
+  }, true);
 })();
