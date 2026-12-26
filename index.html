@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>On Mange Quoi ? — V10.2</title>
-  <link rel="stylesheet" href="styles.css?v=10.33" />
+  <link rel="stylesheet" href="styles.css?v=10.34" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="OMQ" />
@@ -241,7 +241,12 @@
 <button id="btn-bulk-cancel" class="btn" type="button">Annuler</button>
         </div>
       </div>
-      <div id="catalog-grid" class="catalog-grid"></div>
+      <div class="catalog-category-filter" role="group" aria-label="Filtrer par catégorie">
+          <button type="button" class="catalog-cat-btn active" data-cat-filter="all">Tout</button>
+          <button type="button" class="catalog-cat-btn" data-cat-filter="plat">🍽️ Plats</button>
+          <button type="button" class="catalog-cat-btn" data-cat-filter="dessert">🍰 Desserts</button>
+        </div>
+        <div id="catalog-grid" class="catalog-grid"></div>
     </section>
 
 
@@ -519,7 +524,14 @@
           </div>
         </form>
       </div>
-      <div id="auth-logged-in" class="hidden">
+      <div class="auth-avatar-box">
+            <img id="auth-avatar-preview" class="auth-avatar-preview hidden" alt="Photo de profil" />
+            <span id="auth-avatar-empty" class="auth-avatar-empty">Aucune photo</span>
+            <label class="btn secondary small" for="auth-avatar-input">Changer la photo</label>
+            <input id="auth-avatar-input" type="file" accept="image/*" class="hidden" />
+            <button type="button" id="btn-auth-avatar-clear" class="btn ghost small">Supprimer</button>
+          </div>
+          <div id="auth-logged-in" class="hidden">
         <p style="margin:0 0 8px;">Connecté en tant que :</p>
         <p><strong id="auth-user-email"></strong></p>
         <p class="muted-label" style="margin-bottom:14px;">Vos recettes privées restent strictement personnelles.</p>
@@ -562,6 +574,18 @@
     </div><!-- /.device-frame -->
   </div><!-- /.device-shell-outer -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=10.33"></script>
+  <script src="app.js?v=10.34"></script>
+
+<script>
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest?.(".cat-choice-btn");
+  if (!btn) return;
+  const val = btn.dataset.catChoice || "plat";
+  const sel = document.getElementById("new-category");
+  if (sel) sel.value = val;
+  document.querySelectorAll(".cat-choice-btn").forEach(b => b.classList.toggle("active", b === btn));
+});
+</script>
+
 </body>
 </html>

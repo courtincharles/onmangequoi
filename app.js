@@ -44,6 +44,8 @@ function mapDbRecipeToLocal(row) {
     totalTime: row.total_time || "30 min",
     image: row.image_url || "assets/recipes/01.svg",
     category: row.category || row.course || "plat",
+    authorAvatar: row.author_avatar || row.avatar_url || "",
+    authorName: row.author_name || "",
     visibility: row.visibility || "public",
     ingredients: Array.isArray(row.ingredients) ? row.ingredients : [],
     steps: Array.isArray(row.steps) ? row.steps : [],
@@ -86,6 +88,20 @@ async function refreshAuthUI() {
   if (outEl) outEl.classList.toggle("hidden", isLoggedIn);
   if (inEl) inEl.classList.toggle("hidden", !isLoggedIn);
   if (emailEl && isLoggedIn) emailEl.textContent = currentUser.email || "";
+  const avatarPreview = document.getElementById("auth-avatar-preview");
+  const avatarEmpty = document.getElementById("auth-avatar-empty");
+  const curAvatar = getUserAvatarUrl(currentUser?.id);
+  if (avatarPreview) {
+    if (curAvatar) {
+      avatarPreview.src = curAvatar;
+      avatarPreview.classList.remove("hidden");
+      if (avatarEmpty) avatarEmpty.classList.add("hidden");
+    } else {
+      avatarPreview.removeAttribute("src");
+      avatarPreview.classList.add("hidden");
+      if (avatarEmpty) avatarEmpty.classList.remove("hidden");
+    }
+  }
 }
 
 async function syncCatalogOnline(btn) {
@@ -566,6 +582,43 @@ function getRecipeSugarLevel(recipe) {
   return "added-free"; // Vert : no sucre ajouté
 }
 
+
+const OMQ_AVATAR_STORAGE_KEY = "omq_user_avatar_v1";
+
+function getUserAvatarUrl(userId = null) {
+  try {
+    const raw = localStorage.getItem(OMQ_AVATAR_STORAGE_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    if (userId && map[userId]) return map[userId];
+    if (currentUser?.id && map[currentUser.id]) return map[currentUser.id];
+    if (currentUser?.user_metadata?.avatar_url) return currentUser.user_metadata.avatar_url;
+    if (map._default) return map._default;
+  } catch (_) {}
+  return "";
+}
+
+function setUserAvatarUrl(dataUrl, userId = null) {
+  try {
+    const raw = localStorage.getItem(OMQ_AVATAR_STORAGE_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    const key = userId || currentUser?.id || "_default";
+    if (dataUrl) map[key] = dataUrl;
+    else delete map[key];
+    localStorage.setItem(OMQ_AVATAR_STORAGE_KEY, JSON.stringify(map));
+  } catch (_) {}
+}
+
+function renderAuthorAvatarBadge(recipe) {
+  const isDessert = inferRecipeCategory(recipe) === "dessert";
+  const avatarUrl = recipe.authorAvatar || (recipe.owner_id === currentUser?.id ? getUserAvatarUrl(recipe.owner_id) : "") || (!recipe.owner_id && recipe.isCustom ? getUserAvatarUrl() : "");
+  const initial = (recipe.authorName || currentUser?.email || "U").trim().charAt(0).toUpperCase() || "U";
+  if (avatarUrl) {
+    return `<img class="recipe-author-avatar${isDessert ? " is-dessert" : ""}" src="${avatarUrl}" alt="Auteur de ${recipe.title}" title="Posté par ${recipe.authorName || currentUser?.email || "utilisateur"}" />`;
+  }
+  if (!isDessert) return "";
+  return `<span class="recipe-author-avatar recipe-author-avatar--fallback" title="Dessert — aucune photo de profil définie">${initial}</span>`;
+}
+
 function renderRecipeDietaryBadges(recipe) {
   const badges = [];
   const vegan = isVeganRecipe(recipe);
@@ -691,7 +744,7 @@ const DESSERT_KEYWORDS = [
   "dessert", "gateau", "gâteau", "tarte", "tartelette", "fondant", "moelleux",
   "mousse", "creme brulee", "crème brûlée", "tiramisu", "panna cotta", "flan",
   "clafoutis", "crumbles", "crumble", "compote", "sorbet", "glace", "glacee",
-  "cookie", "cookies", "brownie", "macaron", "chouquette", "profiterole",
+  "cake", "cake au citron", "cookie", "cookies", "brownie", "macaron", "chouquette", "profiterole",
   "crepe", "crêpe", "gaufre", "brioche", "riz au lait", "ile flottante", "île flottante"
 ];
 
@@ -1095,6 +1148,15 @@ function updateSelectionBar() {
   }
 }
 
+
+  document.querySelectorAll(".catalog-cat-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeCategoryFilter = btn.dataset.catFilter || "all";
+      document.querySelectorAll(".catalog-cat-btn").forEach(b => b.classList.toggle("active", b === btn));
+      renderCatalog();
+    });
+  });
+
 function renderCatalog() {
   renderCollectionsBar();
   updateSelectionBar();
@@ -1105,6 +1167,11 @@ function renderCatalog() {
   if (activeCol) {
     const setIds = new Set(activeCol.recipeIds || []);
     list = list.filter(r => setIds.has(r.id));
+  }
+  if (activeCategoryFilter === "plat") {
+    list = list.filter(r => inferRecipeCategory(r) !== "dessert");
+  } else if (activeCategoryFilter === "dessert") {
+    list = list.filter(r => inferRecipeCategory(r) === "dessert");
   }
   const searchInput = document.getElementById("catalog-search-input");
   const q = normalize(searchInput ? searchInput.value : "");
@@ -1134,6 +1201,7 @@ function renderCatalog() {
         <img src="${r.image || "assets/recipes/01.svg"}" alt="${r.title}" />
         <button type="button" class="recipe-col-btn" title="Ranger dans une collection">+ Collection${colNames.length ? ` (${colNames.length})` : ""}</button>
         ${selectMode ? `<input type="checkbox" class="recipe-select-check" ${isSel ? "checked" : ""} aria-label="Sélectionner ${r.title}" />` : ""}
+        ${inferRecipeCategory(r) === "dessert" ? renderAuthorAvatarBadge(r) : ""}
       </div>
       <div class="recipe-card-body">
         <h3>${r.title}</h3>
@@ -2005,6 +2073,8 @@ function setupAddRecipe() {
       image: imageUrl,
       ingredients,
       category: document.getElementById("new-category")?.value || "plat",
+      authorAvatar: getUserAvatarUrl(currentUser?.id),
+      authorName: currentUser?.email || "",
       visibility: document.getElementById("new-visibility")?.value || "public",
       steps,
       isCustom: true
@@ -2659,6 +2729,35 @@ document.addEventListener("DOMContentLoaded", () => {
     await refreshAuthUI();
     modal?.classList.add("hidden");
     await syncFromSupabase({ forceRetry: true });
+  });
+
+  
+  const avatarInput = document.getElementById("auth-avatar-input");
+  const avatarClearBtn = document.getElementById("btn-auth-avatar-clear");
+  avatarInput?.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const dataUrl = String(reader.result || "");
+      setUserAvatarUrl(dataUrl, currentUser?.id);
+      if (sb && currentUser?.auth?.updateUser) {
+        try { await sb.auth.updateUser({ data: { avatar_url: dataUrl } }); } catch (_) {}
+      }
+      await refreshAuthUI();
+      renderCatalog();
+      if (typeof showDietToast === "function") showDietToast("Photo de profil mise à jour.");
+    };
+    reader.readAsDataURL(file);
+  });
+  avatarClearBtn?.addEventListener("click", async () => {
+    setUserAvatarUrl("", currentUser?.id);
+    if (avatarInput) avatarInput.value = "";
+    if (sb && currentUser?.auth?.updateUser) {
+      try { await sb.auth.updateUser({ data: { avatar_url: "" } }); } catch (_) {}
+    }
+    await refreshAuthUI();
+    renderCatalog();
   });
 
   document.getElementById("btn-sync-catalog")?.addEventListener("click", (e) => syncCatalogOnline(e.currentTarget));

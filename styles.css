@@ -2522,3 +2522,83 @@ button.protein-pill:hover {
   border-left: 3px solid #d97706;
   background: #fffbeb;
 }
+
+
+.category-toggle-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.cat-choice-btn {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #d6cbbd;
+  background: #faf6f0;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cat-choice-btn.active {
+  background: #2d4a3a;
+  color: #fff;
+  border-color: #2d4a3a;
+}
+.catalog-category-filter {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 12px;
+  flex-wrap: wrap;
+}
+.catalog-cat-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #d6cbbd;
+  background: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.catalog-cat-btn.active {
+  background: #b45309;
+  color: #fff;
+  border-color: #b45309;
+}
+.recipe-author-avatar {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  object-fit: cover;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  z-index: 2;
+}
+.recipe-author-avatar--fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2d4a3a;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+.auth-avatar-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.auth-avatar-preview {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  object-fit: cover;
+  border: 2px solid #2d4a3a;
+}
+.auth-avatar-empty {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
