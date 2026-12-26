@@ -666,11 +666,43 @@ function setupDietButtons() {
   syncDietButtons();
 }
 
+
+function showDietToast(message) {
+  let toast = document.getElementById("omq-diet-toast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "omq-diet-toast";
+    toast.className = "omq-diet-toast";
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.classList.remove("is-visible");
+  void toast.offsetWidth;
+  toast.classList.add("is-visible");
+  clearTimeout(toast._hideTimer);
+  toast._hideTimer = setTimeout(() => {
+    toast.classList.remove("is-visible");
+  }, 4200);
+}
+
 function generateWeek(showAlert = true) {
   const usedIds = [];
   const pool = getAvailableRecipes();
   if (!pool.length) {
-    if (showAlert) alert("Aucune recette ne correspond au filtre actif et à tes exclusions.");
+    if (showAlert) {
+      const dietLabels = {
+        "vegetalien": "Végétalienne",
+        "no-sucre": "No sucre",
+        "sans-gluten": "Sans gluten",
+        "vegetarien": "Végétarienne"
+      };
+      const msg = dietLabels[activeDiet]
+        ? `Vous n'avez pas de recette ${dietLabels[activeDiet]} dans votre catalogue.`
+        : "Aucune recette ne correspond au filtre actif et à vos exclusions.";
+      showDietToast(msg);
+    }
     return;
   }
   const nextWeek = {};
