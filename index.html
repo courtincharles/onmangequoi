@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>On Mange Quoi ? — V10.2</title>
-  <link rel="stylesheet" href="styles.css?v=10.47" />
+  <link rel="stylesheet" href="styles.css?v=10.53" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="OMQ" />
@@ -97,24 +97,61 @@
     <!-- PAGE D'ACCUEIL & EXCLUSIONS (EN PREMIER À LA CONNEXION) -->
     <section id="tab-exclusions" class="panel active">
       <div class="welcome-card">
-        <div class="welcome-card-inner">
-          <div class="welcome-text">
-            <h2>Bienvenue ! Préparons vos 3 prochains jours</h2>
-            <p>Avant de générer vos repas (midi et soir sur 3 jours), sélectionnez ci-dessous les aliments que vous ne voulez <strong>pas</strong> dans vos recettes. Ils seront automatiquement exclus lors de la génération.</p>
+        <div class="hero-carousel" id="hero-tips-carousel" aria-label="Présentation et astuces">
+          <div class="hero-carousel-track" id="hero-carousel-track">
+            <div class="hero-slide welcome-card">
+              <div class="welcome-text">
+                <h2>Bienvenue ! Préparons vos 3 prochains jours</h2>
+                <p>Avant de générer vos repas (midi et soir sur 3 jours), sélectionnez ci-dessous les aliments que vous ne voulez <strong>pas</strong> dans vos recettes. Ils seront automatiquement exclus lors de la génération.</p>
+              </div>
+              <div class="welcome-illus" aria-hidden="true">
+                <svg viewBox="0 0 64 64" width="54" height="54" fill="none" stroke="#6c665d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 44c0-14 6-24 14-28-2 10-1 18 4 28"/>
+                  <path d="M28 24c-6 0-10-4-10-8 6 0 10 4 10 8z" fill="#e6eee8"/>
+                  <path d="M35 28c6-2 11 1 12 6-6 2-11-1-12-6z" fill="#e6eee8"/>
+                  <rect x="26" y="34" width="22" height="20" rx="3" fill="#fffdf9"/>
+                  <line x1="26" y1="40" x2="48" y2="40"/>
+                </svg>
+              </div>
+            </div>
+            <div class="hero-slide welcome-card" data-tip-slot="1">
+              <div class="welcome-text">
+                <h2>🥗 Salades en sachets</h2>
+                <p>Aussi riches en vitamines et antioxydants que le frais (seule la vitamine C baisse un peu). Un filet de citron compense !</p>
+              </div>
+            </div>
+            <div class="hero-slide welcome-card" data-tip-slot="2">
+              <div class="welcome-text">
+                <h2>&#129505; Sant&#233; des intestins</h2>
+                <p>Ail, oignon, poireau et artichaut nourrissent le bon microbiome (fibres pr&#233;biotiques) pour l'immunit&#233; et l'humeur.</p>
+              </div>
+            </div>
+            <div class="hero-slide welcome-card" data-tip-slot="3">
+              <div class="welcome-text">
+                <h2>&#129472; Poivrons rouges &amp; cuits</h2>
+                <p>Jusqu'&#224; 5x plus de nutriments qu'en vert, et la cuisson double leurs polyph&#233;nols.</p>
+              </div>
+            </div>
+            <div class="hero-slide welcome-card" data-tip-slot="4">
+              <div class="welcome-text">
+                <h2>&#127875; Courges avec la peau</h2>
+                <p>Gardez la peau des courges d'hiver : elle concentre carot&#232;nes et antioxydants (jusqu'&#224; 5x plus absorb&#233;s).</p>
+              </div>
+            </div>
+            <div class="hero-slide welcome-card" data-tip-slot="5">
+              <div class="welcome-text">
+                <h2>&#127819; Zeste &amp; peau des agrumes</h2>
+                <p>Le zeste et la peau blanche concentrent plus d'antioxydants que la pulpe : gardez-les en cuisine (bio).</p>
+              </div>
+            </div>
           </div>
-          <div class="welcome-illus" aria-hidden="true">
-            <svg viewBox="0 0 64 64" width="54" height="54" fill="none" stroke="#6c665d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 44c0-14 6-24 14-28-2 10-1 18 4 28"/>
-              <path d="M28 24c-6 0-10-4-10-8 6 0 10 4 10 8z" fill="#e6eee8"/>
-              <path d="M35 28c6-2 11 1 12 6-6 2-11-1-12-6z" fill="#e6eee8"/>
-              <rect x="26" y="34" width="22" height="20" rx="3" fill="#fffdf9"/>
-              <line x1="26" y1="40" x2="48" y2="40"/>
-              <line x1="32" y1="31" x2="32" y2="36"/>
-              <line x1="42" y1="31" x2="42" y2="36"/>
-              <circle cx="33" cy="46" r="1.2" fill="#2c4c3b" stroke="none"/>
-              <circle cx="37" cy="46" r="1.2" fill="#2c4c3b" stroke="none"/>
-              <circle cx="41" cy="46" r="1.2" fill="#2c4c3b" stroke="none"/>
-            </svg>
+          <div class="hero-carousel-dots" id="hero-carousel-dots" role="tablist" aria-label="Choisir une fiche">
+            <button type="button" class="hero-dot active" data-slide="0" aria-label="Accueil" aria-selected="true"></button>
+            <button type="button" class="hero-dot" data-slide="1" aria-label="Astuce 1" aria-selected="false"></button>
+            <button type="button" class="hero-dot" data-slide="2" aria-label="Astuce 2" aria-selected="false"></button>
+            <button type="button" class="hero-dot" data-slide="3" aria-label="Astuce 3" aria-selected="false"></button>
+            <button type="button" class="hero-dot" data-slide="4" aria-label="Astuce 4" aria-selected="false"></button>
+            <button type="button" class="hero-dot" data-slide="5" aria-label="Astuce 5" aria-selected="false"></button>
           </div>
         </div>
       </div>
@@ -584,7 +621,7 @@
     </div><!-- /.device-frame -->
   </div><!-- /.device-shell-outer -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=10.47"></script>
+  <script src="app.js?v=10.53"></script>
 
 <script>
 document.addEventListener("click", (e) => {
@@ -605,5 +642,53 @@ document.addEventListener("click", (e) => {
 });
 </script>
 
+
+<script>
+(function initHeroCarousel() {
+  const carousel = document.getElementById("hero-tips-carousel");
+  const track = document.getElementById("hero-carousel-track");
+  const dots = Array.from(document.querySelectorAll("#hero-carousel-dots .hero-dot"));
+  if (!carousel || !track || !dots.length) return;
+  let index = 0;
+  let startX = 0;
+  let deltaX = 0;
+  let dragging = false;
+
+  function goTo(i) {
+    index = Math.max(0, Math.min(dots.length - 1, i));
+    track.style.transform = `translate3d(-${index * 100}%, 0, 0)`;
+    dots.forEach((d, idx) => {
+      const active = idx === index;
+      d.classList.toggle("active", active);
+      d.setAttribute("aria-selected", active ? "true" : "false");
+    });
+  }
+
+  dots.forEach((dot, idx) => dot.addEventListener("click", () => goTo(idx)));
+
+  track.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    startX = e.clientX;
+    deltaX = 0;
+    track.style.transition = "none";
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    deltaX = e.clientX - startX;
+    const base = -index * track.clientWidth;
+    track.style.transform = `translate3d(${base + deltaX}px, 0, 0)`;
+  });
+  window.addEventListener("pointerup", () => {
+    if (!dragging) return;
+    dragging = false;
+    track.style.transition = "";
+    if (Math.abs(deltaX) > 45) {
+      goTo(index + (deltaX < 0 ? 1 : -1));
+    } else {
+      goTo(index);
+    }
+  });
+})();
+</script>
 </body>
 </html>

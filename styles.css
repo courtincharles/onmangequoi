@@ -2679,3 +2679,41 @@ button.protein-pill:hover {
     max-height: 210px;
   }
 }
+
+
+.hero-carousel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  touch-action: pan-y;
+}
+.hero-carousel-track {
+  display: flex;
+  transition: transform 0.28s ease;
+  will-change: transform;
+}
+.hero-slide {
+  flex: 0 0 100%;
+  min-width: 100%;
+  box-sizing: border-box;
+}
+.hero-carousel-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 0 12px;
+}
+.hero-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(108, 102, 93, 0.28);
+  cursor: pointer;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+.hero-dot.active {
+  width: 22px;
+  background: #2f523e;
+}
