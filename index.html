@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>On Mange Quoi ? — V10.2</title>
-  <link rel="stylesheet" href="styles.css?v=10.55" />
+  <link rel="stylesheet" href="styles.css?v=10.56" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="OMQ" />
@@ -114,34 +114,39 @@
                 </svg>
               </div>
             </div>
-            <div class="hero-slide welcome-card" data-tip-slot="1">
+            <div class="hero-slide welcome-card hero-tip-clickable" data-tip-slot="1" role="button" tabindex="0" aria-label="Lire l'astuce complète sur les salades en sachets">
               <div class="welcome-text">
-                <h2>🥗 Salades en sachets</h2>
-                <p>Aussi riches en vitamines et antioxydants que le frais (seule la vitamine C baisse un peu). Un filet de citron compense !</p>
+                <h2>&#129367; Salades en sachets</h2>
+                <p>La récolte et le stockage ont très peu d'effet sur leurs vitamines et antioxydants : seule la vitamine C baisse un peu. Assaisonnez-les d'un filet de jus de citron pour compenser !</p>
+                <span class="hero-tip-more">Lire la suite &rarr;</span>
               </div>
             </div>
-            <div class="hero-slide welcome-card" data-tip-slot="2">
+            <div class="hero-slide welcome-card hero-tip-clickable" data-tip-slot="2" role="button" tabindex="0" aria-label="Lire l'astuce complète sur la santé des intestins">
               <div class="welcome-text">
-                <h2>&#129505; Sant&#233; des intestins</h2>
-                <p>Ail, oignon, poireau et artichaut nourrissent le bon microbiome (fibres pr&#233;biotiques) pour l'immunit&#233; et l'humeur.</p>
+                <h2>&#129505; Santé des intestins</h2>
+                <p>L'ail, l'oignon, le poireau et l'artichaut regorgent de fibres prébiotiques (oligosaccharides) qui nourrissent nos bonnes bactéries intestinales pour l'immunité et l'humeur.</p>
+                <span class="hero-tip-more">Lire la suite &rarr;</span>
               </div>
             </div>
-            <div class="hero-slide welcome-card" data-tip-slot="3">
+            <div class="hero-slide welcome-card hero-tip-clickable" data-tip-slot="3" role="button" tabindex="0" aria-label="Lire l'astuce complète sur les poivrons rouges et cuits">
               <div class="welcome-text">
-                <h2>&#129472; Poivrons rouges &amp; cuits</h2>
-                <p>Jusqu'&#224; 5x plus de nutriments qu'en vert, et la cuisson double leurs polyph&#233;nols.</p>
+                <h2>&#129745; Poivrons rouges &amp; cuits</h2>
+                <p>Les poivrons rouges contiennent jusqu'à 5x plus de polyphénols et de carotènes que les verts. En plus, la cuisson double leur teneur en polyphénols !</p>
+                <span class="hero-tip-more">Lire la suite &rarr;</span>
               </div>
             </div>
-            <div class="hero-slide welcome-card" data-tip-slot="4">
+            <div class="hero-slide welcome-card hero-tip-clickable" data-tip-slot="4" role="button" tabindex="0" aria-label="Lire l'astuce complète sur les courges avec la peau">
               <div class="welcome-text">
                 <h2>&#127875; Courges avec la peau</h2>
-                <p>Gardez la peau des courges d'hiver : elle concentre carot&#232;nes et antioxydants (jusqu'&#224; 5x plus absorb&#233;s).</p>
+                <p>Ne pelez pas vos courges d'hiver : leur peau concentre beaucoup plus de carotènes et d'antioxydants que la chair, permettant d'absorber jusqu'à 5x plus de carotènes par portion.</p>
+                <span class="hero-tip-more">Lire la suite &rarr;</span>
               </div>
             </div>
-            <div class="hero-slide welcome-card" data-tip-slot="5">
+            <div class="hero-slide welcome-card hero-tip-clickable" data-tip-slot="5" role="button" tabindex="0" aria-label="Lire l'astuce complète sur le zeste et la peau des agrumes">
               <div class="welcome-text">
                 <h2>&#127819; Zeste &amp; peau des agrumes</h2>
-                <p>Le zeste et la peau blanche concentrent plus d'antioxydants que la pulpe : gardez-les en cuisine (bio).</p>
+                <p>Les nutriments des agrumes sont concentrés en surface : le zeste et la peau blanche contiennent nettement plus d'antioxydants que la pulpe. Pensez à cuisiner le fruit entier (bio) !</p>
+                <span class="hero-tip-more">Lire la suite &rarr;</span>
               </div>
             </div>
           </div>
@@ -621,7 +626,7 @@
     </div><!-- /.device-frame -->
   </div><!-- /.device-shell-outer -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=10.55"></script>
+  <script src="app.js?v=10.56"></script>
 
 <script>
 document.addEventListener("click", (e) => {
@@ -643,11 +648,70 @@ document.addEventListener("click", (e) => {
 </script>
 
 
+<!-- Modale Astuce complète -->
+<div class="tip-modal-backdrop" id="tip-modal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="tip-modal-title">
+  <div class="tip-modal-card">
+    <button type="button" class="tip-modal-close" id="tip-modal-close" aria-label="Fermer">&times;</button>
+    <h3 id="tip-modal-title"></h3>
+    <div id="tip-modal-body" class="tip-modal-body"></div>
+  </div>
+</div>
+
 <script>
 (function initHeroCarousel() {
   const carousel = document.getElementById("hero-tips-carousel");
   const track = document.getElementById("hero-carousel-track");
   const dots = Array.from(document.querySelectorAll("#hero-carousel-dots .hero-dot"));
+  const slides = Array.from(document.querySelectorAll("#hero-carousel-track .hero-slide"));
+  const modal = document.getElementById("tip-modal");
+  const modalTitle = document.getElementById("tip-modal-title");
+  const modalBody = document.getElementById("tip-modal-body");
+  const modalClose = document.getElementById("tip-modal-close");
+
+  const TIPS_FULL = {
+    "1": {
+      title: "&#129367; Salades en sachets",
+      body: `<p>Je lis souvent des articles très critiques sur les salades en sachets. Pourtant, il a été prouvé que la récolte et le stockage avaient peu d'effet sur la teneur en vitamines des salades — selon une étude espagnole portant sur neuf variétés de jeunes pousses, les différences étaient minimes après dix jours de stockage, et seule la vitamine C avait baissé.</p><p>Des échantillons prélevés sur des feuilles de kale à maturité conservés depuis six semaines dans un local réfrigéré n'ont montré aucune variation de la teneur en antioxydants, comparée à celles de végétaux sur pieds. Là encore, la seule baisse concernait la vitamine C. Super-pratique, la salade en sachet peut aussi devenir un excellent choix si vous l'assaisonnez avec du jus de citron.</p>`
+    },
+    "2": {
+      title: "&#129505; Santé des intestins",
+      body: `<p>Outre les polyphénols et les composés soufrés, l'ail et les oignons contiennent des niveaux élevés de glucides non digestibles, les oligosaccharides, qui agissent comme les fibres dans notre tube digestif. Leur énergie ne nous est pas accessible, mais les bactéries amies qui vivent dans notre intestin s'en nourrissent allègrement.</p><p>Une très bonne nouvelle, puisque de plus en plus d'études très sérieuses suggèrent que ces bactéries saines réduiraient de façon significative les risques de cancer de l'intestin, amélioreraient les fonctions immunitaires et diminueraient les sensations de déprime et d'anxiété. En fait, comparé à tous les autres fruits et légumes, l'oignon est, avec l'artichaut et le poireau, un des meilleurs aliments pour notre flore intestinale.</p>`
+    },
+    "3": {
+      title: "&#129745; Poivrons rouges &amp; cuits",
+      body: `<p><strong>À fond sur le rouge :</strong> comme pour presque tous les fruits et légumes, les poivrons les plus colorés sont aussi les plus riches en nutriments. Ainsi, les poivrons rouges peuvent contenir cinq fois plus de polyphénols et de carotènes que les poivrons verts, le fruit accumulant par ailleurs des sucres et des composés aromatiques à mesure qu'il rougit. Les poivrons jaunes et orange sont des cultivars qui accumulent naturellement moins de carotènes.</p><p><strong>Plutôt rôtis que crus :</strong> comme pour tous les légumes ou fruits riches en carotènes, la plupart des études suggèrent que la cuisson multiplie par deux la teneur en polyphénols des poivrons (à la vapeur, grillés, au four ou sautés).</p>`
+    },
+    "4": {
+      title: "&#127875; Courges avec la peau",
+      body: `<p>Comme pour la plupart des fruits et légumes, la peau des courges d'hiver contient beaucoup plus de nutriments protecteurs — comme ces fabuleux carotènes aux vertus antioxydantes — que la chair. Sans compter que la peau a souvent une saveur douce dont il serait vraiment dommage de se priver.</p><p>Donc, ne pelez pas vos courges d'hiver. Certaines variétés, comme la fameuse citrouille jack-o'-lantern, peuvent contenir jusqu'à 27 fois plus de carotènes dans leur peau d'un bel orange vif que dans leur chair toute pâle. Si vous la mangez avec la peau, vous pouvez absorber cinq fois plus de carotènes par portion.</p>`
+    },
+    "5": {
+      title: "&#127819; Zeste &amp; peau des agrumes",
+      body: `<p>Comme dans beaucoup de fruits et légumes, les nutriments ne sont pas répartis uniformément dans les agrumes, mais ont tendance à être plus concentrés en surface. En fait, le zeste et la peau blanche contiennent des niveaux nettement plus élevés d'antioxydants que la pulpe.</p><p>Ce qui signifie que nous jetons le plus souvent la partie la plus riche ! Apprenez à déguster le fruit entier (de préférence bio) pour en tirer le meilleur parti.</p>`
+    }
+  };
+
+  function openTipModal(slot) {
+    const tip = TIPS_FULL[slot];
+    if (!tip || !modal) return;
+    modalTitle.innerHTML = tip.title;
+    modalBody.innerHTML = tip.body;
+    modal.hidden = false;
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeTipModal() {
+    if (!modal) return;
+    modal.hidden = true;
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+
+  if (modalClose) modalClose.addEventListener("click", closeTipModal);
+  if (modal) modal.addEventListener("click", (e) => { if (e.target === modal) closeTipModal(); });
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal && !modal.hidden) closeTipModal(); });
+
   if (!carousel || !track || !dots.length) return;
   let index = 0;
   let startX = 0;
@@ -666,6 +730,17 @@ document.addEventListener("click", (e) => {
 
   dots.forEach((dot, idx) => dot.addEventListener("click", () => goTo(idx)));
 
+  slides.forEach((slide) => {
+    const slot = slide.getAttribute("data-tip-slot");
+    if (!slot) return;
+    slide.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openTipModal(slot);
+      }
+    });
+  });
+
   track.addEventListener("pointerdown", (e) => {
     dragging = true;
     startX = e.clientX;
@@ -678,7 +753,7 @@ document.addEventListener("click", (e) => {
     const base = -index * track.clientWidth;
     track.style.transform = `translate3d(${base + deltaX}px, 0, 0)`;
   });
-  window.addEventListener("pointerup", () => {
+  window.addEventListener("pointerup", (e) => {
     if (!dragging) return;
     dragging = false;
     track.style.transition = "";
@@ -686,6 +761,10 @@ document.addEventListener("click", (e) => {
       goTo(index + (deltaX < 0 ? 1 : -1));
     } else {
       goTo(index);
+      if (Math.abs(deltaX) < 8) {
+        const clickedSlide = e.target.closest("[data-tip-slot]");
+        if (clickedSlide) openTipModal(clickedSlide.getAttribute("data-tip-slot"));
+      }
     }
   });
 })();
