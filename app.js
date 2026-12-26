@@ -31,6 +31,17 @@ if (sb?.auth?.onAuthStateChange) {
   });
 }
 
+
+function resolveRecipeImageUrl(rawUrl) {
+  const val = String(rawUrl || "").trim();
+  if (!val) return "./assets/recipes/01.svg";
+  if (val.startsWith("data:") || val.startsWith("http://") || val.startsWith("https://") || val.startsWith("./")) {
+    return val;
+  }
+  if (val.startsWith("/")) return "." + val;
+  return "./" + val;
+}
+
 function mapDbRecipeToLocal(row) {
   return {
     id: row.id,
@@ -42,7 +53,7 @@ function mapDbRecipeToLocal(row) {
     restTime: row.rest_time || "0 min",
     cookTime: row.cook_time || "15 min",
     totalTime: row.total_time || "30 min",
-    image: row.image_url || "assets/recipes/01.svg",
+    image: resolveRecipeImageUrl(row.image_url || "assets/recipes/01.svg"),
     category: row.category || row.course || "plat",
     authorAvatar: row.author_avatar || row.avatar_url || "",
     authorName: row.author_name || "",
@@ -1015,7 +1026,7 @@ function renderWeek() {
       const prot = recipe ? calculateRecipeProtein(recipe) : null;
       const slot = document.createElement("div");
       slot.className = `slot-card${isDessert ? " slot-card--dessert" : ""}`;
-      const imgSrc = recipe ? (recipe.image || "assets/recipes/01.svg") : "";
+      const imgSrc = recipe ? resolveRecipeImageUrl(recipe.image) : "";
       const slotLabel = meal === "midi" ? "Midi" : (meal === "soir" ? "Soir" : "🍰 Dessert");
       slot.innerHTML = `
         ${recipe ? `<img class="slot-thumb" src="${imgSrc}" alt="${recipe.title}" />` : ""}
@@ -1202,7 +1213,7 @@ function renderCatalog() {
     card.className = `recipe-card${isSel ? " selected" : ""}`;
     card.innerHTML = `
       <div class="recipe-img-wrap">
-        <img src="${r.image || "assets/recipes/01.svg"}" alt="${r.title}" />
+        <img src="${resolveRecipeImageUrl(r.image)}" alt="${r.title}" loading="lazy" onerror="this.onerror=null;this.src='./assets/recipes/01.svg';" />
         <button type="button" class="recipe-col-btn" title="Ranger dans une collection">+ Collection${colNames.length ? ` (${colNames.length})` : ""}</button>
         ${selectMode ? `<input type="checkbox" class="recipe-select-check" ${isSel ? "checked" : ""} aria-label="Sélectionner ${r.title}" />` : ""}
         ${renderAuthorAvatarBadge(r)}
