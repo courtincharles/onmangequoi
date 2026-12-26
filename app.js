@@ -1947,8 +1947,31 @@ function setupAddRecipe() {
       isCustom: true
     };
 
+    // Fermer la modale et afficher immédiatement la recette en tête du catalogue (même si Supabase est lent ou échoue)
+    const addRecipeToStateAndRender = () => {
+      const existingIdx = state.recipes.findIndex(r => r.id === newRecipe.id);
+      if (existingIdx >= 0) state.recipes[existingIdx] = newRecipe;
+      else state.recipes.unshift(newRecipe);
+      state.activeCollectionId = "all";
+      if (typeof activeDiet !== "undefined" && !matchesDiet(newRecipe, activeDiet)) {
+        activeDiet = "tous";
+        if (typeof syncDietButtons === "function") syncDietButtons();
+      }
+      saveState();
+      renderAll();
+    };
+
+    addRecipeToStateAndRender();
+    if (modal) modal.classList.add("hidden");
+    e.target.reset();
+    const scanStatus = document.getElementById("scan-status");
+    const scanPreview = document.getElementById("scan-preview");
+    if (scanStatus) scanStatus.textContent = "";
+    if (scanPreview) { scanPreview.src = ""; scanPreview.classList.add("hidden"); }
+
     if (sb && currentUser) {
       try {
+        const prevId = newRecipe.id;
         const { data, error } = await sb.from("recipes").insert({
           title: newRecipe.title,
           level: newRecipe.level,
@@ -1963,15 +1986,14 @@ function setupAddRecipe() {
           steps: newRecipe.steps
         }).select().single();
         if (!error && data) {
-          Object.assign(newRecipe, mapDbRecipeToLocal(data));
+          const mapped = mapDbRecipeToLocal(data);
+          const idx = state.recipes.findIndex(r => r.id === prevId || r.id === mapped.id);
+          if (idx >= 0) state.recipes[idx] = mapped;
+          saveState();
+          renderCatalog();
         }
       } catch (_) {}
     }
-    state.recipes.push(newRecipe);
-    saveState();
-    modal.classList.add("hidden");
-    e.target.reset();
-    renderAll();
   });
 }
 
