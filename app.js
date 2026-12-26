@@ -16,11 +16,13 @@ const sb = isSupabaseConfigured
 let currentUser = null;
 
 if (sb?.auth?.onAuthStateChange) {
-  sb.auth.onAuthStateChange(async (event, session) => {
+  sb.auth.onAuthStateChange((event, session) => {
     currentUser = session?.user || null;
-    await refreshAuthUI();
+    refreshAuthUI();
     if (event === "SIGNED_IN" && currentUser) {
-      try { await syncFromSupabase({ forceRetry: true }); } catch (_) {}
+      setTimeout(() => {
+        syncFromSupabase({ forceRetry: true }).catch(() => {});
+      }, 0);
     }
   });
 }
