@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>On Mange Quoi ? — V10.2</title>
-  <link rel="stylesheet" href="styles.css?v=10.40" />
+  <link rel="stylesheet" href="styles.css?v=10.41" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="OMQ" />
@@ -465,6 +465,16 @@
         <label>Préparation (1 étape par ligne)
           <textarea id="edit-steps" rows="5" required></textarea>
         </label>
+        <label>Type de recette
+          <div class="category-toggle-row" role="group" aria-label="Choisir plat ou dessert">
+            <button type="button" class="edit-cat-choice-btn cat-choice-btn active" data-edit-cat="plat">🍽️ Plat</button>
+            <button type="button" class="edit-cat-choice-btn cat-choice-btn" data-edit-cat="dessert">🍰 Dessert</button>
+          </div>
+          <select id="edit-category" class="hidden">
+            <option value="plat" selected>Plat</option>
+            <option value="dessert">Dessert</option>
+          </select>
+        </label>
         <label>Visibilité de la recette
           <select id="edit-visibility">
             <option value="public">🌍 Publique (catalogue commun)</option>
@@ -574,10 +584,18 @@
     </div><!-- /.device-frame -->
   </div><!-- /.device-shell-outer -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=10.40"></script>
+  <script src="app.js?v=10.41"></script>
 
 <script>
 document.addEventListener("click", (e) => {
+  const editBtn = e.target.closest?.(".edit-cat-choice-btn");
+  if (editBtn) {
+    const val = editBtn.dataset.editCat || "plat";
+    const sel = document.getElementById("edit-category");
+    if (sel) sel.value = val;
+    document.querySelectorAll(".edit-cat-choice-btn").forEach(b => b.classList.toggle("active", b === editBtn));
+    return;
+  }
   const btn = e.target.closest?.(".cat-choice-btn");
   if (!btn) return;
   const val = btn.dataset.catChoice || "plat";

@@ -2377,6 +2377,12 @@ function openEditRecipeModal(id) {
   document.getElementById("edit-steps").value = (r.steps || []).join("\n");
   const visEl = document.getElementById("edit-visibility");
   if (visEl) visEl.value = r.visibility || "public";
+  const catVal = inferRecipeCategory(r) === "dessert" ? "dessert" : "plat";
+  const catEl = document.getElementById("edit-category");
+  if (catEl) catEl.value = catVal;
+  document.querySelectorAll(".edit-cat-choice-btn").forEach(b => {
+    b.classList.toggle("active", (b.dataset.editCat || "plat") === catVal);
+  });
 
   const fileInput = document.getElementById("edit-image-file");
   if (fileInput) fileInput.value = "";
@@ -2510,6 +2516,7 @@ function setupEditRecipe() {
       cookTime: formatDuration(cookMin),
       totalTime: formatDuration(totalMin),
       image: imageUrl,
+      category: document.getElementById("edit-category")?.value || "plat",
       visibility: document.getElementById("edit-visibility")?.value || "public",
       ingredients,
       steps
@@ -2531,6 +2538,7 @@ function setupEditRecipe() {
         cook_time: updated.cookTime,
         total_time: updated.totalTime,
         image_url: updated.image,
+        category: updated.category,
         visibility: updated.visibility,
         ingredients: updated.ingredients,
         steps: updated.steps
