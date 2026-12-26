@@ -336,11 +336,29 @@ body {
   overflow: hidden;
   background: #ece7de;
 }
-.recipe-img-wrap img {
+.recipe-img-wrap img:not(.recipe-author-avatar) {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+}
+.recipe-img-wrap img.recipe-author-avatar,
+.recipe-author-avatar {
+  position: absolute !important;
+  top: 10px !important;
+  right: 10px !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  max-width: 38px !important;
+  max-height: 38px !important;
+  border-radius: 999px !important;
+  object-fit: cover !important;
+  border: 2.5px solid #ffffff !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28) !important;
+  z-index: 3 !important;
+  display: block !important;
 }
 
 /* Pilule + Collection en haut à gauche comme la maquette */
@@ -2616,11 +2634,29 @@ button.protein-pill:hover {
   overflow: hidden;
   background: #ece7de;
 }
-.recipe-img-wrap img {
+.recipe-img-wrap img:not(.recipe-author-avatar) {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+}
+.recipe-img-wrap img.recipe-author-avatar,
+.recipe-author-avatar {
+  position: absolute !important;
+  top: 10px !important;
+  right: 10px !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  max-width: 38px !important;
+  max-height: 38px !important;
+  border-radius: 999px !important;
+  object-fit: cover !important;
+  border: 2.5px solid #ffffff !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28) !important;
+  z-index: 3 !important;
+  display: block !important;
 }
 .recipe-sheet img,
 #recipe-sheet-content img {
