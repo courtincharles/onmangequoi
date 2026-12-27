@@ -2227,10 +2227,21 @@ function setupTabsAndModals() {
     });
   });
 
-  document.getElementById("btn-validate-home").addEventListener("click", async () => {
-    await generateWeek(true);
-    switchTab("week");
-  });
+  const btnValidateHome = document.getElementById("btn-validate-home");
+  if (btnValidateHome) {
+    btnValidateHome.addEventListener("click", async () => {
+      try {
+        await Promise.race([
+          generateWeek(true),
+          new Promise((resolve) => setTimeout(resolve, 6000))
+        ]);
+      } catch (err) {
+        console.warn("generateWeek error:", err);
+      } finally {
+        switchTab("week");
+      }
+    });
+  }
 
   document.getElementById("btn-generate-week").addEventListener("click", async () => {
     await generateWeek(true);

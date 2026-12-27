@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>On Mange Quoi ? — v10.65</title>
-  <link rel="stylesheet" href="styles.css?v=10.65" />
+  <title>On Mange Quoi ? — v10.66</title>
+  <link rel="stylesheet" href="styles.css?v=10.66" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="OMQ" />
@@ -31,7 +31,7 @@
               <span class="brand-word-2">mange</span>
               <span class="brand-word-3">quoi&nbsp;?</span>
             </h1>
-            <span class="badge">v10.65</span>
+            <span class="badge">v10.66</span>
           </div>
           <p class="auth-gate-sub">Connectez-vous ou créez un compte pour retrouver vos recettes, exclusions et listes de courses.</p>
 
@@ -70,7 +70,7 @@
         <span class="brand-word-1">On</span>
         <span class="brand-word-2">mange</span>
         <span class="brand-word-3">quoi&nbsp;?</span>
-        <span class="badge">v10.65</span>
+        <span class="badge">v10.66</span>
       </h1>
     </div>
     <div class="topbar-actions" aria-label="Raccourcis">
@@ -596,7 +596,7 @@
     </div><!-- /.device-frame -->
   </div><!-- /.device-shell-outer -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=10.65"></script>
+  <script src="app.js?v=10.66"></script>
 
 <script>
 document.addEventListener("click", (e) => {
@@ -826,14 +826,14 @@ document.addEventListener("click", (e) => {
     }
   });
 
-  // Swipe with axis locking + touch/pointer resilience (fixes left-to-right slide)
+  // Swipe mobile robuste (touch natif iOS/Android + souris PC)
   let startX = 0, startY = 0, deltaX = 0, deltaY = 0;
-  let tracking = false, axisLocked = null, pointerId = null;
+  let tracking = false, axisLocked = null, downTarget = null, lastSwipeAt = 0;
 
-  function onStart(clientX, clientY, id) {
+  function onStart(clientX, clientY, targetEl) {
     tracking = true;
     axisLocked = null;
-    pointerId = id ?? null;
+    downTarget = targetEl;
     startX = clientX;
     startY = clientY;
     deltaX = 0;
@@ -845,7 +845,7 @@ document.addEventListener("click", (e) => {
     if (!tracking) return;
     deltaX = clientX - startX;
     deltaY = clientY - startY;
-    if (!axisLocked && (Math.abs(deltaX) > 8 || Math.abs(deltaY) > 8)) {
+    if (!axisLocked && (Math.abs(deltaX) > 6 || Math.abs(deltaY) > 6)) {
       axisLocked = Math.abs(deltaX) >= Math.abs(deltaY) ? "x" : "y";
     }
     if (axisLocked === "x") {
@@ -855,15 +855,11 @@ document.addEventListener("click", (e) => {
     }
   }
 
-  let downTarget = null;
-  let lastSwipeAt = 0;
-
   function onEnd(clientX, clientY, targetEl) {
     if (!tracking) return;
     tracking = false;
-    pointerId = null;
     track.style.transition = "";
-    const movedHoriz = axisLocked === "x" && Math.abs(deltaX) > 42;
+    const movedHoriz = (axisLocked === "x" || Math.abs(deltaX) > Math.abs(deltaY)) && Math.abs(deltaX) > 35;
     if (movedHoriz) {
       lastSwipeAt = Date.now();
       goTo(index + (deltaX < 0 ? 1 : -1));
@@ -882,64 +878,51 @@ document.addEventListener("click", (e) => {
     downTarget = null;
   }
 
-  // Fallback click handler for browsers/accessibility clicks
+  track.addEventListener("touchstart", (e) => {
+    if (!e.touches || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    onStart(t.clientX, t.clientY, e.target);
+  }, { passive: true });
+  track.addEventListener("touchmove", (e) => {
+    if (!tracking || !e.touches || !e.touches.length) return;
+    const t = e.touches[0];
+    onMove(t.clientX, t.clientY, e);
+  }, { passive: false });
+  track.addEventListener("touchend", (e) => {
+    const t = e.changedTouches && e.changedTouches[0];
+    const el = t ? document.elementFromPoint(t.clientX, t.clientY) : e.target;
+    onEnd(t ? t.clientX : undefined, t ? t.clientY : undefined, el);
+  }, { passive: true });
+  track.addEventListener("touchcancel", () => {
+    tracking = false;
+    axisLocked = null;
+    downTarget = null;
+    track.style.transition = "";
+    goTo(index);
+  }, { passive: true });
+
+  // Souris (PC)
+  track.addEventListener("mousedown", (e) => {
+    if (e.button !== 0) return;
+    onStart(e.clientX, e.clientY, e.target);
+  });
+  window.addEventListener("mousemove", (e) => {
+    if (!tracking) return;
+    onMove(e.clientX, e.clientY, e);
+  });
+  window.addEventListener("mouseup", (e) => {
+    if (!tracking) return;
+    onEnd(e.clientX, e.clientY, e.target);
+  });
+
+  // Fallback click (accessibilité / claviers / tap rapide)
   track.addEventListener("click", (e) => {
     if (Date.now() - lastSwipeAt < 350) return;
     const slide = e.target && e.target.closest ? e.target.closest(".hero-slide[data-tip-slot]") : null;
     if (slide) openTipModal(Number(slide.getAttribute("data-tip-slot")));
   });
 
-  if (window.PointerEvent) {
-    track.addEventListener("pointerdown", (e) => {
-      if (e.pointerType === "mouse" && e.button !== 0) return;
-      downTarget = e.target;
-      onStart(e.clientX, e.clientY, e.pointerId);
-      try { track.setPointerCapture(e.pointerId); } catch (_) {}
-    });
-    track.addEventListener("pointermove", (e) => {
-      if (!tracking || (pointerId !== null && e.pointerId !== pointerId)) return;
-      onMove(e.clientX, e.clientY, e);
-    }, { passive: false });
-    track.addEventListener("pointerup", (e) => {
-      if (!tracking || (pointerId !== null && e.pointerId !== pointerId)) return;
-      try { track.releasePointerCapture(e.pointerId); } catch (_) {}
-      onEnd(e.clientX, e.clientY, e.target);
-    });
-    track.addEventListener("pointercancel", () => {
-      tracking = false;
-      pointerId = null;
-      axisLocked = null;
-      downTarget = null;
-      track.style.transition = "";
-      goTo(index);
-    });
-  } else {
-    track.addEventListener("touchstart", (e) => {
-      const t = e.touches[0];
-      if (t) {
-        downTarget = e.target;
-        onStart(t.clientX, t.clientY, null);
-      }
-    }, { passive: true });
-    track.addEventListener("touchmove", (e) => {
-      const t = e.touches[0];
-      if (t) onMove(t.clientX, t.clientY, e);
-    }, { passive: false });
-    track.addEventListener("touchend", (e) => {
-      const t = e.changedTouches[0];
-      const el = t ? document.elementFromPoint(t.clientX, t.clientY) : null;
-      onEnd(t ? t.clientX : undefined, t ? t.clientY : undefined, el);
-    });
-    track.addEventListener("touchcancel", () => {
-      tracking = false;
-      axisLocked = null;
-      downTarget = null;
-      track.style.transition = "";
-      goTo(index);
-    });
-  }
-
-  // Regenerate on load, auth/sync events, or explicit call
+    // Regenerate on load, auth/sync events, or explicit call
   pickRandom5Tips();
   window.refreshHeroTips = pickRandom5Tips;
   window.addEventListener("omq:tips-refresh", pickRandom5Tips);
