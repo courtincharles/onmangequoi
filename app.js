@@ -2233,7 +2233,7 @@ function setupTabsAndModals() {
       try {
         await Promise.race([
           generateWeek(true),
-          new Promise((resolve) => setTimeout(resolve, 6000))
+          new Promise((resolve) => setTimeout(resolve, 15000))
         ]);
       } catch (err) {
         console.warn("generateWeek error:", err);
@@ -3032,7 +3032,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (submitBtn) submitBtn.disabled = true;
     if (feedback) feedback.textContent = gateMode === "signup" ? "Création du compte..." : "Connexion...";
 
-    const withTimeout = (promise, ms = 12000) => Promise.race([
+    const withTimeout = (promise, ms = 30000) => Promise.race([
       promise,
       new Promise((_, reject) => setTimeout(() => reject(new Error("Délai dépassé (réseau ou Supabase lent).")), ms))
     ]);
