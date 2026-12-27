@@ -2684,8 +2684,10 @@ button.protein-pill:hover {
 .hero-carousel {
   position: relative;
   overflow: hidden;
+  overflow-x: hidden;
   border-radius: 22px;
   touch-action: pan-y;
+  -webkit-overflow-scrolling: auto;
 }
 .hero-carousel-track {
   display: flex;

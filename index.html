@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>On Mange Quoi ? — v10.67</title>
-  <link rel="stylesheet" href="styles.css?v=10.67" />
+  <title>On Mange Quoi ? — v10.68</title>
+  <link rel="stylesheet" href="styles.css?v=10.68" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="OMQ" />
@@ -31,7 +31,7 @@
               <span class="brand-word-2">mange</span>
               <span class="brand-word-3">quoi&nbsp;?</span>
             </h1>
-            <span class="badge">v10.67</span>
+            <span class="badge">v10.68</span>
           </div>
           <p class="auth-gate-sub">Connectez-vous ou créez un compte pour retrouver vos recettes, exclusions et listes de courses.</p>
 
@@ -70,7 +70,7 @@
         <span class="brand-word-1">On</span>
         <span class="brand-word-2">mange</span>
         <span class="brand-word-3">quoi&nbsp;?</span>
-        <span class="badge">v10.67</span>
+        <span class="badge">v10.68</span>
       </h1>
     </div>
     <div class="topbar-actions" aria-label="Raccourcis">
@@ -596,7 +596,7 @@
     </div><!-- /.device-frame -->
   </div><!-- /.device-shell-outer -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=10.67"></script>
+  <script src="app.js?v=10.68"></script>
 
 <script>
 document.addEventListener("click", (e) => {
@@ -826,96 +826,105 @@ document.addEventListener("click", (e) => {
     }
   });
 
-  // Swipe mobile robuste (touch natif iOS/Android + souris PC)
-  let startX = 0, startY = 0, deltaX = 0, deltaY = 0;
-  let tracking = false, axisLocked = null, downTarget = null, lastSwipeAt = 0;
+  // Swipe iOS Safari / Android / PC ultra-simple et fiable sur le conteneur parent
+  let startX = 0, startY = 0, endX = 0, endY = 0;
+  let dragging = false, downTarget = null, lastSwipeAt = 0;
 
-  function onStart(clientX, clientY, targetEl) {
-    tracking = true;
-    axisLocked = null;
-    downTarget = targetEl;
-    startX = clientX;
-    startY = clientY;
-    deltaX = 0;
-    deltaY = 0;
+  carousel.addEventListener("touchstart", (e) => {
+    if (!e.touches || e.touches.length !== 1) return;
+    if (e.target && e.target.closest && e.target.closest(".hero-dot")) return;
+    const t = e.touches[0];
+    startX = endX = t.clientX;
+    startY = endY = t.clientY;
+    downTarget = e.target;
+    dragging = true;
     track.style.transition = "none";
-  }
+  }, { passive: true });
 
-  function onMove(clientX, clientY, ev) {
-    if (!tracking) return;
-    deltaX = clientX - startX;
-    deltaY = clientY - startY;
-    if (!axisLocked && (Math.abs(deltaX) > 6 || Math.abs(deltaY) > 6)) {
-      axisLocked = Math.abs(deltaX) >= Math.abs(deltaY) ? "x" : "y";
+  carousel.addEventListener("touchmove", (e) => {
+    if (!dragging || !e.touches || !e.touches.length) return;
+    const t = e.touches[0];
+    endX = t.clientX;
+    endY = t.clientY;
+    const dx = endX - startX;
+    const dy = endY - startY;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 6) {
+      const base = -index * carousel.clientWidth;
+      track.style.transform = `translate3d(${base + dx}px, 0, 0)`;
     }
-    if (axisLocked === "x") {
-      if (ev && ev.cancelable) ev.preventDefault();
-      const base = -index * track.clientWidth;
-      track.style.transform = `translate3d(${base + deltaX}px, 0, 0)`;
-    }
-  }
+  }, { passive: true });
 
-  function onEnd(clientX, clientY, targetEl) {
-    if (!tracking) return;
-    tracking = false;
+  carousel.addEventListener("touchend", () => {
+    if (!dragging) return;
+    dragging = false;
     track.style.transition = "";
-    const movedHoriz = (axisLocked === "x" || Math.abs(deltaX) > Math.abs(deltaY)) && Math.abs(deltaX) > 35;
-    if (movedHoriz) {
+    const dx = endX - startX;
+    const dy = endY - startY;
+    if (Math.abs(dx) > 35 && Math.abs(dx) >= Math.abs(dy) * 0.8) {
       lastSwipeAt = Date.now();
-      goTo(index + (deltaX < 0 ? 1 : -1));
+      goTo(index + (dx < 0 ? 1 : -1));
     } else {
       goTo(index);
-      if (Math.abs(deltaX) < 12 && Math.abs(deltaY) < 12) {
-        const el = downTarget || targetEl || (typeof clientX === "number" ? document.elementFromPoint(clientX, clientY) : null);
-        const slide = el && el.closest ? el.closest(".hero-slide[data-tip-slot]") : null;
+      if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && downTarget) {
+        const slide = downTarget.closest ? downTarget.closest(".hero-slide[data-tip-slot]") : null;
         if (slide) {
           lastSwipeAt = Date.now();
           openTipModal(Number(slide.getAttribute("data-tip-slot")));
         }
       }
     }
-    axisLocked = null;
     downTarget = null;
-  }
+  }, { passive: true });
 
-  track.addEventListener("touchstart", (e) => {
-    if (!e.touches || e.touches.length !== 1) return;
-    const t = e.touches[0];
-    onStart(t.clientX, t.clientY, e.target);
-  }, { passive: true });
-  track.addEventListener("touchmove", (e) => {
-    if (!tracking || !e.touches || !e.touches.length) return;
-    const t = e.touches[0];
-    onMove(t.clientX, t.clientY, e);
-  }, { passive: false });
-  track.addEventListener("touchend", (e) => {
-    const t = e.changedTouches && e.changedTouches[0];
-    const el = t ? document.elementFromPoint(t.clientX, t.clientY) : e.target;
-    onEnd(t ? t.clientX : undefined, t ? t.clientY : undefined, el);
-  }, { passive: true });
-  track.addEventListener("touchcancel", () => {
-    tracking = false;
-    axisLocked = null;
+  carousel.addEventListener("touchcancel", () => {
+    dragging = false;
     downTarget = null;
     track.style.transition = "";
-    goTo(index);
   }, { passive: true });
 
   // Souris (PC)
-  track.addEventListener("mousedown", (e) => {
+  carousel.addEventListener("mousedown", (e) => {
     if (e.button !== 0) return;
-    onStart(e.clientX, e.clientY, e.target);
+    if (e.target && e.target.closest && e.target.closest(".hero-dot")) return;
+    startX = endX = e.clientX;
+    startY = endY = e.clientY;
+    downTarget = e.target;
+    dragging = true;
+    track.style.transition = "none";
   });
   window.addEventListener("mousemove", (e) => {
-    if (!tracking) return;
-    onMove(e.clientX, e.clientY, e);
+    if (!dragging) return;
+    endX = e.clientX;
+    endY = e.clientY;
+    const dx = endX - startX;
+    if (Math.abs(dx) > 6) {
+      const base = -index * carousel.clientWidth;
+      track.style.transform = `translate3d(${base + dx}px, 0, 0)`;
+    }
   });
-  window.addEventListener("mouseup", (e) => {
-    if (!tracking) return;
-    onEnd(e.clientX, e.clientY, e.target);
+  window.addEventListener("mouseup", () => {
+    if (!dragging) return;
+    dragging = false;
+    track.style.transition = "";
+    const dx = endX - startX;
+    const dy = endY - startY;
+    if (Math.abs(dx) > 35 && Math.abs(dx) >= Math.abs(dy) * 0.8) {
+      lastSwipeAt = Date.now();
+      goTo(index + (dx < 0 ? 1 : -1));
+    } else {
+      goTo(index);
+      if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && downTarget) {
+        const slide = downTarget.closest ? downTarget.closest(".hero-slide[data-tip-slot]") : null;
+        if (slide) {
+          lastSwipeAt = Date.now();
+          openTipModal(Number(slide.getAttribute("data-tip-slot")));
+        }
+      }
+    }
+    downTarget = null;
   });
 
-  // Fallback click (accessibilité / claviers / tap rapide)
+  // Fallback click (accessibilité / claviers)
   track.addEventListener("click", (e) => {
     if (Date.now() - lastSwipeAt < 350) return;
     const slide = e.target && e.target.closest ? e.target.closest(".hero-slide[data-tip-slot]") : null;
@@ -938,39 +947,5 @@ document.addEventListener("click", (e) => {
 })();
 </script>
 
-<!-- BANDEAU DE DIAGNOSTIC TEMPORAIRE (v10.67) -->
-<script>
-(function initDebugBanner() {
-  var box = null;
-  function showErr(label, msg) {
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "omq-debug-banner";
-      box.style.cssText = "position:fixed;left:8px;right:8px;bottom:76px;z-index:99999;max-height:38vh;overflow:auto;background:#b91c1c;color:#fff;font:12px/1.4 monospace;padding:10px 12px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);";
-      var btn = document.createElement("button");
-      btn.textContent = "Fermer";
-      btn.style.cssText = "float:right;background:#fff;color:#b91c1c;border:0;border-radius:6px;padding:2px 8px;font-weight:700;margin-left:8px;";
-      btn.onclick = function() { box.remove(); box = null; };
-      box.appendChild(btn);
-      var title = document.createElement("div");
-      title.innerHTML = "<strong>Diagnostic JS (v10.67) :</strong>";
-      title.style.marginBottom = "4px";
-      box.appendChild(title);
-      document.body.appendChild(box);
-    }
-    var line = document.createElement("div");
-    line.style.cssText = "border-top:1px solid rgba(255,255,255,.25);padding-top:4px;margin-top:4px;word-break:break-word;";
-    line.textContent = "[" + label + "] " + String(msg);
-    box.appendChild(line);
-  }
-  window.addEventListener("error", function(e) {
-    showErr("ERROR", (e.message || "Erreur") + (e.filename ? " (" + e.filename.split("/").pop() + ":" + e.lineno + ")" : ""));
-  });
-  window.addEventListener("unhandledrejection", function(e) {
-    var r = e.reason;
-    showErr("PROMISE", (r && (r.message || r.stack)) ? (r.message || r.stack) : String(r));
-  });
-})();
-</script>
 </body>
 </html>
