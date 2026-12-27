@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>On Mange Quoi ? — v10.66</title>
-  <link rel="stylesheet" href="styles.css?v=10.66" />
+  <title>On Mange Quoi ? — v10.67</title>
+  <link rel="stylesheet" href="styles.css?v=10.67" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="OMQ" />
@@ -31,7 +31,7 @@
               <span class="brand-word-2">mange</span>
               <span class="brand-word-3">quoi&nbsp;?</span>
             </h1>
-            <span class="badge">v10.66</span>
+            <span class="badge">v10.67</span>
           </div>
           <p class="auth-gate-sub">Connectez-vous ou créez un compte pour retrouver vos recettes, exclusions et listes de courses.</p>
 
@@ -70,7 +70,7 @@
         <span class="brand-word-1">On</span>
         <span class="brand-word-2">mange</span>
         <span class="brand-word-3">quoi&nbsp;?</span>
-        <span class="badge">v10.66</span>
+        <span class="badge">v10.67</span>
       </h1>
     </div>
     <div class="topbar-actions" aria-label="Raccourcis">
@@ -596,7 +596,7 @@
     </div><!-- /.device-frame -->
   </div><!-- /.device-shell-outer -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=10.66"></script>
+  <script src="app.js?v=10.67"></script>
 
 <script>
 document.addEventListener("click", (e) => {
@@ -934,6 +934,41 @@ document.addEventListener("click", (e) => {
     } else if (document.visibilityState === "hidden") {
       window.__omqWasHidden = true;
     }
+  });
+})();
+</script>
+
+<!-- BANDEAU DE DIAGNOSTIC TEMPORAIRE (v10.67) -->
+<script>
+(function initDebugBanner() {
+  var box = null;
+  function showErr(label, msg) {
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "omq-debug-banner";
+      box.style.cssText = "position:fixed;left:8px;right:8px;bottom:76px;z-index:99999;max-height:38vh;overflow:auto;background:#b91c1c;color:#fff;font:12px/1.4 monospace;padding:10px 12px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);";
+      var btn = document.createElement("button");
+      btn.textContent = "Fermer";
+      btn.style.cssText = "float:right;background:#fff;color:#b91c1c;border:0;border-radius:6px;padding:2px 8px;font-weight:700;margin-left:8px;";
+      btn.onclick = function() { box.remove(); box = null; };
+      box.appendChild(btn);
+      var title = document.createElement("div");
+      title.innerHTML = "<strong>Diagnostic JS (v10.67) :</strong>";
+      title.style.marginBottom = "4px";
+      box.appendChild(title);
+      document.body.appendChild(box);
+    }
+    var line = document.createElement("div");
+    line.style.cssText = "border-top:1px solid rgba(255,255,255,.25);padding-top:4px;margin-top:4px;word-break:break-word;";
+    line.textContent = "[" + label + "] " + String(msg);
+    box.appendChild(line);
+  }
+  window.addEventListener("error", function(e) {
+    showErr("ERROR", (e.message || "Erreur") + (e.filename ? " (" + e.filename.split("/").pop() + ":" + e.lineno + ")" : ""));
+  });
+  window.addEventListener("unhandledrejection", function(e) {
+    var r = e.reason;
+    showErr("PROMISE", (r && (r.message || r.stack)) ? (r.message || r.stack) : String(r));
   });
 })();
 </script>
